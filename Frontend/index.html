@@ -7,6 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@100..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -28,9 +31,181 @@
       <button class="shelf-btn" onclick="openShelfDrawer()">
         📚 Shelf & Cart (<span id="shelfCount">0</span>)
       </button>
-      <a href="#" class="avatar" title="Romar Gallaza">RG</a>
+  
+<div class="profile-menu-container">
+
+  <!-- Profile Avatar -->
+  <button
+    type="button"
+    class="avatar"
+    id="profileMenuButton"
+    title="Account options"
+    aria-expanded="false"
+    onclick="toggleProfileDropdown()"
+  >
+    <span id="profileAvatarText">?</span>
+  </button>
+
+  <!-- Profile Dropdown -->
+  <div class="profile-dropdown hidden" id="profileDropdown">
+
+    <!-- Current Account Information -->
+    <div class="profile-account-info" id="profileAccountInfo">
+      <div class="profile-account-name" id="profileDisplayName">
+        Guest
+      </div>
+      <div class="profile-account-username" id="profileUsername">
+        Not signed in
+      </div>
     </div>
+
+    <hr>
+
+    <!-- Logged-out Options -->
+    <div id="loggedOutOptions">
+      <button type="button" onclick="handleProfileAction('login')">
+        Log In
+      </button>
+
+      <button type="button" onclick="handleProfileAction('signup')">
+        Sign Up
+      </button>
+    </div>
+
+    <!-- Logged-in Options -->
+    <div id="loggedInOptions" class="hidden">
+      <button type="button" onclick="handleProfileAction('logout')">
+        Sign Out
+      </button>
+
+      <button
+        type="button"
+        class="delete-account-option"
+        onclick="handleProfileAction('delete')"
+      >
+        Delete Account
+      </button>
+    </div>
+
+  </div>
+</div>
+
   </header>
+
+
+  <!-- ==================== LOGIN & SIGN UP ==================== -->
+  <div id="view-auth" class="auth-page hidden">
+
+    <div class="auth-card">
+
+      <!-- LEFT PANEL: WELCOME -->
+      <div class="auth-welcome">
+        <h1>Welcome!</h1>
+        <p>Discover stories, connect with readers, and find your next favorite Filipino book.</p>
+      </div>
+
+      <!-- RIGHT PANEL: LOGIN -->
+      <div class="auth-form-panel" id="loginPanel">
+        <h2>Login</h2>
+        <p class="auth-subtitle">Welcome back to Kabanata!</p>
+
+        <form id="loginForm">
+          <div class="auth-input-group">
+            <label for="loginUsername">Username</label>
+            <input
+              type="text"
+              id="loginUsername"
+              name="username"
+              placeholder="Enter your username"
+              required
+            />
+          </div>
+
+          <div class="auth-input-group">
+            <label for="loginPassword">Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="auth-submit-btn">Login</button>
+        </form>
+
+        <p class="auth-switch">
+          Don't have an account?
+          <a href="#" onclick="showAuthForm('signup'); return false;">Sign Up</a>
+        </p>
+      </div>
+
+      <!-- RIGHT PANEL: SIGN UP -->
+      <div class="auth-form-panel hidden" id="signupPanel">
+        <h2>Create Account</h2>
+        <p class="auth-subtitle">Join the Kabanata community!</p>
+
+        <form id="signupForm">
+          <div class="auth-input-group">
+            <label for="signupUsername">Username</label>
+            <input
+              type="text"
+              id="signupUsername"
+              name="username"
+              placeholder="Choose a username"
+              required
+            />
+          </div>
+
+
+        <div class="auth-input-group">
+          <label for="signupDisplayName">Display Name</label>
+          <input
+            type="text"
+            id="signupDisplayName"
+            name="displayName"
+            placeholder="Enter your display name"
+            required
+          />
+        </div>
+
+
+          <div class="auth-input-group">
+            <label for="signupPassword">Password</label>
+            <input
+              type="password"
+              id="signupPassword"
+              name="password"
+              placeholder="Create a password"
+              required
+            />
+          </div>
+
+          <div class="auth-input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="Re-enter your password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="auth-submit-btn">Sign Up</button>
+        </form>
+
+        <p class="auth-switch">
+          Already have an account?
+          <a href="#" onclick="showAuthForm('login'); return false;">Login</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+
 
   <!-- ==================== TAB 1: UNIFIED HOME PAGE ==================== -->
   <div id="view-home">
@@ -44,7 +219,6 @@
         </p>
         <div class="hero-cta-group">
           <a href="#" class="hero-btn" onclick="switchTab('explore'); return false;">Explore our Library & Shop →</a>
-          <a href="#currently-trending" class="hero-btn-secondary">Browse Trending ↓</a>
         </div>
       </div>
     </section>
@@ -335,6 +509,67 @@
     </main>
   </div>
 
+
+<!-- ==================== ABOUT US: BEHIND THE SHELF ==================== -->
+<section id="view-team" class="hidden">
+
+  <!-- TEAM INTRODUCTION -->
+  <div id="teamLanding">
+
+    <div class="team-introduction">
+      <p>THE AUTHORS BEHIND KABANATA</p>
+      <h1>Behind the Shelf</h1>
+      <p>
+        Kabanata is the final project of Group 5, a team of third-year Computer Science students from the Polytechnic University of the Philippines (BSCS 3-1).
+        <br><br>
+        Get to know more about the people who brought Kabanata to life by clicking their books below!
+      </p>
+    </div>
+
+    <!-- FIVE INDIVIDUAL MEMBER BOOK COVERS -->
+<div id="teamBookCollection">
+  <!-- Member book covers will be generated by JavaScript -->
+</div>
+
+  </div> <!-- END teamLanding -->
+
+  <!-- SELECTED MEMBER: OPEN BOOK VIEW -->
+  <section id="teamOpenBook" class="hidden">
+
+    <button type="button" onclick="closeTeamBook()">
+      ← Back to the Shelf
+    </button>
+
+
+
+<div id="teamFlipbook">
+  <!-- Individual book pages will be generated by JavaScript -->
+</div>
+
+<!-- MEMBER BOOK NAVIGATION -->
+<div id="teamBookNavigation">
+
+  <button
+    type="button"
+    id="teamPrevBtn"
+    onclick="previousTeamMember()"
+  >
+    ← Jump to Page 5
+  </button>
+
+  <span id="teamPageIndicator">1 / 5</span>
+
+  <button
+    type="button"
+    id="teamNextBtn"
+    onclick="nextTeamMember()"
+  >
+    Next →
+  </button>
+
+</div>
+</section>
+</section>
   <!-- ==================== GLIDE-IN FLOATING BOOK POPOVER ==================== -->
   <div id="book-hover-popover" class="book-popover" onmouseenter="cancelHidePopover()" onmouseleave="scheduleHidePopover()">
     <div class="pop-header">
@@ -348,37 +583,36 @@
     <div class="pop-reviews" id="popReviews"></div>
     <div class="pop-actions">
       <button class="pop-tbr-btn" id="popTbrBtn" onclick="toggleCurrentPopoverTBR()">+ Add to TBR Shelf</button>
-      <button class="pop-shop-btn" id="popShopBtn" onclick="handlePopoverShopAction()">Buy / View</button>
+      <button type="button" class="pop-shop-btn" id="popShopBtn" onclick="handlePopoverShopAction()">Buy / View</button>
+
     </div>
   </div>
 
-  <!-- ==================== SHELF & CART DRAWER ==================== -->
-  <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
-    <div class="drawer-panel">
-      <div class="drawer-header">
-        <h2 class="serif-heading">📚 My TBR Shelf & Cart</h2>
-        <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
-      </div>
-      <div class="drawer-body" id="shelfDrawerBody">
-        <p style="color: var(--text-muted); font-size: 0.9rem;">Your TBR shelf and shopping cart are currently empty. Glide over any book or click "+ Add to TBR" / "Add to Cart" to save items!</p>
-      </div>
+<!-- ==================== SHELF & CART DRAWER ==================== -->
+<div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h2 class="serif-heading">📚 My TBR Shelf & Cart</h2>
+      <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
+    </div>
+
+    <div class="drawer-body" id="shelfDrawerBody">
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Your TBR shelf and shopping cart are currently empty.
+      </p>
+    </div>
+
+    <div class="drawer-footer">
+      <button type="button" class="checkout-btn" onclick="window.location.href='checkout.html'">
+        Go to Checkout
+      </button>
     </div>
   </div>
+</div>
+
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="toast"></div>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="footer">
-    <ul class="footer-links">
-      <li><a href="#">Help & Support</a></li>
-      <li><a href="#">FAQ ("How to Use Kabanata")</a></li>
-      <li><a href="#">About Us</a></li>
-      <li><a href="#">Contact Us</a></li>
-      <li><a href="#">Privacy & Data Privacy Act</a></li>
-    </ul>
-    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
-  </footer>
 
   <!-- ==================== BOOK DETAIL MODAL (WITH CAROUSEL & REVIEWS) ==================== -->
   <div class="modal-overlay" id="bookModalOverlay" onclick="closeBookModal(event)">
@@ -406,7 +640,7 @@
 
           <div class="modal-action-bar">
             <button class="pop-tbr-btn" id="modalTbrBtn" onclick="toggleCurrentModalTBR()">+ Add to TBR Shelf</button>
-            <button class="pop-shop-btn" id="modalShopBtn" onclick="handleModalShopAction()">Add to Cart</button>
+            <button type="button" class="pop-shop-btn" id="modalShopBtn" onclick="handleModalShopAction()">Add to Cart</button>
           </div>
 
           <h4 class="modal-section-label">Synopsis</h4>
@@ -433,7 +667,291 @@
       </div>
     </div>
   </div>
+
+  <section id="view-help" class="page-view hidden" aria-labelledby="helpHeading">
+  <div class="help-header">
+    <button type="button" class="back-link" onclick="switchTab('home'); return false;">
+      &larr; Back to Home
+    </button>
+    <h1 id="helpHeading">Help &amp; Support</h1>
+    <p>
+      If you experience any issues while browsing Kabanata, managing your reading shelf,
+      or exploring local books, please review the support areas below or reach out to our team.
+    </p>
+  </div>
+
+  <!-- Help & Support Areas -->
+  <div class="help-grid">
+    <div class="help-card">
+      <h3>Search, Filters &amp; Catalog Issues</h3>
+      <p>
+        If books do not load, filters do not respond as expected, or book details appear
+        incomplete, please share your search terms and filter selections when contacting support.
+      </p>
+    </div>
+
+    <div class="help-card">
+      <h3>Shelf, Cart &amp; Swap Inquiries</h3>
+      <p>
+        If you have trouble adding or removing items in your To-Be-Read (TBR) Shelf, viewing
+        your Shopping Cart, or using the Propose Swap option, let us know what steps you took
+        before the issue occurred.
+      </p>
+    </div>
+
+    <div class="help-card">
+      <h3>Catalog &amp; Listing Accuracy</h3>
+      <p>
+        If you notice incorrect book metadata, missing cover images, or outdated availability
+        labels (For Sale or Open for Swap), please report the book title and author so our team
+        can review it.
+      </p>
+    </div>
+
+    <div class="help-card">
+      <h3>Feedback &amp; Suggestions</h3>
+      <p>
+        We welcome constructive feedback to improve Kabanata's layout, filters, and reading
+        features. Kindly refer to the
+        <a href="#view-team" onclick="showAboutUs(); return false;">About Us &amp; Contact Us</a>
+        tab for our contact details.
+      </p>
+    </div>
+  </div>
+
+  <!-- Frequently Asked Questions -->
+  <div class="faq-section">
+    <h2>Frequently Asked Questions (FAQ)</h2>
+
+    <div class="faq-group">
+      <h3>General &amp; Getting Started</h3>
+      <details open>
+        <summary>What is Kabanata?</summary>
+        <p>
+          Kabanata is a web platform dedicated to connecting readers with Filipino literature,
+          allowing users to discover featured local books and communicate with other bookreaders.
+        </p>
+      </details>
+      <details>
+        <summary>What can I do on Kabanata?</summary>
+        <p>
+          You can browse featured titles, authors, and upcoming releases on Home, search and
+          filter Filipino books in Explore &amp; Shop, and organize your reading list or cart
+          through Shelf &amp; Cart.
+        </p>
+      </details>
+      <details>
+        <summary>Does it feature international literature?</summary>
+        <p>
+          Kabanata highlights Filipino literature, so only Filipino books are available on our website.
+        </p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Account Information</h3>
+      <details>
+        <summary>Do I need an account to browse books or add books to TBR shelf?</summary>
+        <p>
+          You do not need an account to browse books; however, you must log in to add books to
+          your TBR Shelf. The website does not support guest profiles.
+        </p>
+      </details>
+      <details>
+        <summary>How can I delete my account?</summary>
+        <p>Click your profile logo on the top-right, then click &ldquo;Delete Account.&rdquo;</p>
+      </details>
+      <details>
+        <summary>How can I update my information?</summary>
+        <p>Click your profile logo on the top-right, then click &ldquo;Profile.&rdquo;</p>
+      </details>
+      <details>
+        <summary>XPs (Coming Soon)</summary>
+        <p><em>Details to be added.</em></p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Exploring &amp; Searching Books</h3>
+      <details>
+        <summary>How do I search for books in Explore &amp; Shop?</summary>
+        <p>
+          Type a book title, Filipino author, publisher, or trope into the search bar and select
+          Search, or choose one of the Popular Tags.
+        </p>
+      </details>
+      <details>
+        <summary>How can I narrow down book results?</summary>
+        <p>
+          On the Explore &amp; Shop page, use the sidebar filters for Pinoy Lit Publishers,
+          Language, and Format, or use the Sort by menu to order results.
+        </p>
+      </details>
+      <details>
+        <summary>How do I view a book's synopsis and community reviews?</summary>
+        <p>
+          Hover your cursor over a book cover in Currently Trending or Explore Library &amp;
+          Marketplace to view its synopsis, rating, and community review highlights.
+        </p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>TBR Shelf, Shopping Cart &amp; Swapping</h3>
+      <details>
+        <summary>How do I save books to my To-Be-Read (TBR) Shelf?</summary>
+        <p>
+          Hover over a book cover and select Add to TBR Shelf. You can view or remove saved
+          books anytime inside the Shelf &amp; Cart drawer.
+        </p>
+      </details>
+      <details>
+        <summary>How does buying or swapping books work?</summary>
+        <p>
+          Listings in Explore Library &amp; Marketplace may be marked as For Sale or Open for
+          Swap. You can select Propose Swap when hovering over eligible titles or manage items
+          through Shelf &amp; Cart.
+        </p>
+      </details>
+      <details>
+        <summary>How do I remove an item from my TBR Shelf?</summary>
+        <p>
+          Open Shelf &amp; Cart from the top navigation bar and select Remove beside the book
+          you wish to take off your To-Be-Read (TBR) Shelf.
+        </p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>My Events</h3>
+      <details>
+        <summary>
+          Are the events displayed only included local events, or does it also include major
+          international book fairs?
+        </summary>
+        <p>Yes.</p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>My Community</h3>
+      <details>
+        <summary>Can I edit or delete my review after posting it?</summary>
+        <p><em>Answer to be added.</em></p>
+      </details>
+    </div>
+
+    <div class="faq-group">
+      <h3>Troubleshooting</h3>
+      <details>
+        <summary>Why is a book cover or synopsis not displaying properly?</summary>
+        <p>
+          Slow network connections, server delays, or incomplete catalog records may affect how
+          items load. Refreshing the page usually resolves temporary display issues.
+        </p>
+      </details>
+    </div>
+  </div>
+</section>
+
+   <section id="view-privacy" class="page-view hidden" aria-labelledby="privacyHeading">
+    <div class="help-header">
+      <button type="button" class="back-link" onclick="switchTab('home'); return false;">
+        &larr; Back to Home
+      </button>
+      <h1 id="privacyHeading">Privacy &amp; Data Privacy Act Notice</h1>
+      <p>
+        Kabanata values its users' privacy and is committed to handling personal information in accordance with the Philippine
+        <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong>. This page explains
+        what information this prototype handles, how it is stored, and what controls are available.
+      </p>
+    </div>
+
+    <div class="help-grid">
+      <div class="help-card">
+        <h3>1. Information We Collect</h3>
+        <p>
+          Kabanata may handle users' reader handle, book reviews, ratings, To-Be-Read (TBR) shelf selections, cart items, account details, and some checkout details such as full name, meet-up spot, or delivery address. 
+        </p>
+      </div>
+
+      <div class="help-card">
+        <h3>2. How Your Data Is Stored</h3>
+        <p>
+          To keep your reading experience intact across reloads, TBR shelf items, cart contents,
+          posted reviews, and checkout basket entries are stored in your browser's
+          <code>localStorage</code>. When the local backend is running, book metadata, reviews,
+          TBR records, and cart items are also saved to the prototype SQLite database.
+        </p>
+      </div>
+
+      <div class="help-card">
+        <h3>3. How We Use It</h3>
+        <p>
+          Information is used solely to power core Kabanata features—displaying your shelf and
+          cart, showing community book reviews, generating checkout slips, and simulating book
+          swaps or orders. Kabanata does not sell or share personal data with third-party
+          advertisers.
+        </p>
+      </div>
+
+      <div class="help-card">
+        <h3>4. Your Rights Under R.A. 10173</h3>
+        <p>
+          Under the Data Privacy Act of 2012, data subjects have the right to be informed,
+          access, correct, and request deletion of their personal data. You can clear locally
+          stored items anytime via your browser settings or by removing items from your Shelf
+          &amp; Cart. Full account deletion is planned for future backend integration.
+        </p>
+      </div>
+
+      <div class="help-card">
+        <h3>5. Academic Prototype Notice</h3>
+        <p>
+          Kabanata is an academic final project created by Group 5 (BSCS 3-1, Polytechnic
+          University of the Philippines). Please avoid entering real passwords, sensitive
+          government IDs, or actual payment credentials while testing this prototype.
+        </p>
+      </div>
+
+      <div class="help-card">
+        <h3>6. Questions &amp; Privacy Concerns</h3>
+        <p>
+          If you have questions about how data is handled in this project or want to request
+          changes to demo data, please visit the
+          <a href="#view-team" onclick="showAboutUs(); return false;">About Us &amp; Contact Us</a>
+          section to reach the team.
+        </p>
+      </div>
+    </div>
+  </section>
+
   
-  <script src="script.js"></script>
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <ul class="footer-links">
+  <li>
+      <a href="#view-help" onclick="showHelp(); return false;">
+        Help &amp; FAQ ("How to Use Kabanata")
+      </a>
+  </li>
+  <li>
+    <a href="#view-team" onclick="showAboutUs(); return false;">About Us &amp; Contact Us</a>
+  </li>
+  <li><a href="#view-privacy" onclick="switchTab('privacy'); return false;">Privacy &amp; Data Privacy Act</a></li>
+</ul>
+    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
+  </footer>
+
+  
+<!-- jQuery: required by Turn.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+
+<!-- Turn.js: realistic page-flipping effect -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/turn.js/3/turn.min.js"></script>
+
+<!-- Your existing Kabanata JavaScript -->
+<script src="script.js"></script>
+
 </body>
 </html>

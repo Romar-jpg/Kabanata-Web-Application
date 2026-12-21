@@ -1,50 +1,137 @@
-const API_BASE_URL = "https://localhost:7151/api";
+const API_BASE_URL = "http://localhost:5228/api";
 const ACTIVE_USER_HANDLE = "@kabanata_reader";
+
+// CURRENT ACCOUNT SESSION
+let currentUser = null;
+
+function updateProfileUI() {
+  const displayName = document.getElementById("profileDisplayName");
+  const username = document.getElementById("profileUsername");
+  const avatar = document.getElementById("profileAvatarText");
+  const loggedOutOptions = document.getElementById("loggedOutOptions");
+  const loggedInOptions = document.getElementById("loggedInOptions");
+
+  if (currentUser) {
+    const name = currentUser.displayName || currentUser.username;
+
+    displayName.textContent = name;
+    username.textContent = `@${currentUser.username}`;
+
+    const initials = name
+      .trim()
+      .split(/\s+/)
+      .map(word => word[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+
+    avatar.textContent = initials || "G";
+
+    loggedOutOptions.classList.add("hidden");
+    loggedInOptions.classList.remove("hidden");
+
+  } else {
+    displayName.textContent = "Guest";
+    username.textContent = "Not signed in";
+    avatar.textContent = "G";
+
+    loggedOutOptions.classList.remove("hidden");
+    loggedInOptions.classList.add("hidden");
+  }
+}
+
+async function loadCurrentUser() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      currentUser = null;
+      updateProfileUI();
+      return;
+    }
+
+    currentUser = await response.json();
+    updateProfileUI();
+
+  } catch (error) {
+    console.error("Could not load current account:", error);
+    currentUser = null;
+    updateProfileUI();
+  }
+}
+
+// REQUIRE LOGIN FOR ACCOUNT FEATURES
+function requireLogin() {
+  if (currentUser) return true;
+
+  showToast("Please log in to use this feature.");
+  switchTab("auth");
+  showAuthForm("login");
+
+  return false;
+}
 
 async function syncWithBackend() {
   try {
     // 1. Load books & persisted reviews from SQLite
     const booksRes = await fetch(`${API_BASE_URL}/books`);
     if (booksRes.ok) {
-      const dbBooks = await booksRes.json();
-      dbBooks.forEach(dbBook => {
-        const formattedReviews = (dbBook.reviews || []).map(r => {
-          const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
-          return `"${r.comment}" — ${r.handle} (${stars})`;
-        });
+  const dbBooks = await booksRes.json();
 
-        const existing = booksData.find(b => b.id === dbBook.slug);
-        if (existing) {
-          if (formattedReviews.length > 0) existing.reviews = formattedReviews;
-        } else {
-          booksData.push({
-            id: dbBook.slug,
-            title: dbBook.title,
-            author: dbBook.author,
-            publisher: dbBook.publisher,
-            language: dbBook.language,
-            format: dbBook.format,
-            trope: dbBook.trope,
-            rating: dbBook.rating,
-            trending: dbBook.trending,
-            marketType: dbBook.marketType,
-            price: dbBook.price,
-            condition: dbBook.condition,
-            seller: dbBook.seller,
-            image: dbBook.image,
-            fallbackBg: dbBook.fallbackBg,
-            synopsis: dbBook.synopsis,
-            reviews: formattedReviews
-          });
-        }
-      });
+  dbBooks.forEach(dbBook => {
+  const formattedReviews = (dbBook.reviews || []).map(r => {
+    const stars = "★".repeat(r.rating) + "☆".repeat(5 - r.rating);
+    return `"${r.comment}" — ${r.handle} (${stars})`;
+  });
+
+const existing = booksData.find(b => b.id === dbBook.slug);
+
+if (existing) {
+  if (formattedReviews.length > 0) {
+    existing.reviews = formattedReviews;
+  }
+} else {
+  booksData.push({
+    id: dbBook.slug,
+    title: dbBook.title,
+    author: dbBook.author,
+    publisher: dbBook.publisher,
+    language: dbBook.language,
+    format: dbBook.format,
+    trope: dbBook.trope,
+    rating: dbBook.rating,
+    trending: dbBook.trending,
+    marketType: dbBook.marketType,
+    price: dbBook.price,
+    condition: dbBook.condition,
+    seller: dbBook.seller,
+    image: dbBook.image,
+    fallbackBg: dbBook.fallbackBg,
+    synopsis: dbBook.synopsis,
+    reviews: formattedReviews
+  });
+}
+});
     }
-
     // 2. Load saved TBR shelf items from SQLite
-    const shelfRes = await fetch(`${API_BASE_URL}/shelf?handle=${encodeURIComponent(ACTIVE_USER_HANDLE)}`);
+    const shelfRes = await fetch(`${API_BASE_URL}/shelf`, {
+      credentials: "include"
+    });
+
     if (shelfRes.ok) {
       const shelfItems = await shelfRes.json();
-      tbrSet = new Set(shelfItems.map(item => item.book?.slug).filter(Boolean));
+      tbrSet = new Set(
+        shelfItems.map(item => item.book?.slug).filter(Boolean)
+      );
+
+      saveStoredData("kabanata_tbr", [...tbrSet]);
+
+    } else if (shelfRes.status === 401) {
+      // Guest user: clear previously saved TBR data
+      tbrSet = new Set();
+      saveStoredData("kabanata_tbr", []);
     }
 
     renderTrendingMarquee();
@@ -54,6 +141,7 @@ async function syncWithBackend() {
     console.warn("Backend offline — running with local starter data.");
   }
 }
+
 
 
 /* ==================== BOOK DATABASE (WITH YOUR ASSETS + CATALOG) ==================== */
@@ -353,22 +441,16 @@ function saveStoredData(key, data) {
 }
 
 
-// Restore TBR shelf and cart, or use defaults for first-time visitors
-const savedTBR = loadStoredData("kabanata_tbr", ["ella", "mamasusan"]);
-
-const savedCart = loadStoredData("kabanata_cart", [
-  { id: "gasp", title: "The End Comes Without a Gasp", price: 495 }
-]);
+// Restore saved TBR shelf and cart
+const savedTBR = loadStoredData("kabanata_tbr", []);
+const savedCart = loadStoredData("kabanata_cart", []);
 
 let tbrSet = new Set(
-  Array.isArray(savedTBR) ? savedTBR : ["ella", "mamasusan"]
+  Array.isArray(savedTBR) ? savedTBR : []
 );
 
-let cartList = Array.isArray(savedCart) ? savedCart : [
-  { id: "gasp", title: "The End Comes Without a Gasp", price: 495 }
-];
+let cartList = Array.isArray(savedCart) ? savedCart : [];
 
-// Restore previously posted book reviews
 const storedReviews = loadStoredData("kabanata_reviews", {});
 
 let savedBookReviews =
@@ -394,30 +476,560 @@ function updateShelfCounter() {
   const total = tbrSet.size + cartList.length;
   document.getElementById("shelfCount").textContent = total;
 }
-/* ==================== TAB SWITCHING ==================== */
-function switchTab(tab) {
-  const homeView = document.getElementById("view-home");
-  const exploreView = document.getElementById("view-explore");
-  const navHome = document.getElementById("nav-home");
-  const navExplore = document.getElementById("nav-explore");
 
-  forceHidePopover();
 
-  if (tab === "explore") {
-    homeView.classList.add("hidden");
-    exploreView.classList.remove("hidden");
-    navHome.classList.remove("active");
-    navExplore.classList.add("active");
-    filterBooks();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+// LOGIN FORM HANDLER
+document.getElementById("loginForm")?.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast(data.message || "Login failed.");
+      return;
+    }
+
+    showToast("Welcome back to Kabanata!");
+
+    // Refresh the page after successful login.
+    window.location.reload();
+
+  } catch (error) {
+    console.error("Login error:", error);
+    showToast("Unable to connect to the server.");
+  }
+});
+
+
+
+function showAuthForm(form) {
+  const loginPanel = document.getElementById("loginPanel");
+  const signupPanel = document.getElementById("signupPanel");
+
+  if (form === "signup") {
+    loginPanel.classList.add("hidden");
+    signupPanel.classList.remove("hidden");
   } else {
-    exploreView.classList.add("hidden");
-    homeView.classList.remove("hidden");
-    navExplore.classList.remove("active");
-    navHome.classList.add("active");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    signupPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
   }
 }
+
+
+// SIGNUP FORM HANDLER
+document.getElementById("signupForm")?.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const username = document.getElementById("signupUsername").value.trim();
+  const displayName = document.getElementById("signupDisplayName").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    showToast("Passwords do not match.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username,
+        displayName,
+        password
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast(data.message || "Signup failed.");
+      return;
+    }
+
+    showToast("Account created successfully!");
+
+    document.getElementById("signupForm").reset();
+    showAuthForm("login");
+
+  } catch (error) {
+    console.error("Signup error:", error);
+    showToast("Unable to connect to the server.");
+  }
+});
+
+
+
+/* ==================== PROFILE DROPDOWN ==================== */
+
+function toggleProfileDropdown() {
+  const dropdown = document.getElementById("profileDropdown");
+  const button = document.getElementById("profileMenuButton");
+
+  dropdown.classList.toggle("hidden");
+
+  button.setAttribute(
+    "aria-expanded",
+    !dropdown.classList.contains("hidden")
+  );
+}
+
+function closeProfileDropdown() {
+  const dropdown = document.getElementById("profileDropdown");
+  const button = document.getElementById("profileMenuButton");
+
+  dropdown.classList.add("hidden");
+  button.setAttribute("aria-expanded", "false");
+}
+
+
+
+async function handleProfileAction(action) {
+  closeProfileDropdown();
+
+  if (action === "login") {
+    switchTab("auth");
+
+  } else if (action === "signup") {
+    switchTab("auth");
+    showAuthForm("signup");
+
+  } else if (action === "logout") {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        showToast("Unable to sign out. Please try again.");
+        return;
+      }
+
+      showToast("You have successfully signed out!");
+      window.location.reload();
+
+    } catch (error) {
+      console.error("Logout error:", error);
+      showToast("Unable to connect to the server.");
+    }
+
+  } else if (action === "delete") {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete your Kabanata account? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/delete-account`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        showToast(data.message || "Unable to delete your account.");
+        return;
+      }
+
+      showToast("Your account has been successfully deleted.");
+      window.location.reload();
+
+    } catch (error) {
+      console.error("Delete account error:", error);
+      showToast("Unable to connect to the server.");
+    }
+  }
+}
+
+
+
+
+
+
+
+/* ==================== TAB SWITCHING ==================== */
+function switchTab(tab) {
+  const views = {
+    home: document.getElementById("view-home"),
+    explore: document.getElementById("view-explore"),
+    team: document.getElementById("view-team"),
+    auth: document.getElementById("view-auth"),
+    help: document.getElementById("view-help"),
+    privacy: document.getElementById("view-privacy"),
+  };
+  
+  const navHome = document.getElementById("nav-home");
+  const navExplore = document.getElementById("nav-explore");
+  const navHelp = document.getElementById("nav-help")
+  const target = views[tab] ? tab : "home";
+
+  if (typeof forceHidePopover === "function") {
+    forceHidePopover();
+  }
+
+  // Hide all main views first
+  Object.values(views).forEach(view => view?.classList.add("hidden"));
+  navHome?.classList.remove("active");
+  navExplore?.classList.remove("active");
+
+  // Show the selected view
+  views[target]?.classList.remove("hidden");
+  
+
+  if (target === "explore") {
+    navExplore?.classList.add("active");
+    if (typeof filterBooks === "function") {
+      filterBooks();
+    }
+  } else if (target === "home") {
+    navHome?.classList.add("active");
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showHelp() {
+  history.pushState({ page: "help" }, "", "#view-help");
+  switchTab("help");
+}
+/* ==================== ABOUT US NAVIGATION ==================== */
+
+
+function showAboutUs() {
+  history.pushState({ page: "team" }, "", "#view-team");
+
+  switchTab("team");
+  renderTeamBooks();
+
+  const openBook = document.getElementById("teamOpenBook");
+  const landing = document.getElementById("teamLanding");
+
+  openBook?.classList.add("hidden");
+  landing?.classList.remove("hidden");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+
+
+
+/* ====🔴ADD INFO HERE!!!🔴======= */
+
+/* ==================== BEHIND THE SHELF: TEAM MEMBERS ==================== */
+
+// Temporary member information.
+// We will replace these placeholders with your actual team details later.
+const teamMembers = [
+  {
+    role: "Scrum Master",
+    firstName: "Romar",
+    lastName: "M. Gallaza",
+    photo: "assets/gallaza.jpg",
+    bio: "A third-year BS Computer Science student at the Polytechnic University of the Philippines – Manila who enjoys sharing his weird ideas and bringing them to life, as well as leading group activities toward success. For Kabanata, Romar led the creation of the platform's main tabs and guided the direction the group took in each sprint of the design process.  ",
+    favoriteBook: "The Hunger Games Book Series by Suzanne Collins,<br>The Seven Sisters by Lucinda Riley",
+    contact: "<b>Email</b>: romargallaza610@gmail.com<br><b>GitHub</b>: Romar-jpg <br><b>LinkedIn</b>: https://www.linkedin.com/in/romar-gallaza-729b5a386/ <br>"
+  },
+  {
+    role: "Product Owner",
+    firstName: "Jasmine",
+    lastName: "Rose A. Lague",
+    photo: "assets/Lague.jpg",
+    bio: "A 3rd-year Computer Science student from PUP Manila who is interested in Data Analytics and Web Development, exploring how insights can improve web experiences. For Kabanata, she helped to manage project backlogs and documented meetings, ensuring that the website aligned with its goals.",
+    favoriteBook: "Debut or Die by DS.Back",
+    contact: "<b>Email</b>: jasmineroselague39@gmail.com<br><b>GitHub</b>: rosymin<br><b>LinkedIn</b>: https://www.linkedin.com/in/jasmine-rose-lague-769b852b9/<br>"
+  },
+  {
+    role: "Developer",
+    firstName: "Armie",
+    lastName: "Selestine C. Cerrafon",
+    photo: "assets/ac.jpg",
+    bio: "Armie is a third-year Computer Science student with an interest in data science, where she can find significance in figures. In her free time, she loves learning new skills especially when it involves creating. Outside of tech, she is a music and art enthusiast, appreciating them in all their unique forms. She enjoys finding ways to integrate her love for art and tech, and she demonstrated that in this project, Kabanata, where she took part in the development and UI/UX design of the platform.",
+    favoriteBook: "The Kite Runner by Khaled Hosseini",
+    contact: "<b>Email</b>: armie.cerrafon@gmail.com<br><b>GitHub</b>: derpis404<br>"
+  },
+  {
+    role: "Developer",
+    firstName: "Cyrus",
+    lastName: "Jacob C. Magpantay",
+    photo: "assets/magpantay.jpg",
+    bio: "A third-year Computer Science student from PUP Sta Mesa who's interested in the field of data science in finding useful insights and data to create efficient solutions. For the development of Kabanata, he took on the role of the developer, focusing on the overall aspect and function of the web application.",
+    favoriteBook: "The Perks of Being a Wallflower by Stephen Chbosky",
+    contact: "<b>Email</b>: cyrusjacob1001@gmail.com<br><b>GitHub</b>: cyrusinthesun/<br>"
+  },
+  {
+    role: "Developer",
+    firstName: "Aaron",
+    lastName: "Kerk P. Mendoza",
+    photo: "assets/mendoza.jpg",
+    bio: "An aspiring creative director and web developer from Quezon City, Philippines, whose priorities are integrating the intricate nature of technological systems in arts, particularly in the field of advertising and communication arts. As his first major project, Aaron was one of those who took charge in developing Kabanata.",
+    favoriteBook: "Sharp Objects by Gillian Flynn",
+    contact: "<b>Email</b>: aaronkerkm@gmail.com<br><b>GitHub</b>: lhadypirena<br>"
+  }
+];
+
+
+let currentTeamMemberIndex = 0;
+let teamFlipbookInitialized = false;
+
+// Create the individual book pages
+
+function renderTeamFlipbook() {
+  const flipbook = document.getElementById("teamFlipbook");
+
+  if (!flipbook) return;
+
+  let pages = `
+    <div class="team-flip-page team-front-cover">
+    </div>
+  `;
+
+  teamMembers.forEach((member, index) => {
+    pages += `
+      <div class="team-flip-page team-profile-page">
+        <div class="team-profile-content">
+          <p class="team-page-label">MEET THE TEAM · ${index + 1}</p>
+          <p class="team-profile-role">${member.role}</p>
+          <img src="${member.photo}" alt="${member.firstName} ${member.lastName}">
+          <h2>${member.firstName}</h2>
+          <p class="team-profile-lastname">${member.lastName}</p>
+        </div>
+      </div>
+
+      <div class="team-flip-page team-bio-page">
+        <div class="team-bio-content">
+          <h2>Meet ${member.firstName}!</h2>
+          <div class="team-bio-divider"></div>
+          <p class="team-member-bio">${member.bio}</p>
+          <div class="team-member-favorite">
+            <strong>Favorite Book</strong>
+            <p>${member.favoriteBook || "Not specified"}</p>
+          </div>
+          <div class="team-member-contact">
+            <strong>Get in touch</strong>
+            <p>${member.contact}</p>
+          </div>
+          <span class="team-page-number">${index + 1}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  flipbook.innerHTML = pages;
+}
+
+
+// Create the five book covers on the shelf
+
+function renderTeamBooks() {
+  const collection = document.getElementById("teamBookCollection");
+
+  collection.innerHTML = teamMembers.map((member, index) => `
+    <button type="button" class="team-member-book"
+      onclick="openTeamBook(${index})">
+      <div class="team-book-cover">
+        <p class="team-book-role">${member.role}</p>
+        <img src="${member.photo}" alt="${member.firstName} ${member.lastName}">
+        <h2>${member.firstName}</h2>
+        <p class="team-book-lastname">${member.lastName}</p>
+      </div>
+    </button>
+  `).join("");
+
+  if (!teamFlipbookInitialized) {
+    renderTeamFlipbook();
+  }
+}
+
+
+// Update the member indicator
+function updateTeamPageIndicator() {
+  const currentPage = currentTeamMemberIndex + 1;
+  const totalPages = teamMembers.length;
+
+  document.getElementById("teamPageIndicator").textContent =
+    `${currentPage} / ${totalPages}`;
+
+  const prevButton = document.getElementById("teamPrevBtn");
+  const nextButton = document.getElementById("teamNextBtn");
+
+  // Previous button
+  prevButton.textContent =
+    currentTeamMemberIndex === 0
+      ? `← Jump to Page ${totalPages}`
+      : "← Previous";
+
+  // Next button
+  nextButton.textContent =
+    currentTeamMemberIndex === totalPages - 1
+      ? "Jump to Page 1 →"
+      : "Next →";
+}
+
+// Initialize Turn.js after the book becomes visible
+function initializeTeamFlipbook() {
+  const flipbook = $("#teamFlipbook");
+
+  if (teamFlipbookInitialized) {
+    flipbook.turn("page", currentTeamMemberIndex * 2 + 2);
+    return;
+  }
+
+  const bookWidth = Math.min(1000, flipbook[0].clientWidth);
+  const alignedBookWidth = bookWidth - (bookWidth % 2);
+
+  flipbook.turn({
+    width: alignedBookWidth,
+    height: 520,
+    display: "double",
+    autoCenter: true,
+    gradients: true,
+    acceleration: true,
+    elevation: 50,
+    duration: 1000,
+
+    when: {
+      turned: function(event, page) {
+        if (page >= 2 && page <= teamMembers.length * 2 + 1) {
+          currentTeamMemberIndex = Math.floor((page - 2) / 2);
+          updateTeamPageIndicator();
+        }
+      }
+    }
+  });
+
+  teamFlipbookInitialized = true;
+
+  flipbook.turn("page", currentTeamMemberIndex * 2 + 2);
+}
+
+// Open a selected member's book
+function openTeamBook(index) {
+  if (index < 0 || index >= teamMembers.length) return;
+
+  currentTeamMemberIndex = index;
+
+  const landing = document.getElementById("teamLanding");
+  const openBook = document.getElementById("teamOpenBook");
+
+  if (!openBook.classList.contains("hidden")) {
+    $("#teamFlipbook").turn("page", index * 2 + 2);
+    updateTeamPageIndicator();
+    return;
+  }
+
+  landing.classList.remove("team-shelf-exit");
+  openBook.classList.remove("team-book-enter");
+
+  landing.classList.add("team-shelf-exit");
+
+  setTimeout(() => {
+    landing.classList.add("hidden");
+    landing.classList.remove("team-shelf-exit");
+
+    openBook.classList.remove("hidden");
+
+    void openBook.offsetWidth;
+
+    openBook.classList.add("team-book-enter");
+
+    initializeTeamFlipbook();
+    updateTeamPageIndicator();
+  }, 300);
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function changeTeamMemberWithFade(index) {
+  const flipbook = document.getElementById("teamFlipbook");
+
+  flipbook.classList.add("team-flipbook-resetting");
+
+  setTimeout(() => {
+    currentTeamMemberIndex = index;
+
+    $("#teamFlipbook").turn("page", index * 2 + 2);
+    updateTeamPageIndicator();
+
+    flipbook.classList.remove("team-flipbook-resetting");
+  }, 200);
+}
+
+// Turn to the previous member
+function previousTeamMember() {
+  const previousIndex =
+    (currentTeamMemberIndex - 1 + teamMembers.length) % teamMembers.length;
+
+  const isLooping = currentTeamMemberIndex === 0;
+
+  if (isLooping) {
+    changeTeamMemberWithFade(previousIndex);
+  } else {
+    currentTeamMemberIndex = previousIndex;
+    $("#teamFlipbook").turn("page", previousIndex * 2 + 2);
+  }
+}
+
+// Turn to the next member
+function nextTeamMember() {
+  const nextIndex =
+    (currentTeamMemberIndex + 1) % teamMembers.length;
+
+  const isLooping =
+    currentTeamMemberIndex === teamMembers.length - 1;
+
+  if (isLooping) {
+    changeTeamMemberWithFade(nextIndex);
+  } else {
+    currentTeamMemberIndex = nextIndex;
+    $("#teamFlipbook").turn("page", nextIndex * 2 + 2);
+  }
+}
+
+// Close the book and return to the shelf
+function closeTeamBook() {
+  const landing = document.getElementById("teamLanding");
+  const openBook = document.getElementById("teamOpenBook");
+
+  openBook.classList.remove("team-book-enter");
+  openBook.classList.add("team-book-exit");
+
+  setTimeout(() => {
+    openBook.classList.add("hidden");
+    openBook.classList.remove("team-book-exit");
+
+    landing.classList.remove("hidden");
+    landing.classList.remove("team-shelf-return");
+
+    void landing.offsetWidth;
+
+    landing.classList.add("team-shelf-return");
+  }, 380);
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
 
 /* ==================== RENDER TRENDING INFINITE MARQUEE ==================== */
 function renderTrendingMarquee() {
@@ -607,6 +1219,7 @@ function handlePopoverShopAction() {
   if (!currentPopoverBookId) return;
   const book = getBookById(currentPopoverBookId);
   if (!book) return;
+
   if (book.marketType === "sale") {
     addToCart(book.id);
   } else if (book.marketType === "swap") {
@@ -614,8 +1227,10 @@ function handlePopoverShopAction() {
   }
 }
 
+
 /* ==================== TBR & CART ACTIONS ==================== */
 async function toggleTBR(bookId) {
+  if (!requireLogin()) return;
   const book = getBookById(bookId);
   if (!book) return;
 
@@ -633,43 +1248,102 @@ async function toggleTBR(bookId) {
   updateShelfCounter();
   filterBooks();
 
-  // Persist to SQLite backend
-  try {
-    await fetch(`${API_BASE_URL}/shelf/toggle`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userHandle: ACTIVE_USER_HANDLE,
-        bookSlug: book.id,
-        title: book.title,
-        author: book.author,
-        publisher: book.publisher,
-        image: book.image || ""
-      })
-    });
-  } catch {
-    console.warn("TBR saved locally only (backend offline).");
-  }
+// Persist to SQLite backend
+try {
+  await fetch(`${API_BASE_URL}/shelf/toggle`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      bookSlug: book.id,
+      title: book.title,
+      author: book.author,
+      publisher: book.publisher,
+      image: book.image || ""
+    })
+  });
+} catch {
+  console.warn("TBR saved locally only (backend offline).");
+}
 }
 
-function addToCart(bookId) {
+async function addToCart(bookId) {
+  if (!requireLogin()) return;
+
   const book = getBookById(bookId);
   if (!book) return;
 
-  if (!cartList.some(item => item.id === bookId)) {
-    cartList.push({ id: book.id, title: book.title, price: book.price });
-    showToast(`Added "${book.title}" (₱${book.price}) to Cart!`);
-  } else {
+  if (cartList.some(item => item.id === bookId)) {
     showToast(`"${book.title}" is already in your Cart.`);
+    return;
   }
 
-  // Save the updated cart
-  saveStoredData("kabanata_cart", cartList);
+const payload = {
+  id: book.id,
+  title: book.title,
+  price: book.price ?? 0,
+  image: book.image || ""
+};
 
-  updateShelfCounter();
+async function refreshCartImages() {
+  for (const item of cartList) {
+    const book = getBookById(item.id);
+
+    if (!book) {
+      console.warn(`Book not found: ${item.id}`);
+      continue;
+    }
+
+    const payload = {
+      id: book.id,
+      title: book.title,
+      price: book.price ?? 0,
+      image: book.image || ""
+    };
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/cart`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      Object.assign(item, payload);
+      console.log(`Updated cart image for: ${book.title}`);
+    } catch (error) {
+      console.error(`Failed to update ${book.title}:`, error);
+    }
+  }
+
+  saveStoredData("kabanata_cart", cartList);
+  console.log("Cart image refresh completed.");
+}
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    cartList.push(payload);
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+    showToast(`Added "${book.title}" (₱${payload.price}) to Cart!`);
+  } catch (err) {
+    console.error("Failed to save cart item:", err);
+    showToast("Could not save item to cart.");
+  }
 }
 
 function openShelfDrawer() {
+  if (!requireLogin()) return;
   const body = document.getElementById("shelfDrawerBody");
   const tbrBooks = Array.from(tbrSet).map(id => getBookById(id)).filter(Boolean);
   const cartTotal = cartList.reduce((sum, item) => sum + item.price, 0);
@@ -684,8 +1358,7 @@ function openShelfDrawer() {
               <div style="font-weight:700; font-size:0.88rem;">${item.title}</div>
               <div style="font-size:0.8rem; color:var(--spiced-wine);">₱${item.price}.00</div>
             </div>
-            <button class="mini-remove-btn" onclick="removeFromCart('${item.id}')">Remove</button>
-          </div>
+<button type="button" class="mini-remove-btn" onclick="removeFromCart('${item.id}')">Remove</button>          </div>
         `).join('')}
       </div>
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:1.5rem; text-align:right;">Total: ₱${cartTotal}.00</div>
@@ -700,7 +1373,7 @@ function openShelfDrawer() {
               <div style="font-weight:700; font-size:0.88rem;">${b.title}</div>
               <div style="font-size:0.78rem; color:var(--text-muted);">by ${b.author}</div>
             </div>
-            <button class="mini-remove-btn" onclick="toggleTBR('${b.id}'); openShelfDrawer();">Remove</button>
+            <button type="button" class="mini-remove-btn" onclick="toggleTBR('${b.id}'); openShelfDrawer();">Remove</button>
           </div>
         `).join('')}
       </div>
@@ -710,14 +1383,47 @@ function openShelfDrawer() {
   document.getElementById("shelfOverlay").classList.add("active");
 }
 
-function removeFromCart(id) {
-  cartList = cartList.filter(i => i.id !== id);
+async function removeFromCart(id) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart/${encodeURIComponent(id)}`, {
+      method: "DELETE"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-  // Save the updated cart
-  saveStoredData("kabanata_cart", cartList);
+    cartList = cartList.filter(i => i.id !== id);
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+    openShelfDrawer();
+  } catch (err) {
+    console.error("Failed to remove cart item:", err);
+    showToast("Could not remove item from cart.");
+  }
+}
 
-  updateShelfCounter();
-  openShelfDrawer();
+async function loadCartFromDB() {
+
+  // Guests should not load saved cart data
+  if (!currentUser) {
+    cartList = [];
+    saveStoredData("kabanata_cart", []);
+    updateShelfCounter();
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart`, {
+      credentials: "include"
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    cartList = await res.json();
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+
+  } catch (err) {
+    console.warn("Could not load cart from SQLite:", err.message);
+  }
 }
 
 function closeShelfDrawer(e) {
@@ -808,7 +1514,9 @@ function filterBooks() {
   String(b.trope || "").toLowerCase().includes(query);
     
     const matchesMarket = markets.length === 0 || markets.includes(b.marketType);
-    const matchesPub = pubs.length === 0 || pubs.includes(b.publisher);
+    const matchesPub = pubs.length === 0 || pubs.some(pub =>
+  String(b.publisher || "").toLowerCase().includes(pub.toLowerCase())
+    );
     const matchesLang = langs.length === 0 || langs.includes(b.language);
     const matchesFmt = fmts.length === 0 || fmts.includes(b.format);
     const matchesTag =
@@ -837,18 +1545,20 @@ function renderExploreGrid(list) {
     let priceLine = "";
     let primaryBtn = "";
 
-    if (b.marketType === "sale") {
-      marketBadge = `<span class="market-badge sale">For Sale</span>`;
-      priceLine = `<div class="price-tag">₱ ${b.price}.00</div>`;
-      primaryBtn = `<button class="shop-action-btn" onclick="addToCart('${b.id}')">Add to Cart</button>`;
-    } else if (b.marketType === "swap") {
-      marketBadge = `<span class="market-badge swap">Open for Swap</span>`;
-      priceLine = `<div class="swap-tag">🔄 ${b.condition}</div>`;
-      primaryBtn = `<button class="shop-action-btn swap" onclick="showToast('Swap proposal sent to ${b.seller}!')">Propose Swap</button>`;
-    } else {
-      marketBadge = `<span class="market-badge library">Library Archive</span>`;
-      priceLine = `<div class="library-tag">Digital TBR Tracking</div>`;
-    }
+    
+if (b.marketType === "sale") {
+  marketBadge = `<span class="market-badge sale">For Sale</span>`;
+  priceLine = `<div class="price-tag">₱ ${b.price}.00</div>`;
+  primaryBtn = `<button type="button" class="shop-action-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart('${b.id}')">Add to Cart</button>`;
+  } else if (b.marketType === "swap") {
+    marketBadge = `<span class="market-badge swap">Open for Swap</span>`;
+    priceLine = `<div class="swap-tag">🔄 ${b.condition}</div>`;
+    primaryBtn = `<button type="button" class="shop-action-btn swap" onclick="event.preventDefault(); event.stopPropagation(); showToast('Swap proposal sent to ${b.seller}!')">Propose Swap</button>`;
+  } else {
+    marketBadge = `<span class="market-badge library">Library Archive</span>`;
+    priceLine = `<div class="library-tag">Digital TBR Tracking</div>`;
+  }
+
 
     return `
       <article class="book-card" onclick="openBookModal('${b.id}')" onmouseenter="showBookPopover(event, '${b.id}')" onmouseleave="scheduleHidePopover()">
@@ -888,7 +1598,7 @@ function resetFilters() {
   filterBooks();
 }
 
-/* ==================== SHOWCASE CAROUSEL & TRIVIA ==================== */
+
 /* ==================== SHOWCASE CAROUSEL & TRIVIA ==================== */
 function filterShowcase(pub, btn) {
   document.querySelectorAll(".pub-pill").forEach(b => b.classList.remove("active"));
@@ -942,13 +1652,6 @@ function updateShowcaseArrows() {
   nextBtn.classList.toggle("hidden", !canScroll || row.scrollLeft + row.clientWidth >= row.scrollWidth - 5);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  const showcaseRow = document.getElementById("showcaseRow");
-  if (showcaseRow) {
-    showcaseRow.addEventListener("scroll", updateShowcaseArrows);
-  }
-});
-
 const triviaFacts = [
   "Jose Rizal's original manuscript of Noli Me Tangere was printed in Berlin in 1887 with financial help from Dr. Maximo Viola.",
   "Doctrina Christiana (1593) was the earliest printed book in the Philippines, written in Spanish and Tagalog (both Latin script and Baybayin).",
@@ -983,7 +1686,11 @@ const fallbackGradients = [
 function mapOpenLibraryDocs(docs) {
   return (docs || []).map((doc, index) => {
     const cleanId = (doc.key || `book_${index}`).replace("/works/", "ol_");
-    const mappedLang = doc.language?.[0] === "tgl" ? "Tagalog" : "English";
+    const mappedLang = doc.language?.[0] === "tgl"
+      ? "Tagalog"
+      : doc.language?.[0] === "eng"
+        ? "English"
+        : "Other";
     const marketModes = ["sale", "swap", "library"];
     const marketType = marketModes[index % 3];
 
@@ -1028,6 +1735,36 @@ function mapOpenLibraryDocs(docs) {
   });
 }
 
+function mapGoogleBooksItems(items) {
+  return items.map((item, index) => {
+    const book = item.volumeInfo || {};
+    const coverUrl = book.imageLinks?.thumbnail
+      ?.replace("http://", "https://");
+
+    return {
+      id: `google-${item.id}`,
+      workKey: item.id,
+      title: book.title || "Untitled Work",
+      author: book.authors?.slice(0, 2).join(", ") || "Unknown Author",
+      publisher: book.publisher || "Unknown Publisher",
+      language: book.language || "Unknown",
+      format: book.printType || "BOOK",
+      trope: book.categories?.[0] || "All",
+      matchedQuickTag: "",
+      rating: book.averageRating || 0,
+      trending: booksData.length + index + 1,
+      marketType: "Online",
+      price: book.saleInfo?.listPrice?.amount || 0,
+      condition: "New",
+      seller: book.publisher || "Google Books",
+      gallery: coverUrl ? [coverUrl] : [],
+      image: coverUrl || "",
+      fallbackBg: "#F5E6D3",
+      synopsis: book.description || "No synopsis available.",
+      reviews: []
+    };
+  });
+}
 
 async function fetchBooksFromAPI(searchTerm) {
   try {
@@ -1039,13 +1776,13 @@ async function fetchBooksFromAPI(searchTerm) {
     }
 
     const data = await response.json();
-    const apiBooks = mapOpenLibraryDocs(data.docs || []);
+
+    const apiBooks = mapGoogleBooksItems(data.items || []);
 
     apiBooks.forEach(applySavedReviews);
 
     searchedBooks = apiBooks;
 
-    appendDynamicTags(data.docs || []);
     filterBooks();
 
   } catch (error) {
@@ -1380,13 +2117,42 @@ function updateReleaseCountdowns() {
 }
 
 /* Initialize */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadCurrentUser();
+  history.replaceState({ page: "home" }, "", window.location.href);
+  const showcaseRow = document.getElementById("showcaseRow");
+  if (showcaseRow) {
+    showcaseRow.addEventListener("scroll", updateShowcaseArrows);
+  }
+
   renderTrendingMarquee();
   const firstPubPill = document.querySelector(".pub-pill");
   if (firstPubPill) filterShowcase("All", firstPubPill);
   filterBooks();
   updateShelfCounter();
-  syncWithBackend();
+  await loadCartFromDB();
+  await syncWithBackend();
   updateReleaseCountdowns();
+  if (window.location.hash === "#explore") {
+  switchTab("explore");
+} else if (window.location.hash == "#help") {
+  switchTab("help");
+} else if (window.location.hash === "#privacy") {
+  switchTab("privacy");
+}
+
 });
 
+window.addEventListener("popstate", (event) => {
+  const page = event.state?.page || "home";
+
+  if (page === "team") {
+    switchTab("team");
+    renderTeamBooks();
+
+    document.getElementById("teamOpenBook")?.classList.add("hidden");
+    document.getElementById("teamLanding")?.classList.remove("hidden");
+  } else {
+    switchTab(page);
+  }
+});

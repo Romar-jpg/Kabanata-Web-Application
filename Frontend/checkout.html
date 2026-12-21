@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kabanata — Library Circulation & Checkout Desk</title>
+
+  <!-- Kabanata site fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. KABANATA DESIGN TOKENS & LIBRARY CIRCULATION DESK PALETTE
+       ========================================================================== */
+    :root {
+      --primary: #342113;
+      --background: #F8E2C8;
+      --cream: #F5E6D3;
+      --cream-light: #FDF9F3;
+      --cream-dark: #E6D1B7;
+      --cardstock: #FCF7EE;
+      --kraft-manila: #C1A889;
+      --kraft-dark: #A88352;
+      --kraft-shadow: #8C583A;
+      --spiced-wine: #6B2C2C;
+      --spiced-wine-dark: #5E2724;
+      --spiced-wine-light: #7A3632;
+      --dark-chocolate: #23120B;
+      --desk-mahogany: #2B160E;
+      --olive-harvest: #9A9B73;
+      --olive-dark: #5D613E;
+      --toasted-caramel: #8C583A;
+      --stamp-crimson: #A82420;
+      --stamp-navy: #342113;
+      --ruled-blue: rgba(140, 88, 58, 0.22);
+      --ruled-red: rgba(107, 44, 44, 0.3);
+      --text-dark: #23120B;
+      --text-muted: #644E44;
+      --border-soft: #DECBB4;
+      --shadow-sm: 0 4px 12px rgba(35, 18, 11, 0.08);
+      --shadow-md: 0 10px 28px rgba(35, 18, 11, 0.2);
+      --shadow-lg: 0 22px 48px rgba(15, 7, 4, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Poppins', 'Segoe UI', sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(201, 154, 91, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(94, 39, 36, 0.12), transparent 50%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       2. TOP CIRCULATION DESK NAVBAR (CHECKOUT (1) STYLE)
+       ========================================================================== */
+    .circulation-navbar {
+      background-color: var(--desk-mahogany);
+      color: var(--cream-light);
+      padding: 0.85rem 2rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 3px solid var(--toasted-caramel);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      justify-self: start;
+    }
+
+    .back-catalog-btn {
+      background: rgba(245, 230, 211, 0.1);
+      border: 1px solid rgba(140, 88, 58, 0.65);
+      color: var(--cream-light);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .back-catalog-btn:hover {
+      background: var(--spiced-wine);
+      border-color: var(--toasted-caramel);
+      color: var(--cream-light);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-self: center;
+    }
+
+    .brand-seal {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--spiced-wine), var(--toasted-caramel));
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      color: var(--cream-light);
+    }
+
+    .brand-lockup h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .nav-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-self: end;
+    }
+
+    .desk-badge {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      background: rgba(245, 230, 211, 0.1);
+      border: 1px solid rgba(140, 88, 58, 0.65);
+      color: var(--cream-light);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .sound-toggle-btn {
+      background: rgba(245, 230, 211, 0.1);
+      border: 1px solid rgba(140, 88, 58, 0.65);
+      color: var(--cream-light);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sound-toggle-btn:hover {
+      background: var(--spiced-wine);
+      border-color: var(--toasted-caramel);
+    }
+
+    @media (max-width: 720px) {
+      .circulation-navbar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 0.75rem 1rem;
+      }
+
+      .brand-lockup {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+
+      .nav-left {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .nav-right-tools {
+        grid-column: 2;
+        grid-row: 2;
+      }
+
+      .back-catalog-btn {
+        padding: 0.4rem 0.65rem;
+        font-size: 0.72rem;
+      }
+
+      .desk-badge {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.68rem;
+      }
+    }
+
+    /* ==========================================================================
+       3. PAGE HEADER & STEP PROGRESS RIBBON
+       ========================================================================== */
+    .checkout-wrapper {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 4rem;
+    }
+
+    .desk-intro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      margin-bottom: 1.75rem;
+      border-bottom: 1.5px solid var(--border-soft);
+    }
+
+    .desk-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--spiced-wine);
+      color: var(--cream-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.24rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .desk-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.75rem, 3vw, 2.3rem);
+      font-weight: 800;
+      color: var(--dark-chocolate);
+      line-height: 1.15;
+    }
+
+    .desk-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin-top: 0.3rem;
+    }
+
+    .circulation-steps-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      background: var(--cream-light);
+      border: 1.5px solid var(--border-soft);
+      padding: 0.55rem 0.95rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-chip.active {
+      color: var(--spiced-wine);
+    }
+
+    /* ==========================================================================
+       4. TWO-COLUMN CIRCULATION DESK GRID
+       ========================================================================== */
+    .circulation-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 2.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .circulation-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .checkout-form-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .desk-section-card {
+      background-color: var(--cream-light);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 1.5rem 1.65rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed rgba(35, 18, 11, 0.18);
+    }
+
+    .section-step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--spiced-wine);
+      color: var(--cream-light);
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-right: 0.45rem;
+    }
+
+    .section-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--dark-chocolate);
+      display: flex;
+      align-items: center;
+    }
+
+    .add-sample-btn {
+      background-color: var(--spiced-wine-dark);
+      border: 1px solid rgba(94, 39, 36, 0.3);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .add-sample-btn:hover {
+      background-color: var(--spiced-wine);
+      color: var(--cream-light);
+    }
+
+    /* Basket Item Rows */
+    .counter-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .counter-book-row {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 0.95rem;
+      align-items: center;
+      background-color: #FFFDF9;
+      border: 1px solid rgba(35, 18, 11, 0.12);
+      border-radius: 12px;
+      padding: 0.8rem 0.95rem;
+      transition: border-color 0.18s ease;
+    }
+
+    .counter-book-row:hover {
+      border-color: var(--toasted-caramel);
+    }
+
+    .mini-spine-cover {
+      width: 54px;
+      height: 76px;
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.35rem;
+      color: var(--cream-light);
+      font-family: 'Playfair Display', serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      line-height: 1.15;
+      box-shadow: 2px 4px 8px rgba(35, 18, 11, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-spine-cover::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .checkout-book-cover {
+      display: block;
+      width: 54px;
+      height: 76px;
+      border-radius: 5px;
+      object-fit: cover;
+      box-shadow: 2px 4px 8px rgba(35, 18, 11, 0.25);
+    }
+
+    .call-number-tag {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--cream);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 0.2rem;
+    }
+
+    .counter-book-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--dark-chocolate);
+      line-height: 1.25;
+    }
+
+    .counter-book-author {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .mode-pill.buy {
+      background-color: rgba(94, 39, 36, 0.12);
+      color: var(--spiced-wine-dark);
+    }
+
+    .mode-pill.swap {
+      background-color: rgba(201, 154, 91, 0.28);
+      color: #5C3A12;
+    }
+
+    .mode-pill.borrow {
+      background-color: rgba(154, 155, 115, 0.28);
+      color: #353D22;
+    }
+
+    .swap-trade-selector {
+      margin-top: 0.5rem;
+      background: var(--cream);
+      border: 1px dashed var(--toasted-caramel);
+      border-radius: 8px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.76rem;
+    }
+
+    .swap-trade-selector label {
+      display: block;
+      font-weight: 700;
+      color: var(--spiced-wine);
+      margin-bottom: 0.25rem;
+    }
+
+    .swap-trade-selector select {
+      width: 100%;
+      background: #FFFDF9;
+      border: 1px solid rgba(35, 18, 11, 0.2);
+      border-radius: 6px;
+      padding: 0.32rem 0.5rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      color: var(--dark-chocolate);
+    }
+
+    .counter-item-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+    }
+
+    .item-price-text {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--dark-chocolate);
+    }
+
+    .remove-item-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .remove-item-btn:hover {
+      color: var(--stamp-crimson);
+    }
+
+    /* Fulfillment Option Radio Cards */
+    .fulfillment-options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .fulfillment-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fulfillment-choice {
+      border: 1.5px solid rgba(35, 18, 11, 0.18);
+      background: #FFFDF9;
+      border-radius: 12px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .fulfillment-choice:hover {
+      border-color: var(--spiced-wine);
+    }
+
+    .fulfillment-choice.selected {
+      background-color: rgba(94, 39, 36, 0.08);
+      border-color: var(--spiced-wine);
+      box-shadow: 0 4px 12px rgba(94, 39, 36, 0.12);
+    }
+
+    .choice-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--dark-chocolate);
+    }
+
+    .choice-fee {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      color: var(--spiced-wine);
+    }
+
+    .choice-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Form Inputs */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 580px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--dark-chocolate);
+      margin-bottom: 0.3rem;
+    }
+
+    .desk-input,
+    .desk-select {
+      width: 100%;
+      background: #FFFDF9;
+      border: 1.5px solid rgba(35, 18, 11, 0.2);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.86rem;
+      color: var(--dark-chocolate);
+      transition: border-color 0.15s ease;
+    }
+
+    .desk-input:focus,
+    .desk-select:focus {
+      outline: none;
+      border-color: var(--spiced-wine);
+    }
+
+    /* Payment Method Pills */
+    .payment-pills-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 580px) {
+      .payment-pills-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pay-pill-btn {
+      background: #FFFDF9;
+      border: 1.5px solid rgba(35, 18, 11, 0.18);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--dark-chocolate);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .pay-pill-btn.selected {
+      background-color: var(--dark-chocolate);
+      color: var(--cream-light);
+      border-color: var(--dark-chocolate);
+    }
+
+    .stamp-checkout-cta {
+      width: 100%;
+      background: linear-gradient(135deg, var(--spiced-wine) 0%, var(--spiced-wine-dark) 100%);
+      color: var(--cream-light);
+      border: 2px solid var(--dark-chocolate);
+      border-radius: 12px;
+      padding: 0.95rem 1.4rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    .stamp-checkout-cta:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .stamp-checkout-cta:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ==========================================================================
+       5. RIGHT COLUMN: TACTILE LIBRARY CARD & BOOK POCKET + DATE DUE SLIP
+       ========================================================================== */
+    .library-artifacts-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    @media (min-width: 981px) and (min-height: 820px) {
+      .library-artifacts-column {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    /* ARTIFACT A: VINTAGE KABANATA BORROWER'S LIBRARY CARD (CHECKOUT (1) STYLE) */
+    .library-borrower-card {
+      background-color: var(--cardstock);
+      border-radius: 12px;
+      border: 1.5px solid rgba(35, 18, 11, 0.25);
+      box-shadow: 0 14px 32px rgba(35, 18, 11, 0.2);
+      padding: 1.25rem 1.35rem 1.35rem;
+      position: relative;
+      overflow: hidden;
+      background-image: linear-gradient(to bottom, transparent 31px, var(--ruled-blue) 32px);
+      background-size: 100% 32px;
+      background-position: 0 74px;
+      transform: rotate(-0.65deg);
+      transition: transform 0.25s ease;
+    }
+
+    .library-borrower-card:hover {
+      transform: rotate(0deg);
+    }
+
+    .card-punch-hole {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: var(--cream);
+      border: 1.5px solid rgba(35, 18, 11, 0.25);
+      box-shadow: inset 0 2px 4px rgba(35, 18, 11, 0.28);
+      margin: -0.35rem auto 0.55rem;
+    }
+
+    .lib-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--spiced-wine);
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.75rem;
+      background-color: var(--cardstock);
+    }
+
+    .lib-card-institution {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .lib-crest-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--spiced-wine);
+      display: grid;
+      place-items: center;
+      color: var(--spiced-wine);
+      font-family: 'Playfair Display', serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: rgba(94, 39, 36, 0.06);
+      flex-shrink: 0;
+    }
+
+    .lib-card-institution h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--spiced-wine-dark);
+      line-height: 1.1;
+    }
+
+    .lib-card-institution p {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .lib-card-number {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--stamp-crimson);
+      border: 1.5px solid rgba(168, 36, 32, 0.45);
+      padding: 0.2rem 0.5rem;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.8);
+      white-space: nowrap;
+    }
+
+    .lib-card-fields {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 0.65rem 1rem;
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .lib-field-line {
+      border-bottom: 1px solid rgba(35, 18, 11, 0.35);
+      padding-bottom: 2px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lib-field-line.standing-tier {
+      grid-column: 1 / -1;
+      align-items: center;
+      text-align: center;
+    }
+
+    .lib-field-label {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--spiced-wine-dark);
+      font-weight: 700;
+    }
+
+    .lib-field-value {
+      font-weight: 700;
+      color: var(--dark-chocolate);
+      min-height: 1.2rem;
+    }
+
+    .card-placeholder {
+      color: var(--text-muted);
+      opacity: 0.7;
+      font-style: italic;
+    }
+
+    .lib-card-footer-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.45rem;
+      border-top: 1.5px solid var(--ruled-red);
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .barcode-bars {
+      position: relative;
+      flex: 0 0 108px;
+      width: 108px;
+      height: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(35, 18, 11, 0.2);
+      border-radius: 4px;
+      background-color: #FFFDF8;
+      box-shadow: inset 0 1px 2px rgba(35, 18, 11, 0.12);
+    }
+
+    .barcode-bars::before {
+      content: "";
+      position: absolute;
+      inset: 3px 5px 9px;
+      background: repeating-linear-gradient(
+        90deg,
+        #23120B 0 2px,
+        transparent 2px 3px,
+        #23120B 3px 4px,
+        transparent 4px 7px,
+        #23120B 7px 8px,
+        transparent 8px 10px,
+        #23120B 10px 12px,
+        transparent 12px 14px
+      );
+    }
+
+    .barcode-bars::after {
+      content: "AK 0884 • 2026";
+      position: absolute;
+      right: 0;
+      bottom: 1px;
+      left: 0;
+      color: var(--text-muted);
+      font: 6px/1 'Inter', 'Poppins', sans-serif;
+      letter-spacing: 0.12em;
+      text-align: center;
+    }
+
+    /* ARTIFACT B: CLOTHBOUND BOOK COVER + KRAFT POCKET + SLIDING DATE DUE SLIP */
+    .book-cover-board {
+      background: linear-gradient(145deg, #54221F 0%, var(--spiced-wine-dark) 55%, #2A0F0E 100%);
+      border-radius: 16px;
+      padding: 1.35rem 1.35rem 1.5rem;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid #230C0B;
+      position: relative;
+    }
+
+    .book-cover-board::before {
+      content: "KABANATA";
+      display: block;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: rgba(201, 154, 91, 0.75);
+      margin-bottom: 0.85rem;
+    }
+
+    .book-endpaper {
+      background-color: var(--cream-light);
+      border-radius: 10px;
+      padding: 1.15rem 1rem 0;
+      box-shadow: inset 0 2px 10px rgba(35, 18, 11, 0.16);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .date-due-slip {
+      background-color: #FFFDF8;
+      border: 1.5px solid rgba(35, 18, 11, 0.22);
+      border-radius: 6px 6px 0 0;
+      padding: 1rem 1rem 2.8rem;
+      box-shadow: 0 -2px 14px rgba(35, 18, 11, 0.12);
+      position: relative;
+      z-index: 2;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-endpaper.checked-out .date-due-slip {
+      transform: translateY(-10px);
+    }
+
+    .slip-header {
+      text-align: center;
+      border-bottom: 2px solid var(--dark-chocolate);
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .slip-header h4 {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dark-chocolate);
+    }
+
+    .slip-header p {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .slip-table-head,
+    .slip-line-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 72px;
+      align-items: center;
+      font-family: 'Inter', 'Poppins', sans-serif;
+    }
+
+    .slip-table-head {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--spiced-wine);
+      border-bottom: 1.5px solid var(--ruled-red);
+      padding-bottom: 0.3rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .slip-rows-container {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .slip-line-row {
+      font-size: 0.74rem;
+      padding: 0.38rem 0;
+      border-bottom: 1px solid var(--ruled-blue);
+      color: var(--dark-chocolate);
+    }
+
+    @media (max-width: 440px) {
+      .slip-table-head,
+      .slip-line-row {
+        grid-template-columns: 1fr 68px 64px;
+      }
+    }
+
+    .slip-book-cell {
+      padding-right: 0.4rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+
+    .slip-due-cell {
+      font-size: 0.68rem;
+      color: var(--stamp-navy);
+      font-weight: 700;
+    }
+
+    .slip-fee-cell {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .slip-totals-block {
+      margin-top: 0.65rem;
+      padding-top: 0.5rem;
+      border-top: 1.5px dashed rgba(35, 18, 11, 0.35);
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .slip-total-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .slip-total-line.grand-total {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--dark-chocolate);
+      border-top: 1.5px solid var(--dark-chocolate);
+      padding-top: 0.35rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Animated Rubber Date Stamp Overlay */
+    .rubber-ink-stamp {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-11deg) scale(2.2);
+      border: 3.5px solid var(--stamp-crimson);
+      border-radius: 8px;
+      padding: 0.45rem 0.95rem;
+      color: var(--stamp-crimson);
+      font-family: 'Inter', 'Poppins', sans-serif;
+      text-align: center;
+      background: rgba(255, 253, 248, 0.88);
+      box-shadow: 0 0 0 1.5px rgba(168, 36, 32, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .rubber-ink-stamp.stamped {
+      animation: slamRubberStamp 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+    }
+
+    @keyframes slamRubberStamp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(-16deg) scale(2.4);
+      }
+      70% {
+        opacity: 0.96;
+        transform: translate(-50%, -50%) rotate(-9deg) scale(0.95);
+      }
+      100% {
+        opacity: 0.92;
+        transform: translate(-50%, -50%) rotate(-10deg) scale(1);
+      }
+    }
+
+    .stamp-status-word {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      display: block;
+      line-height: 1.1;
+    }
+
+    .stamp-date-line {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      display: block;
+      margin-top: 0.15rem;
+    }
+
+    /* Glued Manila Kraft Book Pocket at Bottom */
+    .manila-book-pocket {
+      position: relative;
+      z-index: 4;
+      margin-top: -1.65rem;
+      background: linear-gradient(180deg, var(--kraft-manila) 0%, var(--kraft-dark) 100%);
+      border-top: 2px solid var(--kraft-shadow);
+      border-radius: 14px 14px 0 0;
+      padding: 1.15rem 1.1rem 1rem;
+      box-shadow: 0 -6px 14px rgba(35, 18, 11, 0.16);
+      text-align: center;
+    }
+
+    .pocket-thumb-notch {
+      width: 64px;
+      height: 18px;
+      background-color: #FFFDF8;
+      border-radius: 0 0 32px 32px;
+      border: 1.5px solid var(--kraft-shadow);
+      border-top: none;
+      margin: -1.2rem auto 0.55rem;
+    }
+
+    .pocket-label-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--dark-chocolate);
+      letter-spacing: 0.03em;
+    }
+
+    .pocket-label-rules {
+      font-family: 'Inter', 'Poppins', sans-serif;
+      font-size: 0.68rem;
+      color: #4A3219;
+      margin-top: 0.2rem;
+      line-height: 1.35;
+    }
+
+    .receipt-actions-bar {
+      display: none;
+      margin-top: 0.9rem;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .receipt-actions-bar.visible {
+      display: flex;
+    }
+
+    .secondary-olive-btn {
+      flex: 1;
+      min-width: 140px;
+      background-color: var(--olive-harvest);
+      color: var(--dark-chocolate);
+      border: 1.5px solid var(--olive-dark);
+      border-radius: 9px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 300;
+      pointer-events: none;
+    }
+
+    .kabanata-toast {
+      background-color: var(--dark-chocolate);
+      color: var(--cream-light);
+      border-left: 4px solid var(--olive-harvest);
+      padding: 0.7rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: toastSlideUp 0.22s ease forwards;
+    }
+
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP CIRCULATION DESK NAVBAR -->
+  <header class="circulation-navbar">
+    <div class="nav-left">
+      <button type="button" class="back-catalog-btn" onclick="goToExploreAndShop()">
+        ← Back to Explore &amp; Shop
+      </button>
+    </div>
+    <div class="brand-lockup">
+      <div class="brand-seal">📖</div>
+      <div>
+        <h1>Kabanata</h1>
+      </div>
+    </div>
+    <div class="nav-right-tools">
+      <span class="desk-badge" id="deskClockBadge">SLIP #KAB-2026</span>
+    </div>
+  </header>
+
+  <!-- MAIN LIBRARY CIRCULATION & CHECKOUT DESK -->
+  <main class="checkout-wrapper">
+    <section class="desk-intro-header">
+      <div>
+        <span class="desk-eyebrow">🏛️ Kabanata Bookshop and Archive</span>
+        <h2 class="desk-title">Finalize your reading stack</h2>
+        <p class="desk-subtitle">
+          Confirm your purchases, community swaps, and 14-day loans, then complete your Borrower's Pass to issue your Date Due slip.
+        </p>
+      </div>
+
+      <div class="circulation-steps-pill">
+        <span class="step-chip active">1. Books on Counter</span>
+        <span>→</span>
+        <span class="step-chip active">2. Meetup / Padala</span>
+        <span>→</span>
+        <span class="step-chip active">3. Stamp Card</span>
+      </div>
+    </section>
+
+    <div class="circulation-grid">
+      <!-- LEFT COLUMN: CHECKOUT & CIRCULATION FORM -->
+      <div class="checkout-form-column">
+        <!-- STEP 1: BOOKS ON THE CHECKOUT COUNTER -->
+        <section class="desk-section-card">
+          <div class="section-card-header">
+            <h3 class="section-card-title">
+              <span class="section-step-num">1</span> Books on the Checkout Counter
+            </h3>
+            <button type="button" class="add-sample-btn" onclick="goToExploreAndShop()">
+              + Add Another Book
+            </button>
+          </div>
+
+          <div class="counter-items-list" id="counterItemsList"></div>
+
+          <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed rgba(35,18,11,0.16); display: flex; gap: 0.55rem; flex-wrap: wrap;">
+            <input
+              type="text"
+              id="voucherInput"
+              class="desk-input"
+              style="flex: 1; min-width: 190px;"
+              placeholder="Reader Voucher (try MIBF2026 or KABANATA50)"
+            />
+            <button type="button" class="add-sample-btn" style="padding: 0.55rem 1rem; border-radius: 8px;" onclick="applyReaderVoucher()">
+              Apply Code
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 2: HAND-OFF & DELIVERY METHOD -->
+        <section class="desk-section-card">
+          <div class="section-card-header">
+            <h3 class="section-card-title">
+              <span class="section-step-num">2</span> Hand-Off and Delivery Method
+            </h3>
+          </div>
+
+          <div class="fulfillment-options-grid" id="fulfillmentGrid">
+            <div class="fulfillment-choice selected" data-method="meetup" data-fee="0" onclick="selectFulfillment(this)">
+              <div class="choice-top-row">
+                <span>☕ Reader Meet-up</span>
+                <span class="choice-fee">FREE</span>
+              </div>
+              <p class="choice-desc">In-person book hand-off or swap at partner campuses &amp; cafés.</p>
+            </div>
+
+            <div class="fulfillment-choice" data-method="metro" data-fee="65" onclick="selectFulfillment(this)">
+              <div class="choice-top-row">
+                <span>🛵 Metro Padala</span>
+                <span class="choice-fee">₱65.00</span>
+              </div>
+              <p class="choice-desc">Same-day Metro Manila courier wrapped in kraft paper.</p>
+            </div>
+
+            <div class="fulfillment-choice" data-method="provincial" data-fee="120" onclick="selectFulfillment(this)">
+              <div class="choice-top-row">
+                <span>📦 Nationwide Box</span>
+                <span class="choice-fee">₱120.00</span>
+              </div>
+              <p class="choice-desc">Tracked provincial shipping with protective book corners.</p>
+            </div>
+          </div>
+
+          <div id="meetupSpotFieldGroup" class="field-group" style="margin-bottom: 0;">
+            <label for="meetupLocationSelect">Select Kabanata Meet-up Spot &amp; Schedule</label>
+            <select id="meetupLocationSelect" class="desk-select" onchange="syncSlipDetails()">
+              <option value="UP Diliman Main Library Steps • Sat, 2:00 PM">UP Diliman Main Library Steps • Sat, 2:00 PM</option>
+              <option value="Cubao Expo Bellini's Courtyard • Sun, 3:30 PM">Cubao Expo Bellini's Courtyard • Sun, 3:30 PM</option>
+              <option value="DLSU Taft / Henry Sy Grounds • Mon, 4:00 PM">DLSU Taft / Henry Sy Grounds • Mon, 4:00 PM</option>
+              <option value="SM Megamall Komiket Hall 2 Cart • Tonight, 6:15 PM">SM Megamall Komiket Hall 2 Cart • Tonight, 6:15 PM</option>
+            </select>
+          </div>
+
+          <div id="shippingAddressFieldGroup" class="field-group" style="display: none; margin-bottom: 0;">
+            <label for="shippingAddressInput">Delivery Street Address &amp; Barangay / City</label>
+            <input
+              type="text"
+              id="shippingAddressInput"
+              class="desk-input"
+              placeholder="e.g. 42 Katipunan Ave., Loyola Heights, Quezon City"
+              oninput="syncSlipDetails()"
+            />
+          </div>
+        </section>
+
+        <!-- STEP 3: BORROWER CARD DETAILS & SETTLEMENT -->
+        <section class="desk-section-card">
+          <div class="section-card-header">
+            <h3 class="section-card-title">
+              <span class="section-step-num">3</span> Borrower Card &amp; Settlement
+            </h3>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="borrowerNameInput">Reader Full Name (Printed on Card)</label>
+              <input
+                type="text"
+                id="borrowerNameInput"
+                class="desk-input"
+                placeholder="Your full name"
+                oninput="syncLibraryCard()"
+                required
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="borrowerHandleInput">Kabanata Handle</label>
+              <input
+                type="text"
+                id="borrowerHandleInput"
+                class="desk-input"
+                placeholder="@your_handle"
+                oninput="syncLibraryCard()"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Payment Method</label>
+            <div class="payment-pills-row" id="paymentMethodRow">
+              <button type="button" class="pay-pill-btn selected" data-pay="GCash / Maya QR" onclick="selectPaymentMethod(this)">
+                📱 GCash / Maya
+              </button>
+              <button type="button" class="pay-pill-btn" data-pay="Cash on Meet-up" onclick="selectPaymentMethod(this)">
+                💵 Cash on Meet-up
+              </button>
+              <button type="button" class="pay-pill-btn" data-pay="Kabanata Library Pass" onclick="selectPaymentMethod(this)">
+                🏛️ Library Pass (Free Loans)
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="stamp-checkout-cta" id="completeCheckoutBtn" onclick="stampAndCompleteCheckout()">
+            🖋️ Stamp Library Card &amp; Complete Checkout
+          </button>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: TACTILE LIBRARY CARD & BOOK POCKET + DATE DUE SLIP -->
+      <aside class="library-artifacts-column">
+        <!-- ARTIFACT 1: VINTAGE BORROWER'S LIBRARY CARD -->
+        <div class="library-borrower-card" aria-label="Official Kabanata Borrower Library Card">
+          <div class="card-punch-hole"></div>
+
+          <div class="lib-card-header">
+            <div class="lib-card-institution">
+              <div class="lib-crest-badge">AK</div>
+              <div>
+                <h3>Aklatang Kabanata</h3>
+                <p>BORROWER'S &amp; READER'S PASS</p>
+              </div>
+            </div>
+            <span class="lib-card-number">NO. 2026-0884</span>
+          </div>
+
+          <div class="lib-card-fields">
+            <div class="lib-field-line">
+              <span class="lib-field-label">Borrower Name</span>
+              <span class="lib-field-value card-placeholder" id="cardDisplayName">Your full name</span>
+            </div>
+            <div class="lib-field-line">
+              <span class="lib-field-label">Reader Handle</span>
+              <span class="lib-field-value card-placeholder" id="cardDisplayHandle">@your_handle</span>
+            </div>
+            <div class="lib-field-line standing-tier">
+              <span class="lib-field-label">Standing / Tier</span>
+              <span class="lib-field-value" style="color: var(--olive-dark);">✓ Good Standing</span>
+            </div>
+          </div>
+
+          <div class="lib-card-footer-strip">
+            <span id="cardIssueDateText">ISSUED • MANILA</span>
+            <div class="barcode-bars" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- ARTIFACT 2: HARDCOVER BACK COVER + KRAFT POCKET + DATE DUE SLIP -->
+        <div class="book-cover-board">
+          <div class="book-endpaper" id="bookEndpaper">
+            <div class="date-due-slip">
+              <div class="slip-header">
+                <h4>Date Due &amp; Checkout Slip</h4>
+                <p id="slipDispatchMeta">HAND-OFF: UP DILIMAN MAIN LIBRARY STEPS</p>
+              </div>
+
+              <div class="slip-table-head">
+                <span>Book Title</span>
+                <span>Due / Mode</span>
+                <span style="text-align: right;">Fee</span>
+              </div>
+              <div class="slip-rows-container" id="slipRowsContainer"></div>
+
+              <div class="slip-totals-block">
+                <div class="slip-total-line">
+                  <span>Books Subtotal</span>
+                  <span id="slipSubtotalText">₱0.00</span>
+                </div>
+                <div class="slip-total-line">
+                  <span>Hand-Off / Padala</span>
+                  <span id="slipShippingText">₱0.00</span>
+                </div>
+                <div class="slip-total-line" id="slipDiscountRow" style="display: none; color: var(--olive-dark); font-weight: 700;">
+                  <span id="slipDiscountLabel">Reader Pass Discount</span>
+                  <span id="slipDiscountText">-₱0.00</span>
+                </div>
+                <div class="slip-total-line grand-total">
+                  <span>TOTAL DUE</span>
+                  <span id="slipGrandTotalText">₱0.00</span>
+                </div>
+              </div>
+
+              <div class="rubber-ink-stamp" id="rubberInkStamp">
+                <span class="stamp-status-word">CHECKED OUT</span>
+                <span class="stamp-date-line" id="stampDateLine">PAID</span>
+              </div>
+            </div>
+
+            <div class="manila-book-pocket">
+              <div class="pocket-thumb-notch"></div>
+              <p class="pocket-label-rules">
+                Library loans are due within 14 days. Community swaps &amp; purchased Filipino titles are yours to treasure.
+              </p>
+            </div>
+          </div>
+
+          <div class="receipt-actions-bar" id="receiptActionsBar">
+            <button type="button" class="secondary-olive-btn" onclick="resetCheckoutStamp()">
+              ↺ New Checkout Slip
+            </button>
+            <button type="button" class="secondary-olive-btn" style="background: var(--cream); border-color: var(--toasted-caramel);" onclick="showToast('📸 Library Slip saved to your Kabanata My Blog shelf!')">
+              📌 Save Slip to My Shelf
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    const CHECKOUT_BASKET_KEY = "kabanata_checkout_basket";
+    const CART_STORAGE_KEY = "kabanata_cart";
+    const RETURN_TO_CHECKOUT_KEY = "kabanata_return_to_checkout";
+
+    const DEFAULT_SAMPLE_BASKET = [
+      {
+        id: "chk-ella-arcangel",
+        callNo: "GR-398.4-VI7",
+        title: "Ella Arcangel: Lupa at Dugo",
+        author: "Julius Villanueva",
+        image: "assets/book2.png",
+        mode: "buy",
+        price: 380,
+        dueLabel: "OWN • NEW",
+        spineColor: "linear-gradient(145deg, #5E2724, #8C583A)"
+      },
+      {
+        id: "chk-janus-silang",
+        callNo: "FIC-899.21-SA5",
+        title: "Si Janus Sílang at ang Tiyanak ng Tábon",
+        author: "Edgar Calabia Samar",
+        image: "assets/book6.jpg",
+        mode: "swap",
+        price: 0,
+        dueLabel: "SWAP TRADE",
+        offerBook: "ABNKKBSNPLAko?! (Good Condition)",
+        spineColor: "linear-gradient(145deg, #8C583A, #23120B)"
+      },
+      {
+        id: "chk-dekada-70",
+        callNo: "FIC-899.21-BA3",
+        title: "Dekada '70 (Library Archive Copy)",
+        author: "Lualhati Bautista",
+        image: "assets/book7.jpg",
+        mode: "borrow",
+        price: 0,
+        dueLabel: "14-DAY LOAN",
+        spineColor: "linear-gradient(145deg, #76332F, #23120B)"
+      }
+    ];
+
+    let basketItems = [];
+
+    function persistBasketItems() {
+      try {
+        localStorage.setItem(CHECKOUT_BASKET_KEY, JSON.stringify(basketItems));
+      } catch (err) {
+        console.warn("Could not save checkout basket:", err);
+      }
+    }
+
+    
+function loadPersistedBasketItems() {
+  try {
+    // Always prioritize the latest shopping cart.
+    const rawCart = localStorage.getItem(CART_STORAGE_KEY);
+
+    if (rawCart) {
+      const parsedCart = JSON.parse(rawCart);
+
+      if (Array.isArray(parsedCart) && parsedCart.length > 0) {
+        basketItems = parsedCart.map((item) => ({
+          id: `chk-${String(item.id)}`,
+          callNo: `KAB-${String(item.id).toUpperCase()}`,
+          title: String(item.title),
+          author: String(item.author || "Kabanata Marketplace"),
+          image: item.image || ({
+            abnkkbsnplako: "assets/book8.jpg",
+            gasp: "assets/book1.jpg",
+            ella: "assets/book2.png",
+            ground: "assets/book4.jpg"
+          }[String(item.id).toLowerCase()] || ""),
+          mode: "buy",
+          price: Number(item.price || 0),
+          dueLabel: "OWN • NEW",
+          spineColor: "linear-gradient(145deg, #5E2724, #8C583A)"
+        }));
+
+        persistBasketItems();
+        return;
+      }
+    }
+
+    // If the shopping cart is empty, use the saved checkout basket.
+    const rawCheckout = localStorage.getItem(CHECKOUT_BASKET_KEY);
+
+    if (rawCheckout) {
+      const parsedCheckout = JSON.parse(rawCheckout);
+
+      if (Array.isArray(parsedCheckout) && parsedCheckout.length > 0) {
+        basketItems = parsedCheckout;
+        return;
+      }
+    }
+
+    // Use sample items only if both saved baskets are empty.
+    basketItems = [...DEFAULT_SAMPLE_BASKET];
+
+  } catch (err) {
+    console.warn("Could not load checkout basket:", err);
+    basketItems = [...DEFAULT_SAMPLE_BASKET];
+  }
+}
+
+
+    function goToExploreAndShop() {
+      persistBasketItems();
+      localStorage.setItem(RETURN_TO_CHECKOUT_KEY, "true");
+      window.location.href = "index.html#explore";
+    }
+
+    let shippingFee = 0;
+    let fulfillmentMethod = "meetup";
+    let paymentMethod = "GCash / Maya QR";
+    let voucherDiscount = 0;
+    let voucherCodeApplied = "";
+    let isCheckedOut = false;
+
+    function getShortStampDate() {
+      return new Date()
+        .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        .replace(",", "")
+        .toUpperCase();
+    }
+
+    function formatPeso(amount) {
+      return `₱${Number(amount).toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderCheckoutCounterAndSlip() {
+      const counterEl = document.getElementById("counterItemsList");
+      const slipRowsEl = document.getElementById("slipRowsContainer");
+
+      if (basketItems.length === 0) {
+        counterEl.innerHTML = `
+          <div style="text-align: center; padding: 1.5rem; background: #FFFDF9; border: 1.5px dashed var(--spiced-wine); border-radius: 12px;">
+            <p style="font-weight: 700; margin-bottom: 0.65rem;">Your circulation counter is empty.</p>
+            <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+              <button type="button" class="add-sample-btn" onclick="goToExploreAndShop()">
+                + Browse Explore &amp; Shop
+              </button>
+              <button type="button" class="add-sample-btn" onclick="restoreDefaultBasket()">
+                ↺ Restock Sample Stack
+              </button>
+            </div>
+          </div>
+        `;
+        slipRowsEl.innerHTML = `
+          <div class="slip-line-row">
+            <span class="slip-book-cell" style="color: var(--text-muted); font-weight: 400;">(No books on slip)</span>
+            <span class="slip-due-cell">—</span>
+            <span class="slip-fee-cell">₱0.00</span>
+          </div>
+        `;
+        updateTotalsLedger();
+        return;
+      }
+
+      counterEl.innerHTML = basketItems
+        .map((item) => {
+          const modeLabelMap = {
+            buy: "Purchase • Brand New",
+            swap: "Community Book Swap",
+            borrow: "14-Day Library Loan"
+          };
+
+          const swapHtml =
+            item.mode === "swap"
+              ? `
+              <div class="swap-trade-selector">
+                <label for="swap-select-${escapeHtml(item.id)}">Offering in Trade from Your Shelf:</label>
+                <select id="swap-select-${escapeHtml(item.id)}" onchange="updateSwapOffer('${escapeHtml(item.id)}', this.value)">
+                  <option value="ABNKKBSNPLAko?! (Good Condition)" ${item.offerBook === "ABNKKBSNPLAko?! (Good Condition)" ? "selected" : ""}>ABNKKBSNPLAko?! — Bob Ong</option>
+                  <option value="Smaller and Smaller Circles (Paperback)" ${item.offerBook === "Smaller and Smaller Circles (Paperback)" ? "selected" : ""}>Smaller and Smaller Circles — F.H. Batacan</option>
+                  <option value="Kikomachine Komix Blg. 1" ${item.offerBook === "Kikomachine Komix Blg. 1" ? "selected" : ""}>Kikomachine Komix Blg. 1 — Manix Abrera</option>
+                </select>
+              </div>`
+              : "";
+
+          const spineStyle = item.spineColor || "linear-gradient(145deg, #5E2724, #23120B)";
+          const coverHtml = item.image
+            ? `<img class="checkout-book-cover" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)} cover">`
+            : `
+              <div class="mini-spine-cover" style="background: ${escapeHtml(spineStyle)};">
+                <span>${escapeHtml(item.title.slice(0, 26))}</span>
+                <span style="font-family: 'Inter', 'Poppins', sans-serif; font-size: 0.52rem; opacity: 0.85;">KAB</span>
+              </div>`;
+
+          return `
+            <div class="counter-book-row">
+              ${coverHtml}
+
+              <div>
+                <span class="call-number-tag">CALL NO: ${escapeHtml(item.callNo)}</span>
+                <div class="counter-book-title">${escapeHtml(item.title)}</div>
+                <div class="counter-book-author">by ${escapeHtml(item.author)}</div>
+                <span class="mode-pill ${escapeHtml(item.mode)}">${modeLabelMap[item.mode] || "Library Item"}</span>
+                ${swapHtml}
+              </div>
+
+              <div class="counter-item-right">
+                <span class="item-price-text">${item.price > 0 ? formatPeso(item.price) : "₱0.00"}</span>
+                <button type="button" class="remove-item-btn" onclick="removeBasketItem('${escapeHtml(item.id)}')">
+                  Remove
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      slipRowsEl.innerHTML = basketItems
+        .map(
+          (item) => `
+          <div class="slip-line-row">
+            <span class="slip-book-cell" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>
+            <span class="slip-due-cell">${escapeHtml(item.dueLabel)}</span>
+            <span class="slip-fee-cell">${formatPeso(item.price)}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      updateTotalsLedger();
+    }
+
+    function updateTotalsLedger() {
+      const subtotal = basketItems.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      const effectiveShipping = basketItems.length > 0 ? shippingFee : 0;
+      const discount = Math.min(subtotal + effectiveShipping, voucherDiscount);
+      const grandTotal = Math.max(0, subtotal + effectiveShipping - discount);
+
+      document.getElementById("slipSubtotalText").textContent = formatPeso(subtotal);
+      document.getElementById("slipShippingText").textContent =
+        effectiveShipping === 0 ? "FREE (₱0.00)" : formatPeso(effectiveShipping);
+
+      const discountRow = document.getElementById("slipDiscountRow");
+      if (discount > 0) {
+        discountRow.style.display = "flex";
+        document.getElementById("slipDiscountLabel").textContent = `Pass (${voucherCodeApplied})`;
+        document.getElementById("slipDiscountText").textContent = `-${formatPeso(discount)}`;
+      } else {
+        discountRow.style.display = "none";
+      }
+
+      document.getElementById("slipGrandTotalText").textContent = formatPeso(grandTotal);
+    }
+
+    function removeBasketItem(id) {
+      basketItems = basketItems.filter((item) => item.id !== id);
+      persistBasketItems();
+      const rawId = id.replace(/^chk-/, "");
+      try {
+        const cart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+        if (Array.isArray(cart)) {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart.filter((c) => String(c.id) !== rawId)));
+        }
+      } catch (e) {}
+      resetCheckoutStamp(true);
+      renderCheckoutCounterAndSlip();
+      showToast("Removed book from the circulation counter.");
+    }
+
+    function restoreDefaultBasket() {
+      basketItems = [...DEFAULT_SAMPLE_BASKET];
+      persistBasketItems();
+      renderCheckoutCounterAndSlip();
+    }
+
+    function updateSwapOffer(itemId, offerTitle) {
+      const target = basketItems.find((i) => i.id === itemId);
+      if (target) {
+        target.offerBook = offerTitle;
+        persistBasketItems();
+        showToast(`🔄 Swap offer updated: "${offerTitle}"`);
+      }
+    }
+
+    function applyReaderVoucher() {
+      const code = document.getElementById("voucherInput").value.trim().toUpperCase();
+      if (!code) {
+        showToast("Enter a reader pass code (try MIBF2026 or KABANATA50).");
+        return;
+      }
+      if (code === "MIBF2026" || code === "KABANATA50") {
+        voucherDiscount = 50;
+        voucherCodeApplied = code;
+        updateTotalsLedger();
+        showToast(`🎟️ Applied ${code} (-₱50.00 off your checkout slip)!`);
+      } else {
+        showToast("Code not recognized — try MIBF2026 or KABANATA50.");
+      }
+    }
+
+    function selectFulfillment(cardEl) {
+      document.querySelectorAll(".fulfillment-choice").forEach((el) => el.classList.remove("selected"));
+      cardEl.classList.add("selected");
+
+      fulfillmentMethod = cardEl.dataset.method;
+      shippingFee = Number(cardEl.dataset.fee || 0);
+
+      const meetupGroup = document.getElementById("meetupSpotFieldGroup");
+      const addressGroup = document.getElementById("shippingAddressFieldGroup");
+
+      if (fulfillmentMethod === "meetup") {
+        meetupGroup.style.display = "block";
+        addressGroup.style.display = "none";
+      } else {
+        meetupGroup.style.display = "none";
+        addressGroup.style.display = "block";
+      }
+
+      syncSlipDetails();
+      updateTotalsLedger();
+    }
+
+    function syncSlipDetails() {
+      const metaEl = document.getElementById("slipDispatchMeta");
+      if (fulfillmentMethod === "meetup") {
+        const spot = document.getElementById("meetupLocationSelect").value;
+        metaEl.textContent = `HAND-OFF: ${spot.split("•")[0].trim().toUpperCase()}`;
+      } else if (fulfillmentMethod === "metro") {
+        metaEl.textContent = "DISPATCH: METRO MANILA PADALA";
+      } else {
+        metaEl.textContent = "DISPATCH: NATIONWIDE BOOK BOX";
+      }
+    }
+
+    function syncLibraryCard() {
+      const fullName = document.getElementById("borrowerNameInput").value.trim();
+      const handleInput = document.getElementById("borrowerHandleInput").value.trim();
+      const handle = handleInput && !handleInput.startsWith("@") ? `@${handleInput}` : handleInput;
+      const displayName = document.getElementById("cardDisplayName");
+      const displayHandle = document.getElementById("cardDisplayHandle");
+
+      displayName.textContent = fullName || "Your full name";
+      displayName.classList.toggle("card-placeholder", !fullName);
+      displayHandle.textContent = handle || "@your_handle";
+      displayHandle.classList.toggle("card-placeholder", !handle);
+    }
+
+    function selectPaymentMethod(btnEl) {
+      document.querySelectorAll(".pay-pill-btn").forEach((b) => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      paymentMethod = btnEl.dataset.pay;
+    }
+
+    function stampAndCompleteCheckout() {
+      if (basketItems.length === 0) {
+        showToast("Add at least one book to the counter before stamping!");
+        return;
+      }
+
+      const borrowerName = document.getElementById("borrowerNameInput").value.trim();
+      if (!borrowerName) {
+        showToast("Please enter your Borrower Name for the library card!");
+        return;
+      }
+
+      if (fulfillmentMethod !== "meetup") {
+        const addr = document.getElementById("shippingAddressInput").value.trim();
+        if (!addr) {
+          showToast("Please enter your delivery address for courier dispatch!");
+          return;
+        }
+      }
+
+      isCheckedOut = true;
+  
+
+      const stampEl = document.getElementById("rubberInkStamp");
+      const endpaperEl = document.getElementById("bookEndpaper");
+      const totalText = document.getElementById("slipGrandTotalText").textContent;
+      const statusSuffix = totalText === "₱0.00" ? "LOAN / SWAP OK" : `${totalText} PAID`;
+
+      document.getElementById("stampDateLine").textContent = `${getShortStampDate()} • ${statusSuffix}`;
+
+      stampEl.classList.remove("stamped");
+      void stampEl.offsetWidth;
+      stampEl.classList.add("stamped");
+      endpaperEl.classList.add("checked-out");
+
+      const ctaBtn = document.getElementById("completeCheckoutBtn");
+      ctaBtn.disabled = true;
+      ctaBtn.innerHTML = "✓ Library Card Stamped &amp; Slip Issued!";
+
+      localStorage.setItem(CART_STORAGE_KEY, "[]");
+      localStorage.removeItem(CHECKOUT_BASKET_KEY);
+      document.getElementById("receiptActionsBar").classList.add("visible");
+      showToast(`🏛️ Checked out ${basketItems.length} book(s) via ${paymentMethod}!`);
+    }
+
+    function resetCheckoutStamp(silent = false) {
+      isCheckedOut = false;
+      document.getElementById("rubberInkStamp").classList.remove("stamped");
+      document.getElementById("bookEndpaper").classList.remove("checked-out");
+      document.getElementById("receiptActionsBar").classList.remove("visible");
+
+      const ctaBtn = document.getElementById("completeCheckoutBtn");
+      ctaBtn.disabled = false;
+      ctaBtn.innerHTML = "🖋️ Stamp Library Card &amp; Complete Checkout";
+
+      if (!silent) {
+        showToast("Ready for a new library checkout slip.");
+      }
+    }
+
+    function showToast(message) {
+      const stack = document.getElementById("toastStack");
+      const toast = document.createElement("div");
+      toast.className = "kabanata-toast";
+      toast.textContent = message;
+      stack.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.22s ease";
+        setTimeout(() => toast.remove(), 240);
+      }, 3000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const now = new Date();
+      const dateStr = getShortStampDate();
+      document.getElementById("deskClockBadge").textContent = `SLIP #KAB-${now.getFullYear()}`;
+      document.getElementById("cardIssueDateText").textContent = `ISSUED: ${dateStr} • MANILA`;
+
+      loadPersistedBasketItems();
+      renderCheckoutCounterAndSlip();
+      syncLibraryCard();
+      syncSlipDetails();
+    });
+  </script>
+</body>
+</html>

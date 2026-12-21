@@ -11,8 +11,21 @@ public class KabanataDbContext : DbContext
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<TbrItem> TbrItems => Set<TbrItem>();
 
+    public DbSet<User> Users => Set<User>();
+    public DbSet<Listing> Listings => Set<Listing>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<IsoRequest> IsoRequests => Set<IsoRequest>();
+    public DbSet<ImportedReview> ImportedReviews => Set<ImportedReview>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<User>()
+        .HasIndex(u => u.Username)
+        .IsUnique();
+        modelBuilder.Entity<ImportedReview>()
+            .HasKey(r => r.SourceReviewId);
+        
         modelBuilder.Entity<Book>().HasData(
             new Book
             {
@@ -111,10 +124,34 @@ public class KabanataDbContext : DbContext
             }
         );
 
-        modelBuilder.Entity<Review>().HasData(
-            new Review { Id = 1, BookId = 1, Handle = "@sinta_reads", Rating = 5, Comment = "Lyrical, haunting, and impossible to put down." },
-            new Review { Id = 2, BookId = 2, Handle = "@komiks_ph", Rating = 5, Comment = "Raw, socially grounded, and visually stunning Pinoy komiks." },
-            new Review { Id = 3, BookId = 3, Handle = "@gabi_ng_lagim", Rating = 5, Comment = "The ending gave me chills for days. Peak Pinoy folk horror." }
-        );
+       modelBuilder.Entity<Review>().HasData(
+    new Review
+    {
+        Id = 1,
+        BookId = 1,
+        Handle = "@sinta_reads",
+        Rating = 5,
+        Comment = "Lyrical, haunting, and impossible to put down.",
+        CreatedAt = new DateTime(2026, 12, 20, 12, 2, 57, 325, DateTimeKind.Utc).AddTicks(8733)
+    },
+    new Review
+    {
+        Id = 2,
+        BookId = 2,
+        Handle = "@komiks_ph",
+        Rating = 5,
+        Comment = "Raw, socially grounded, and visually stunning Pinoy komiks.",
+        CreatedAt = new DateTime(2026, 12, 20, 12, 2, 57, 326, DateTimeKind.Utc).AddTicks(355)
+    },
+    new Review
+    {
+        Id = 3,
+        BookId = 3,
+        Handle = "@gabi_ng_lagim",
+        Rating = 5,
+        Comment = "The ending gave me chills for days. Peak Pinoy folk horror.",
+        CreatedAt = new DateTime(2026, 12, 20, 12, 2, 57, 326, DateTimeKind.Utc).AddTicks(357)
+    }
+);
     }
 }
