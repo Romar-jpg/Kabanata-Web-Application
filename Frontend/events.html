@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kabanata — Literary Gatherings & Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Editorial, UI & Scrapbook Fonts (Includes Caveat & Courier Prime for Events Corkboard) -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ==================== PERSISTENT HEADER ==================== -->
+  <header class="navbar">
+    <a href="index.html" class="logo">📖 Kabanata</a>
+    <ul class="nav-links">
+      <li><a href="index.html" id="nav-home">Home</a></li>
+      <li><a href="explore.html" id="nav-explore">Explore &amp; Shop</a></li>
+      <li><a href="events.html" id="nav-events" class="active">Events</a></li>
+      <li><a href="blogs.html" id="nav-blogs">Blogs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
+        🔔<span class="notif-badge">3</span>
+      </button>
+      <button class="shelf-btn" onclick="openShelfDrawer()">
+        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
+      </button>
+      <a href="blogs.html?view=my-blog" class="avatar" title="Kabanata Reader — Open My Personal Blog">KR</a>
+    </div>
+  </header>
+  <!-- ==================== EVENTS CORKBOARD BULLETIN & MEETUP COORDINATOR ==================== -->
+  <div id="view-events">
+    <main class="events-page-container">
+      <!-- Editorial Intro Header -->
+      <section class="events-hero-header">
+        <div>
+          <span class="events-eyebrow">📌 Community Bulletin Board</span>
+          <h2 class="events-hero-title">Literary Gatherings &amp; Book Fair Meetups</h2>
+          <p class="events-hero-subtitle">
+            Connecting the digital Kabanata reading community with live book fairs, indie zine conventions, regional kapihan meetups, and post-event Polaroid memory archives.
+          </p>
+        </div>
+
+        <div class="board-legend-bar" aria-label="Corkboard Legend">
+          <span class="legend-item"><span class="legend-pin-swatch"></span> Pinned Gathering</span>
+          <button
+            type="button"
+            class="yarn-toggle-btn active"
+            id="yarnToggleBtn"
+            onclick="toggleRedYarn()"
+            aria-pressed="true"
+          >
+            <span class="legend-yarn-swatch"></span> Red String: ON
+          </button>
+          <span class="legend-item" id="eventsRsvpPill">🗓️ 0 Upcoming RSVPs</span>
+        </div>
+      </section>
+
+      <!-- Wooden / Paper Filter Tabs + Yellow Sticky-Note CTA -->
+      <section class="board-toolbar" aria-label="Event Category Filters">
+        <div class="filter-tabs-group" id="categoryFilterTabs">
+          <button class="paper-tab-btn active" data-category="All" aria-pressed="true" onclick="setEventCategoryFilter('All', this)">
+            All Gatherings <span class="tab-count-pill" id="countAll">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="Live" aria-pressed="false" onclick="setEventCategoryFilter('Live', this)">
+            <span aria-hidden="true">🔴</span> Happening Now (Live) <span class="tab-count-pill" id="countLive">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="Book Fairs" aria-pressed="false" onclick="setEventCategoryFilter('Book Fairs', this)">
+            Book Fairs (MIBF) <span class="tab-count-pill" id="countFairs">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="Zine Conventions" aria-pressed="false" onclick="setEventCategoryFilter('Zine Conventions', this)">
+            Zine Conventions <span class="tab-count-pill" id="countZines">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="Regional Fairs" aria-pressed="false" onclick="setEventCategoryFilter('Regional Fairs', this)">
+            Regional Fairs <span class="tab-count-pill" id="countRegional">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="Past Archives" aria-pressed="false" onclick="setEventCategoryFilter('Past Archives', this)">
+            <span aria-hidden="true">📸</span> Past Archives <span class="tab-count-pill" id="countArchives">0</span>
+          </button>
+          <button class="paper-tab-btn" data-category="My RSVPs" aria-pressed="false" onclick="setEventCategoryFilter('My RSVPs', this)">
+            <span aria-hidden="true">✓</span> My RSVPs <span class="tab-count-pill" id="countMyRsvps">0</span>
+          </button>
+        </div>
+
+        <button class="sticky-pin-btn" type="button" onclick="openPinEventModal()">
+          + Pin Community Event
+        </button>
+      </section>
+
+      <!-- Active Calendar Date Filter Notice -->
+      <div id="activeDateFilterBar" class="active-date-filter-bar">
+        <span id="activeDateFilterLabel">Filtering gatherings on Dec 12, 2026</span>
+        <button type="button" class="clear-date-btn" onclick="clearEventDateFilter()">Show All Dates ✕</button>
+      </div>
+
+      <!-- WALNUT WOODEN FRAME & TACTILE CORKBOARD -->
+      <div class="walnut-frame">
+        <div class="corkboard-surface" id="corkboardSurface">
+          <svg class="yarn-overlay-svg" id="yarnOverlaySvg" aria-hidden="true"></svg>
+
+          <div class="corkboard-layout">
+            <aside class="left-scrapbook-column">
+              <div class="calendar-scrap-card" id="pinnedCalendarCard">
+                <div class="pushpin red" id="calendarPushpin"></div>
+                <div class="calendar-header-strip">
+                  <button type="button" class="cal-nav-btn" onclick="changeEventCalendarMonth(-1)" aria-label="Previous Month">◀</button>
+                  <span class="cal-month-title" id="calendarMonthTitle">November 2026</span>
+                  <button type="button" class="cal-nav-btn" onclick="changeEventCalendarMonth(1)" aria-label="Next Month">▶</button>
+                </div>
+
+                <div class="calendar-weekdays">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="calendar-days-grid" id="calendarDaysGrid"></div>
+
+                <p class="calendar-footnote" id="calendarFootnote">
+                  Tap a red-circled date to highlight that meetup on the board!
+                </p>
+              </div>
+
+              <div class="cork-memo-note">
+                <div class="pushpin brass"></div>
+                <h3>Next Meeting Reminders</h3>
+                <p>
+                  RSVP to coordinate meetup spots with fellow Kabanata readers before heading into the convention halls.
+                </p>
+                <div class="quick-jump-chips" id="quickJumpChips"></div>
+              </div>
+            </aside>
+
+            <section class="events-cards-grid" id="eventsCardsGrid" aria-label="Pinned Literary Events"></section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== EVENTS MODAL 1: MEETUP COORDINATION & ATTENDEE ROLL CALL ==================== -->
+  <div class="events-modal-backdrop" id="meetupModalBackdrop" onclick="handleEventBackdropClick(event, 'meetupModalBackdrop')">
+    <div class="paper-modal-box" role="dialog" aria-modal="true" aria-labelledby="meetupModalTitle">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('meetupModalBackdrop')" aria-label="Close modal">✕</button>
+
+      <span class="paper-modal-eyebrow" id="meetupModalCategory">Book Fairs</span>
+      <h3 class="paper-modal-title" id="meetupModalTitle">Event Title</h3>
+
+      <div class="paper-modal-detail-grid">
+        <div class="paper-modal-detail-item">
+          <strong><span aria-hidden="true">📅</span> Date &amp; Schedule</strong>
+          <span id="meetupModalDate">Dec 12, 2026</span>
+        </div>
+        <div class="paper-modal-detail-item">
+          <strong><span aria-hidden="true">📍</span> Venue Location</strong>
+          <span id="meetupModalVenue">SMX Convention Center</span>
+        </div>
+        <div class="paper-modal-detail-item full-span">
+          <strong><span aria-hidden="true">🚩</span> Official Kabanata Meetup Spot</strong>
+          <span id="meetupModalSpot">Hall 2 Entrance near Anvil Booth at 1:30 PM</span>
+        </div>
+      </div>
+
+      <div class="modal-rsvp-banner">
+        <div>
+          <strong class="rsvp-headline" id="modalAttendeeHeadline">24 Kabanata readers attending</strong>
+          <span class="rsvp-subtext" id="modalRsvpSubtext">Mark your attendance so fellow readers can spot you at the meetup point.</span>
+        </div>
+        <button type="button" class="rsvp-toggle-btn" id="modalRsvpToggleBtn" onclick="toggleModalRsvp()">
+          RSVP / Going
+        </button>
+      </div>
+
+      <div id="meetupModalPolaroidsSection" class="meetup-polaroids-section" style="display: none;"></div>
+
+
+      <div class="roll-call-section">
+        <h4>
+          <span>Reader Meetup Notes</span>
+          <span class="notes-count-label" id="modalNotesCount">3 notes</span>
+        </h4>
+        <div class="notes-feed-list" id="modalNotesFeed"></div>
+      </div>
+
+      <form id="meetupNoteForm" onsubmit="submitMeetupNote(event)">
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="readerHandleInput">Your Kabanata Handle</label>
+            <input type="text" id="readerHandleInput" maxlength="30" class="paper-input" placeholder="@romskii" required />
+          </div>
+          <div class="paper-form-group">
+            <label for="readerArrivalInput">Arrival / Meetup Tag</label>
+            <input type="text" id="readerArrivalInput" maxlength="60" class="paper-input" placeholder="e.g. Wearing maroon tote bag" />
+          </div>
+        </div>
+
+        <div class="paper-form-group">
+          <label for="meetupNoteInput">Coordinate Meetup Note (Next Meeting)</label>
+          <textarea id="meetupNoteInput" maxlength="280" class="paper-textarea" rows="2" placeholder="Share what books you're bringing to swap, or where you'll wait before the panel..." required></textarea>
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="autoRsvpCheckbox" checked />
+          Also mark me as "Going" to this gathering
+        </label>
+
+        <button type="submit" class="primary-wine-btn">
+          📌 Post Meetup Note &amp; Save Attendance
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EVENTS MODAL 2: PIN A NEW COMMUNITY EVENT ==================== -->
+  <div class="events-modal-backdrop" id="pinEventModalBackdrop" onclick="handleEventBackdropClick(event, 'pinEventModalBackdrop')">
+    <div class="paper-modal-box" role="dialog" aria-modal="true" aria-labelledby="pinModalHeading">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('pinEventModalBackdrop')" aria-label="Close modal">✕</button>
+
+      <span class="paper-modal-eyebrow">📌 Community Bulletin</span>
+      <h3 class="paper-modal-title" id="pinModalHeading">Pin a Literary Gathering</h3>
+
+           <form id="pinEventForm" class="paper-form" onsubmit="submitNewPinnedEvent(event)">
+        <div class="paper-form-group">
+          <label for="newEventTitle">Event Title</label>
+          <input
+            type="text"
+            id="newEventTitle"
+            class="paper-input"
+            placeholder="e.g. Diliman Indie Komiks & Zine Tambayan"
+            required
+          />
+        </div>
+
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="newEventCategory">Gathering Category</label>
+            <select id="newEventCategory" class="paper-select">
+              <option value="Book Fairs">Book Fairs (MIBF / Swaps)</option>
+              <option value="Zine Conventions">Zine Conventions & Komiks</option>
+              <option value="Regional Fairs">Regional Fairs & Kapihan</option>
+            </select>
+          </div>
+
+          <div class="paper-form-group">
+            <label for="newEventStatus">Board Status</label>
+            <select id="newEventStatus" class="paper-select">
+              <option value="upcoming">Upcoming Gathering</option>
+              <option value="live">Happening Now (Live Floor Feed)</option>
+              <option value="archive">Past Event (Memory Archive)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="newEventDate" id="newEventDateLabel">Event Date</label>
+            <input
+              type="date"
+              id="newEventDate"
+              class="paper-input"
+              value="2026-12-27"
+              onchange="handleNewEventDateChange()"
+              required
+            />
+          </div>
+
+          <div class="paper-form-group">
+            <label for="newEventPinStyle">Pin &amp; Tape Style</label>
+            <select
+              id="newEventPinStyle"
+              class="paper-select"
+              onchange="handleNewEventPinStyleChange(this.value)"
+            >
+              <option value="red">🔴 Red Pushpin</option>
+              <option value="brass">🟡 Brass Pushpin</option>
+              <option value="washi">🎞️ Washi Tape</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="paper-form-group multiday-toggle-group">
+          <label class="multiday-checkbox-label" for="newEventIsMultiDay">
+            <input
+              type="checkbox"
+              id="newEventIsMultiDay"
+              onchange="toggleNewEventMultiDay(this.checked)"
+            />
+            <span>Multi-day gathering (spans more than 1 day)</span>
+          </label>
+        </div>
+
+        <div class="paper-form-row" id="newEventEndDateRow" style="display: none;">
+          <div class="paper-form-group">
+            <label for="newEventEndDate">End Date</label>
+            <input
+              type="date"
+              id="newEventEndDate"
+              class="paper-input"
+              min="2026-12-27"
+              onchange="handleNewEventEndDateChange()"
+            />
+          </div>
+          <div class="paper-form-group">
+            <label>Date Span</label>
+            <div class="event-duration-pill" id="newEventDurationBadge">
+              📅 2-day gathering
+            </div>
+          </div>
+        </div>
+
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="newEventTime">Start Time</label>
+            <input
+              type="time"
+              id="newEventTime"
+              class="paper-input"
+              value="14:00"
+              onchange="handleNewEventTimeChange()"
+            />
+          </div>
+          <div class="paper-form-group">
+            <label for="newEventEndTime">End Time (Optional — Time Duration)</label>
+            <input
+              type="time"
+              id="newEventEndTime"
+              class="paper-input"
+              onchange="handleNewEventTimeChange()"
+            />
+          </div>
+        </div>
+
+        <div class="paper-form-group" style="margin-top: -0.25rem;">
+          <div class="event-duration-pill" id="newEventTimeDurationBadge">
+            ⏱️ Starts at 2:00 PM (add an End Time to show duration)
+          </div>
+        </div>
+
+        <div class="paper-form-group">
+          <label for="newEventVenue">Venue &amp; City</label>
+          <input
+            type="text"
+            id="newEventVenue"
+            class="paper-input"
+            placeholder="e.g. UP Town Center, Quezon City"
+            required
+          />
+        </div>
+
+        <div class="paper-form-group">
+          <label for="newEventSpot">Kabanata Meetup Point &amp; Time</label>
+          <input
+            type="text"
+            id="newEventSpot"
+            class="paper-input"
+            placeholder="e.g. Amphitheater Steps at 2:30 PM"
+            required
+          />
+        </div>
+
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="newEventStyle">Scrapbook Card Style</label>
+            <select id="newEventStyle" class="paper-select">
+              <option value="ticket">Fair Ticket Stub</option>
+              <option value="zine">Indie Zine Flyer</option>
+              <option value="polaroid">Polaroid Snapshot</option>
+              <option value="notebook">Lined Reader Notebook</option>
+            </select>
+          </div>
+          <div class="paper-form-group">
+            <label for="newEventHost">Your Handle</label>
+            <input
+              type="text"
+              id="newEventHost"
+              class="paper-input"
+              value="@kabanata_reader"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="paper-form-group">
+          <label for="newEventNote">Initial Organizer Meetup Note</label>
+          <textarea
+            id="newEventNote"
+            class="paper-textarea"
+            rows="2"
+            placeholder="Let readers know what to expect or bring..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="paper-form-group">
+          <label for="newEventBgImageInput">Post-it Background Picture </label>
+          <input
+            type="file"
+            id="newEventBgImageInput"
+            class="paper-input"
+            accept="image/*"
+            onchange="handleNewEventBgImageSelected(event)"
+          />
+          <small class="paper-field-hint">
+            Sets a custom poster/cover backdrop behind this gathering card on the corkboard.
+          </small>
+                    <div id="newEventBgImagePreviewRow" class="bg-image-preview-card" style="display: none;">
+            <div id="newEventBgLivePreview" class="bg-live-mini-card is-dark-theme">
+              <span class="bg-mini-badge">PREVIEW</span>
+              <strong id="newEventBgPreviewTitle">Literary Gathering</strong>
+              <small>Readable text over your backdrop</small>
+            </div>
+
+            <div class="bg-image-controls-col">
+              <div class="bg-theme-toggle-row" role="group" aria-label="Backdrop overlay theme">
+                <button
+                  type="button"
+                  class="bg-theme-pill active"
+                  data-bg-theme="dark"
+                  onclick="setNewEventBgTheme('dark')"
+                >
+                  🌙 Dark Overlay
+                </button>
+                <button
+                  type="button"
+                  class="bg-theme-pill"
+                  data-bg-theme="light"
+                  onclick="setNewEventBgTheme('light')"
+                >
+                  ☀️ Light Overlay
+                </button>
+              </div>
+
+              <div class="bg-image-actions-row">
+                <span id="newEventBgThemeHint" class="bg-theme-hint">
+                  Deep espresso tint with crisp cream text.
+                </span>
+                <button
+                  type="button"
+                  class="bg-image-remove-btn"
+                  onclick="clearNewEventBgImage()"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="paper-form-group">
+          <label for="newEventPhotosInput">Event Pictures (Optional — Polaroid Previews)</label>
+          <input
+            type="file"
+            id="newEventPhotosInput"
+            class="paper-input"
+            accept="image/*"
+            multiple
+            onchange="handleNewEventPhotosSelected(event)"
+          />
+          <small class="paper-field-hint">
+            Upload one or more venue, poster, or book-swap photos. All photos use your chosen pin style above.
+          </small>
+          <div id="newEventPhotosPreviewList" class="staged-polaroids-grid" style="display: none;"></div>
+        </div>
+
+        <button type="submit" class="primary-wine-btn">📌 Pin Event to Corkboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EVENTS MODAL 3: LIVE FLOOR UPDATES FEED ("HAPPENING NOW") ==================== -->
+  <div class="events-modal-backdrop" id="liveFloorModalBackdrop" onclick="handleEventBackdropClick(event, 'liveFloorModalBackdrop')">
+    <div class="paper-modal-box" role="dialog" aria-modal="true" aria-labelledby="liveFloorModalTitle">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('liveFloorModalBackdrop')" aria-label="Close modal">✕</button>
+
+      <div class="live-badge-row">
+        <span class="live-now-badge"><span class="live-beacon-dot"></span> Happening Now • Live Floor Feed</span>
+      </div>
+      <h3 class="paper-modal-title" id="liveFloorModalTitle">Komiket: Holiday Indie Zine &amp; Komiks Market</h3>
+
+      <div class="telemetry-chips-bar" id="liveTelemetryChips">
+        <span class="telemetry-chip live-alert">👥 Crowd Level: Moderate</span>
+        <span class="telemetry-chip">📖 31 Active Readers on Floor</span>
+        <span class="telemetry-chip">🕒 Updated just now</span>
+      </div>
+
+      <div class="live-tag-filter-row" id="liveTagFilterRow">
+        <button type="button" class="live-tag-pill active" data-tag="All" aria-pressed="true" onclick="setLiveTagFilter('All', this)">All Updates</button>
+        <button type="button" class="live-tag-pill" data-tag="Booth Stock" aria-pressed="false" onclick="setLiveTagFilter('Booth Stock', this)">Booth Stock</button>
+        <button type="button" class="live-tag-pill" data-tag="Author Signing" aria-pressed="false" onclick="setLiveTagFilter('Author Signing', this)">Author Signing</button>
+        <button type="button" class="live-tag-pill" data-tag="Crowd & Queue" aria-pressed="false" onclick="setLiveTagFilter('Crowd & Queue', this)">Crowd &amp; Queue</button>
+        <button type="button" class="live-tag-pill" data-tag="Meetup Spot" aria-pressed="false" onclick="setLiveTagFilter('Meetup Spot', this)">Meetup Spot</button>
+      </div>
+      
+      <div id="liveFloorModalPolaroidsSection" class="meetup-polaroids-section" style="display: none;"></div>
+
+      <div class="live-dispatches-list" id="liveDispatchesList"></div>
+
+      <form id="liveFloorPostForm" onsubmit="submitLiveFloorUpdate(event)">
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="liveUpdateTagSelect">Update Category</label>
+            <select id="liveUpdateTagSelect" class="paper-select" required>
+              <option value="Booth Stock">Booth Stock</option>
+              <option value="Author Signing">Author Signing</option>
+              <option value="Crowd & Queue">Crowd &amp; Queue</option>
+              <option value="Meetup Spot">Meetup Spot</option>
+            </select>
+          </div>
+          <div class="paper-form-group">
+            <label for="liveUpdateHandleInput">Your Kabanata Handle</label>
+            <input type="text" id="liveUpdateHandleInput" maxlength="30" class="paper-input" placeholder="@kabanata_reader" required />
+          </div>
+        </div>
+
+        <div class="paper-form-group">
+          <label for="liveUpdateMessageInput">Real-Time Floor Dispatch</label>
+          <textarea id="liveUpdateMessageInput" maxlength="280" class="paper-textarea" rows="2" placeholder="Share booth stock alerts, signing queues, or where readers are gathering..." required></textarea>
+        </div>
+
+        <button type="submit" class="primary-wine-btn">
+          Share Live Floor Update
+        </button>
+      </form>
+    </div>
+  </div>
+
+    <!-- ==================== EVENTS MODAL 4: POST-EVENT POLAROID GALLERY ARCHIVE ==================== -->
+  <div class="events-modal-backdrop" id="polaroidGalleryModalBackdrop" onclick="handleEventBackdropClick(event, 'polaroidGalleryModalBackdrop')">
+    <div class="paper-modal-box wide-gallery-modal" role="dialog" aria-modal="true" aria-labelledby="polaroidGalleryTitle">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('polaroidGalleryModalBackdrop')" aria-label="Close modal">✕</button>
+
+      <span class="paper-modal-eyebrow" id="polaroidGalleryMeta">📸 Post-Event Memory Archive</span>
+      <h3 class="paper-modal-title" id="polaroidGalleryTitle">Manila International Book Fair (MIBF) 2026</h3>
+
+      <div class="polaroid-cork-board">
+        <div class="polaroid-gallery-grid" id="polaroidGalleryGrid"></div>
+      </div>
+
+      <div class="pin-memory-form-box">
+        <h4>Pin a Memory Polaroid to this Archive</h4>
+        <form id="pinPolaroidForm" onsubmit="submitNewPolaroid(event)">
+          <div class="paper-form-row">
+            <div class="paper-form-group">
+              <label for="polaroidThemeSelect">Captured Memory Theme</label>
+              <select id="polaroidThemeSelect" class="paper-select" onchange="handlePolaroidThemeSelectChange(this.value)">
+                <option value="mibf-haul">📖 Book Haul</option>
+                <option value="author-signing">✒️ Author Book Signing &amp; Dedication</option>
+                <option value="book-sale">🤩 Book Sales &amp; Price Dropdown</option>
+                <option value="group-meetup">📸 Group Meetup &amp; Picture with Friends</option>
+                <option value="__custom__">✨ + Add Your Own Theme...</option>
+              </select>
+
+              <div id="customPolaroidThemeBox" class="custom-theme-builder-box" style="display: none;">
+                <div class="custom-theme-builder-row">
+                  <input
+                    type="text"
+                    id="customThemeIconInput"
+                    class="custom-theme-icon-input paper-input"
+                    value="📖"
+                    data-prev-emoji="📖"
+                    oninput="handleCustomThemeEmojiInput(this)"
+                    onblur="finalizeCustomThemeEmojiInput(this)"
+                    aria-label="Theme emoji icon"
+                    title="Click and press Win + . (or Right-click > Emoji) to open the built-in emoji picker"
+                  />
+                  <input
+                    type="text"
+                    id="customThemeNameInput"
+                    class="paper-input"
+                    placeholder="e.g. Cosplay & Komiks Meetup"
+                    maxlength="34"
+                    aria-label="Custom theme name"
+                  />
+                </div>
+
+                <small class="emoji-picker-hint">
+                  Click the icon box and press <strong>Win + .</strong> (or <strong>Right-click &gt; Emoji</strong>) to open the built-in emoji picker.
+                </small>
+
+                <div class="custom-theme-palette-row">
+                  <span>Backdrop:</span>
+                  <label class="theme-swatch-option" title="Warm Parchment">
+                    <input type="radio" name="customThemeColor" value="parchment" checked />
+                    <span class="swatch-dot" style="background: #E8D3B9;"></span>
+                  </label>
+                  <label class="theme-swatch-option" title="Festival Mulberry">
+                    <input type="radio" name="customThemeColor" value="mulberry" />
+                    <span class="swatch-dot" style="background: #7A1E5C;"></span>
+                  </label>
+                  <label class="theme-swatch-option" title="MIBF Cobalt">
+                    <input type="radio" name="customThemeColor" value="cobalt" />
+                    <span class="swatch-dot" style="background: #154E85;"></span>
+                  </label>
+                  <label class="theme-swatch-option" title="Sage Olive">
+                    <input type="radio" name="customThemeColor" value="sage" />
+                    <span class="swatch-dot" style="background: #6B7B53;"></span>
+                  </label>
+                  <label class="theme-swatch-option" title="Marigold Gold">
+                    <input type="radio" name="customThemeColor" value="marigold" />
+                    <span class="swatch-dot" style="background: #D99B26;"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="paper-form-group">
+              <label for="polaroidFileInput">Or Upload Your Own Photo (Optional)</label>
+              <input type="file" id="polaroidFileInput" class="paper-input" accept="image/*" />
+            </div>
+          </div>
+
+          <div class="paper-form-row">
+            <div class="paper-form-group">
+              <label for="polaroidCaptionInput">Handwritten Polaroid Caption</label>
+              <input
+                type="text"
+                id="polaroidCaptionInput"
+                class="paper-input"
+                placeholder="e.g. Finally got my Dekada '70 copy signed!"
+                maxlength="90"
+                required
+              />
+            </div>
+
+            <div class="paper-form-group">
+              <label for="polaroidHandleInput">Photographer Handle &amp; Pin Style</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input
+                  type="text"
+                  id="polaroidHandleInput"
+                  class="paper-input"
+                  placeholder="@kabanata_reader"
+                  value="@kabanata_reader"
+                  required
+                />
+                <select id="polaroidPinStyleSelect" class="paper-select" aria-label="Pin Style">
+                  <option value="red">Red Pushpin</option>
+                  <option value="brass">Brass Pushpin</option>
+                  <option value="washi">Washi Tape Strip</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-wine-btn">
+            Pin Memory Polaroid to Archive
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+    <!-- ==================== EVENTS MODAL 5: BOOK-THEMED CONFIRMATION POPUP ==================== -->
+  <div
+    class="events-modal-backdrop book-confirm-backdrop"
+    id="bookConfirmModalBackdrop"
+    onclick="handleEventBackdropClick(event, 'bookConfirmModalBackdrop')"
+  >
+    <div
+      class="paper-modal-box book-confirm-modal-box"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="bookConfirmTitle"
+      aria-describedby="bookConfirmMessage"
+    >
+      <div class="book-confirm-ribbon" aria-hidden="true"></div>
+      <button
+        type="button"
+        class="paper-modal-close-x"
+        onclick="closeBookConfirmModal()"
+        aria-label="Close confirmation popup"
+      >✕</button>
+
+      <div class="book-confirm-emblem" aria-hidden="true">📖</div>
+      <span class="paper-modal-eyebrow" id="bookConfirmEyebrow">Chapter Withdrawal Slip</span>
+      <h3 class="paper-modal-title book-confirm-title" id="bookConfirmTitle">Unpin this gathering?</h3>
+      <p class="book-confirm-message" id="bookConfirmMessage">
+        Are you sure you want to remove this entry from the Kabanata corkboard?
+      </p>
+
+      <div class="book-confirm-actions">
+        <button
+          type="button"
+          class="book-confirm-cancel-btn"
+          onclick="closeBookConfirmModal()"
+        >
+          Keep Pinned
+        </button>
+        <button
+          type="button"
+          class="primary-wine-btn book-confirm-delete-btn"
+          id="bookConfirmActionBtn"
+        >
+          📌 Unpin Gathering
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast"></div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <ul class="footer-links">
+      <li><a href="#">Help &amp; Support</a></li>
+      <li><a href="#">FAQ ("How to Use Kabanata")</a></li>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Contact Us</a></li>
+      <li><a href="#">Privacy &amp; Data Privacy Act</a></li>
+    </ul>
+    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
+  </footer>
+  <script src="multipage-bridge.js"></script>
+  <script src="js/shared.js" defer></script>
+  <script src="js/events.js" defer></script>
+  <script src="events-module.js"></script>
+</body>
+</html>

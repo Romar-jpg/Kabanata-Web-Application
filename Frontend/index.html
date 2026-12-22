@@ -6,34 +6,35 @@
   <title>Kabanata — Read, Connect and Discover</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Editorial, UI & Scrapbook Fonts (Includes Caveat & Courier Prime for Events Corkboard) -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
   <!-- ==================== PERSISTENT HEADER ==================== -->
   <header class="navbar">
-    <a href="#" class="logo" onclick="switchTab('home'); return false;">📖 Kabanata</a>
+    <a href="index.html" class="logo">📖 Kabanata</a>
     <ul class="nav-links">
-      <li><a href="#" id="nav-home" class="active" onclick="switchTab('home'); return false;">Home</a></li>
-      <li><a href="#" id="nav-explore" onclick="switchTab('explore'); return false;">Explore & Shop</a></li>
-      <li><a href="#" onclick="showToast('Events tab ready — check kabanata_events.html!'); return false;">Events</a></li>
-      <li><a href="#" onclick="showToast('My Communities coming soon!'); return false;">My Communities</a></li>
-      <li><a href="#" onclick="showToast('My Blog coming soon!'); return false;">My Blog</a></li>
+      <li><a href="index.html" id="nav-home" class="active">Home</a></li>
+      <li><a href="explore.html" id="nav-explore">Explore &amp; Shop</a></li>
+      <li><a href="events.html" id="nav-events">Events</a></li>
+      <li><a href="blogs.html" id="nav-blogs">Blogs</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies & TBR updates!')">
+      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
         🔔<span class="notif-badge">3</span>
       </button>
       <button class="shelf-btn" onclick="openShelfDrawer()">
-        📚 Shelf & Cart (<span id="shelfCount">0</span>)
+        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
       </button>
-      <a href="#" class="avatar" title="Romar Gallaza">RG</a>
+      <a href="blogs.html?view=my-blog" class="avatar" title="Kabanata Reader — Open My Personal Blog">KR</a>
     </div>
   </header>
-
-  <!-- ==================== TAB 1: UNIFIED HOME PAGE ==================== -->
-  <div id="view-home">
+  <!-- ==================== HOME PAGE CONTENT ==================== -->
+  <main id="view-home">
 
     <!-- Section 1: Hero Banner -->
     <section class="hero-banner">
@@ -43,30 +44,28 @@
           Your gateway to the rich world of Filipino literature. Explore trending stories, shop for local books, and connect with Filipino authors, publishers, and readers.
         </p>
         <div class="hero-cta-group">
-          <a href="#" class="hero-btn" onclick="switchTab('explore'); return false;">Explore our Library & Shop →</a>
+          <a href="explore.html" class="hero-btn">Explore our Library &amp; Shop →</a>
           <a href="#currently-trending" class="hero-btn-secondary">Browse Trending ↓</a>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Currently Trending Infinite Marquee (With Original Assets + Glide Popover) -->
+    <!-- Section 2: Currently Trending Infinite Marquee -->
     <section class="trending-band" id="currently-trending">
       <div class="band-header">
         <div>
           <h2 class="band-title">currently trending</h2>
-          <p class="band-subtitle">Glide your cursor over any book cover for synopsis, community reviews & quick TBR</p>
+          <p class="band-subtitle">Glide your cursor over any book cover for synopsis &amp; community reviews </p>
         </div>
-        <span class="band-pill">🔥 Top Talked-About Books This Week</span>
+        <span class="band-pill"> Top Talked-About Books This Week</span>
       </div>
 
       <div class="carousel">
-        <div class="carousel-track" id="trendingTrack">
-          <!-- Populated dynamically with primary group + aria-hidden duplicate group for seamless loop -->
-        </div>
+        <div class="carousel-track" id="trendingTrack"></div>
       </div>
     </section>
 
-     <!-- Section 3: 3-Column Author Spotlight / Reading Community / Upcoming Releases -->
+    <!-- Section 3: 3-Column Author Spotlight / Reading Community / Upcoming Releases -->
     <section class="tri-column-section">
       <!-- Left: Author of the Day -->
       <div class="author-col">
@@ -108,41 +107,31 @@
         </a>
 
         <div class="featured-works-header">
-          <h4 class="sub-heading">featured works</h4>
-          <a href="#" class="author-explore-link" onclick="exploreAuthorBooks('Lualhati Bautista'); return false;">View in Catalog →</a>
+          <h3 class="sub-heading">featured works</h3>
+          <a href="explore.html?author=Lualhati%20Bautista" class="author-explore-link">View in Catalog →</a>
         </div>
 
         <div class="mini-works-grid">
-          <div class="mini-work has-cover" style="background-image: url('assets/book7.jpg');" onmouseenter="showBookPopover(event, 'dekada')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('dekada')">
-          </div>
-          <div class="mini-work" style="background-image: url('assets/bbpkg.png');" onmouseenter="showBookPopover(event, 'bata')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('bata')">
-          </div>
-          <div class="mini-work" style="background-image: url('assets/gapo.jpg');" onmouseenter="showBookPopover(event, 'gapo')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('gapo')">
-          </div>
-          <div class="mini-work" style="background-image: url('assets/desaparesidos.jpg');" onmouseenter="showBookPopover(event, 'desaparesidos')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('desaparesidos')">
-          </div>
+          <div class="mini-work has-cover" style="background-image: url('assets/book7.jpg');" onmouseenter="showBookPopover(event, 'dekada')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('dekada')"></div>
+          <div class="mini-work" style="background-image: url('assets/bbpkg.png');" onmouseenter="showBookPopover(event, 'bata')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('bata')"></div>
+          <div class="mini-work" style="background-image: url('assets/gapo.jpg');" onmouseenter="showBookPopover(event, 'gapo')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('gapo')"></div>
+          <div class="mini-work" style="background-image: url('assets/desaparesidos.jpg');" onmouseenter="showBookPopover(event, 'desaparesidos')" onmouseleave="scheduleHidePopover()" onclick="openBookModal('desaparesidos')"></div>
         </div>
       </div>
 
-      <!-- Center: Create or Discover Reading Community -->
+           <!-- Center: Create or Discover Reading Community (Live Synced with blogs.html) -->
       <div class="community-col">
         <h2>create or discover your own reading community</h2>
-        <p class="community-sub">Delve into nested discussion forums and spoiler-tagged threads right here in Kabanata.</p>
+        <p class="community-sub">Delve into nested discussion forums, long-form reading blogs, and spoiler-tagged circles.</p>
 
-        <div class="thread-card">
-          <div class="thread-meta">r/PinoyMythology • Posted by @juan_reads • 2h ago</div>
-          <div class="thread-title">[SPOILER] Ella Arcangel & Janus Sílang Lore Connections</div>
-          <p class="thread-preview">Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?</p>
-        </div>
+        <div id="homeCommunityPreviewFeed"></div>
 
-        <div class="thread-card">
-          <div class="thread-meta">r/MIBFBookClub • Posted by @sinta_bookworm • 5h ago</div>
-          <div class="thread-title">September Reading Wrap-Up: Top Indie Komiks & Non-Fiction Hauls!</div>
-          <p class="thread-preview">Just finished Atom Araullo's A View from the Ground and Bob Ong's Mama Susan. Drop your TBR lists below!</p>
-        </div>
+        <a href="blogs.html" class="hero-btn" style="display:inline-block; margin-top:0.85rem; text-align:center; width:100%;">
+          Explore All Blogs &amp; Reading Circles →
+        </a>
       </div>
 
-     <!-- Right: Upcoming Releases -->
+      <!-- Right: Upcoming Releases -->
       <div class="upcoming-col">
         <div class="upcoming-header">
           <h3>upcoming<br>releases</h3>
@@ -155,7 +144,7 @@
           <img src="assets/landscapes.jpg" alt="Landscapes of Feeling cover" class="upcoming-cover-portrait" />
           <div class="upcoming-details">
             <span class="countdown-pill" data-release-date="2027-01-19">📅 Jan 19, 2027</span>
-            <h4 class="upcoming-book-title">Landscapes of Feeling</h4>
+            <h3 class="upcoming-book-title">Landscapes of Feeling</h3>
             <p class="upcoming-book-quote">"Journey into the forgotten places of memory and the blazing present" — Danton Remoto</p>
           </div>
         </div>
@@ -171,19 +160,27 @@
       </div>
     </section>
 
+
+
     <!-- Section 4: Merged Pinoy Lit Showcase & Did You Know Flashcard -->
     <section class="merged-showcase-section">
       <div>
         <div class="showcase-header">
-          <h2>pinoy lit showcase</h2>
+          <div>
+            <h2 class="section-heading">pinoy lit showcase</h2>
+            <p class="showcase-sub">Celebrating Filipino voices, regional &amp; Tagalog storytelling, and diverse local themes</p>
+          </div>
           <div class="pub-pills">
             <button class="pub-pill active" onclick="filterShowcase('All', this)">All</button>
-            <button class="pub-pill" onclick="filterShowcase('Anvil', this)">Anvil</button>
-            <button class="pub-pill" onclick="filterShowcase('Visprint', this)">Visprint</button>
-            <button class="pub-pill" onclick="filterShowcase('Komiket', this)">Komiket / Indie</button>
-            <button class="pub-pill" onclick="filterShowcase('Adarna', this)">Adarna</button>
+            <button class="pub-pill" onclick="filterShowcase('Folklore & Myth', this)">Folklore &amp; Myth</button>
+            <button class="pub-pill" onclick="filterShowcase('Contemporary & Art', this)">Contemporary &amp; Art</button>
+            <button class="pub-pill" onclick="filterShowcase('Speculative & Sci-Fi', this)">Speculative &amp; Sci-Fi</button>
+            <button class="pub-pill" onclick="filterShowcase('Tagalog & Social Realism', this)">Tagalog &amp; Social Realism</button>
+            <button class="pub-pill" onclick="filterShowcase('Komiks & Indie', this)">Komiks &amp; Indie</button>
+            <button class="pub-pill" onclick="filterShowcase('Mystery/Horror', this)">Mystery/Horror</button>
           </div>
         </div>
+
         <div class="showcase-carousel-wrapper">
           <button class="showcase-nav-btn prev" id="showcasePrevBtn" onclick="scrollShowcase(-1)" aria-label="Previous books">‹</button>
           <div class="showcase-row" id="showcaseRow"></div>
@@ -200,7 +197,7 @@
       </div>
     </section>
 
-    <!-- Section 5: About Us -->
+    <!-- Section 5: Persistent About Kabanata Banner -->
     <section class="about-banner">
       <h2>About Kabanata</h2>
       <p>
@@ -211,130 +208,7 @@
       </p>
     </section>
 
-  </div>
-
-  <!-- ==================== TAB 2: EXPLORE & SHOP CATALOG ==================== -->
-  <div id="view-explore" class="hidden">
-
-  <!-- Top Discovery Bar -->
-    <section class="discovery-hero">
-      <div class="search-container">
-        <div class="search-box">
-          <input
-              type="text"
-              id="searchInput"
-              placeholder="Search by book title, Filipino author, publisher, or trope..."
-              oninput="handleExploreSearch()"
-              onkeydown="if (event.key === 'Enter') { event.preventDefault(); handleExploreSearch(true); }"
-          />
-
-          <button type="button" onclick="fetchBooksFromAPI(document.getElementById('searchInput').value || 'Philippine literature')">
-            Search
-          </button>
-        </div>
-
-        <div class="quick-pills">
-          <span>Popular Tags:</span>
-          <button class="pill active" onclick="setQuickTag('All', this)">All Books</button>
-          <button class="pill" onclick="setQuickTag('Mythology', this)">Philippine Mythology</button>
-          <button class="pill" onclick="setQuickTag('Horror', this)">Pinoy Horror / Suspense</button>
-          <button class="pill" onclick="setQuickTag('Komiks', this)">Pinoy Komiks</button>
-          <button class="pill" onclick="setQuickTag('Non-Fiction', this)">Journalism & Essays</button>
-          <button class="pill" onclick="setQuickTag('Historical', this)">Historical Fiction</button>
-          <button class="pill" onclick="setQuickTag('Romance', this)">Pinoy Romance</button>
-          <button class="pill" onclick="setQuickTag('Poetry', this)">Filipino Poetry</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Sidebar + Catalog Grid -->
-    <main class="explore-wrapper">
-      <!-- Left Sidebar Filters -->
-      <aside class="filter-sidebar">
-        <div class="filter-group">
-          <div class="filter-title">Marketplace Listing</div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="market-filter" value="sale" onchange="filterBooks()"> Available for Sale</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="market-filter" value="swap" onchange="filterBooks()"> Open for Swap / Trade</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="market-filter" value="library" onchange="filterBooks()"> Digital TBR / Library Only</label>
-          </div>
-        </div>
-
-        <div class="filter-group">
-          <div class="filter-title">Pinoy Lit Publishers</div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="pub-filter" value="Anvil" onchange="filterBooks()"> Anvil Publishing</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="pub-filter" value="Visprint" onchange="filterBooks()"> Visprint / Avenida</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="pub-filter" value="Komiket" onchange="filterBooks()"> Komiket / Indie</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="pub-filter" value="Adarna" onchange="filterBooks()"> Adarna / Anino</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="pub-filter" value="Penguin SEA" onchange="filterBooks()"> Penguin SEA</label>
-          </div>
-        </div>
-
-        <div class="filter-group">
-          <div class="filter-title">Language</div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="lang-filter" value="Tagalog" onchange="filterBooks()"> Tagalog</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="lang-filter" value="Taglish" onchange="filterBooks()"> Taglish</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="lang-filter" value="English" onchange="filterBooks()"> English</label>
-          </div>
-        </div>
-
-        <div class="filter-group">
-          <div class="filter-title">Format</div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="fmt-filter" value="Novel" onchange="filterBooks()"> Novel</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="fmt-filter" value="Komiks" onchange="filterBooks()"> Komiks / Graphic Novel</label>
-          </div>
-          <div class="filter-option">
-            <label><input type="checkbox" class="fmt-filter" value="Non-Fiction" onchange="filterBooks()"> Non-Fiction / Essays</label>
-          </div>
-        </div>
-
-        <button class="reset-btn" onclick="resetFilters()">Reset All Filters</button>
-      </aside>
-
-      <!-- Right Book Catalog & Shop -->
-      <section>
-        <div class="catalog-header">
-          <div>
-            <h1 class="serif-heading">Explore Library & Marketplace</h1>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">Glide over any cover for synopsis & reviews, or shop/swap directly with local readers & publishers.</p>
-          </div>
-          <div class="catalog-controls">
-            <span id="bookCount">Showing 9 books</span>
-            <select class="sort-select" id="sortSelect" onchange="filterBooks()">
-              <option value="trending">Sort by: Trending Now</option>
-              <option value="rating">Sort by: Highest Rated</option>
-              <option value="price-low">Sort by: Price (Low to High)</option>
-              <option value="title">Sort by: Title (A–Z)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="book-grid" id="bookGrid"></div>
-      </section>
-    </main>
-  </div>
-
+  </main>
   <!-- ==================== GLIDE-IN FLOATING BOOK POPOVER ==================== -->
   <div id="book-hover-popover" class="book-popover" onmouseenter="cancelHidePopover()" onmouseleave="scheduleHidePopover()">
     <div class="pop-header">
@@ -351,34 +225,6 @@
       <button class="pop-shop-btn" id="popShopBtn" onclick="handlePopoverShopAction()">Buy / View</button>
     </div>
   </div>
-
-  <!-- ==================== SHELF & CART DRAWER ==================== -->
-  <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
-    <div class="drawer-panel">
-      <div class="drawer-header">
-        <h2 class="serif-heading">📚 My TBR Shelf & Cart</h2>
-        <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
-      </div>
-      <div class="drawer-body" id="shelfDrawerBody">
-        <p style="color: var(--text-muted); font-size: 0.9rem;">Your TBR shelf and shopping cart are currently empty. Glide over any book or click "+ Add to TBR" / "Add to Cart" to save items!</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="toast"></div>
-
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="footer">
-    <ul class="footer-links">
-      <li><a href="#">Help & Support</a></li>
-      <li><a href="#">FAQ ("How to Use Kabanata")</a></li>
-      <li><a href="#">About Us</a></li>
-      <li><a href="#">Contact Us</a></li>
-      <li><a href="#">Privacy & Data Privacy Act</a></li>
-    </ul>
-    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
-  </footer>
 
   <!-- ==================== BOOK DETAIL MODAL (WITH CAROUSEL & REVIEWS) ==================== -->
   <div class="modal-overlay" id="bookModalOverlay" onclick="closeBookModal(event)">
@@ -433,7 +279,35 @@
       </div>
     </div>
   </div>
-  
-  <script src="script.js"></script>
+  <!-- ==================== SHELF & CART DRAWER ==================== -->
+  <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="serif-heading">📚 My TBR Shelf &amp; Cart</h2>
+        <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
+      </div>
+      <div class="drawer-body" id="shelfDrawerBody">
+        <p class="drawer-empty-text">Your TBR shelf and shopping cart are currently empty. Glide over any book or click "+ Add to TBR" / "Add to Cart" to save items!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <ul class="footer-links">
+      <li><a href="#">Help &amp; Support</a></li>
+      <li><a href="#">FAQ ("How to Use Kabanata")</a></li>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Contact Us</a></li>
+      <li><a href="#">Privacy &amp; Data Privacy Act</a></li>
+    </ul>
+    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
+  </footer>
+  <script src="multipage-bridge.js"></script>
+  <script src="js/shared.js" defer></script>
+  <script src="js/home.js" defer></script>
 </body>
 </html>

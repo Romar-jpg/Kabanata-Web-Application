@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kabanata — Blogs & Reading Communities</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Editorial, UI & Scrapbook Fonts (Includes Caveat & Courier Prime for Events Corkboard) -->
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&family=Playwrite+US+Trad:wght@100..400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    #view-blogs {
+      --blog-left-card: rgba(255, 253, 249, 0.95);
+      --blog-feed-bg: rgba(35, 18, 11, 0.94);
+      --blog-post-card: rgba(46, 25, 16, 0.93);
+      --blog-right-panel: rgba(119, 125, 88, 0.95);
+      --blog-chatter-panel: rgba(141, 146, 107, 0.95);
+      --blog-accent: #5E2724;
+      position: relative;
+      min-height: calc(100vh - 70px);
+      overflow-x: hidden;
+    }
+    .blogs-bg-wallpaper {
+      position: fixed; inset: 0; background-size: cover; background-position: center;
+      pointer-events: none; z-index: 0; transition: filter 0.3s ease;
+    }
+    .blogs-bg-tint {
+      position: fixed; inset: 0; background: rgba(250, 242, 230, 0.84);
+      pointer-events: none; z-index: 0; transition: background 0.3s ease;
+    }
+    .blogs-ambient-layer {
+      position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
+    }
+    .blogs-hub-layout {
+      position: relative; z-index: 2; max-width: 1360px; margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem; display: grid;
+      grid-template-columns: 295px minmax(0, 1fr) 295px; gap: 1.5rem; align-items: start;
+    }
+    #view-blogs[data-blog-theme="kapihan"] {
+      --blog-left-card: rgba(248, 250, 252, 0.93); --blog-feed-bg: rgba(30, 41, 59, 0.94);
+      --blog-post-card: rgba(51, 65, 85, 0.92); --blog-right-panel: rgba(71, 85, 105, 0.94);
+      --blog-chatter-panel: rgba(100, 116, 139, 0.94); --blog-accent: #92400E;
+    }
+    #view-blogs[data-blog-theme="kundiman"] {
+      --blog-left-card: rgba(253, 248, 226, 0.95); --blog-feed-bg: rgba(59, 24, 16, 0.95);
+      --blog-post-card: rgba(82, 34, 22, 0.93); --blog-right-panel: rgba(146, 64, 14, 0.93);
+      --blog-chatter-panel: rgba(161, 98, 7, 0.93); --blog-accent: #B45309;
+    }
+    #view-blogs[data-blog-theme="komiket"] {
+      --blog-left-card: rgba(250, 250, 250, 0.95); --blog-feed-bg: rgba(20, 20, 22, 0.95);
+      --blog-post-card: rgba(39, 39, 42, 0.94); --blog-right-panel: rgba(185, 28, 28, 0.93);
+      --blog-chatter-panel: rgba(153, 27, 27, 0.93); --blog-accent: #DC2626;
+    }
+    .blogs-profile-sidebar, .blogs-communities-sidebar { display: flex; flex-direction: column; gap: 1.15rem; }
+    .reader-identity-card, .sidebar-widget-card {
+      background: var(--blog-left-card); border: 1px solid rgba(94, 39, 36, 0.16);
+      border-radius: 18px; padding: 1.2rem; box-shadow: 0 8px 22px rgba(35, 18, 11, 0.08);
+    }
+    .reader-identity-card { text-align: center; }
+    .reader-avatar-ring {
+      width: 82px; height: 82px; margin: 0 auto 0.7rem; border-radius: 50%; padding: 4px;
+      border: 3px solid var(--blog-accent); background: #F5E6D3;
+    }
+    .reader-avatar-initials {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blog-accent), #8A302C); color: #F5E6D3;
+      font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .reader-name-pill {
+      background: var(--blog-accent); color: #FFFDF9; font-weight: 700; font-size: 0.94rem;
+      padding: 0.42rem 1rem; border-radius: 999px; margin-bottom: 0.3rem;
+    }
+    .reader-handle-sub { font-size: 0.78rem; color: #6E584F; margin-bottom: 0.5rem; }
+    .reader-stats-line {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem;
+      font-size: 0.75rem; color: #23120B; margin-bottom: 0.85rem;
+    }
+    .profile-mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem;
+      background: #F5E6D3; padding: 0.25rem; border-radius: 999px; margin-bottom: 0.65rem;
+    }
+    .mode-switch-btn {
+      border: none; background: transparent; padding: 0.4rem 0.45rem; border-radius: 999px;
+      font-size: 0.73rem; font-weight: 600; color: #23120B; cursor: pointer;
+    }
+    .mode-switch-btn.active { background: #23120B; color: #F5E6D3; }
+    .theme-studio-btn {
+      width: 100%; border: 1.5px dashed var(--blog-accent); background: rgba(94, 39, 36, 0.08);
+      color: var(--blog-accent); border-radius: 999px; padding: 0.45rem 0.85rem;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .penpal-envelope-widget { cursor: pointer; text-align: center; }
+    .airmail-card {
+      position: relative; padding: 9px; border-radius: 14px;
+      background: repeating-linear-gradient(-45deg, #B82925 0px, #B82925 10px, #FFFDF9 10px, #FFFDF9 20px, #2B4C7E 20px, #2B4C7E 30px, #FFFDF9 30px, #FFFDF9 40px);
+      box-shadow: 0 8px 20px rgba(35, 18, 11, 0.12);
+    }
+    .envelope-letter-peek { background: #FAF2E6; border-radius: 8px; padding: 0.95rem 0.85rem; text-align: left; }
+    .envelope-stamp {
+      position: absolute; top: 15px; right: 15px; background: #FFFDF9;
+      border: 1.5px dashed #5E2724; padding: 0.18rem 0.38rem; font-size: 0.6rem; color: #5E2724;
+    }
+    .envelope-badge {
+      display: inline-block; background: #5E2724; color: #FFFDF9; font-size: 0.68rem;
+      font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; margin-bottom: 0.3rem;
+    }
+    .envelope-caption { display: block; margin-top: 0.35rem; font-size: 0.74rem; font-weight: 600; color: #5E2724; }
+    .widget-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+    .mini-link-btn {
+      border: 1px solid var(--blog-accent); background: transparent; color: var(--blog-accent);
+      font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; cursor: pointer;
+    }
+    .shelf-tabs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; margin-bottom: 0.65rem; }
+    .shelf-pill {
+      border: 1px solid rgba(94, 39, 36, 0.2); background: #F5E6D3; color: #23120B;
+      font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.2rem; border-radius: 8px; cursor: pointer;
+    }
+    .shelf-pill.active { background: var(--blog-accent); color: #FFFDF9; }
+    .mini-shelf-list { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+    .mini-shelf-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.45rem 0.6rem; background: #FAF2E6; border-radius: 8px; font-size: 0.78rem;
+    }
+    .blogs-feed-column {
+      background: var(--blog-feed-bg); border-radius: 22px; padding: 1.35rem; color: #F5E6D3;
+      box-shadow: 0 14px 32px rgba(35, 18, 11, 0.22);
+    }
+    .community-pill-search {
+      display: flex; align-items: center; gap: 0.6rem; background: #E7ECEF;
+      border-radius: 999px; padding: 0.45rem 0.55rem 0.45rem 1rem; margin-bottom: 0.9rem;
+    }
+    .community-pill-search input { flex: 1; border: none; background: transparent; font-size: 0.9rem; color: #23120B; outline: none; }
+    .compose-trigger-btn {
+      background: var(--blog-accent); color: #FFFDF9; border: none; border-radius: 999px;
+      padding: 0.5rem 1rem; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .active-circle-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(154, 155, 115, 0.22); border: 1px solid #9A9B73;
+      border-radius: 12px; padding: 0.65rem 0.95rem; margin-bottom: 0.85rem;
+    }
+    .blog-feed-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+    .feed-filter-pill {
+      background: rgba(245, 230, 211, 0.1); color: #F5E6D3; border: 1px solid rgba(245, 230, 211, 0.22);
+      border-radius: 999px; padding: 0.38rem 0.85rem; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .feed-filter-pill.active { background: var(--blog-accent); border-color: var(--blog-accent); color: #FFFDF9; }
+    .blog-composer-card {
+      background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(245, 230, 211, 0.22);
+      border-radius: 16px; padding: 1.1rem; margin-bottom: 1.15rem; display: flex; flex-direction: column; gap: 0.65rem;
+    }
+    .composer-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .espresso-input, .espresso-textarea {
+      width: 100%; background: rgba(245, 230, 211, 0.08); border: 1px solid rgba(245, 230, 211, 0.24);
+      border-radius: 10px; padding: 0.55rem 0.75rem; color: #FFFDF9; font-size: 0.84rem;
+    }
+    .espresso-input option { background: #23120B; color: #FFFDF9; }
+    .blogs-feed-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    .unified-post-card {
+      background: var(--blog-post-card); border: 1px solid rgba(245, 230, 211, 0.15);
+      border-radius: 14px; padding: 1.05rem 1.15rem;
+    }
+    .post-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; font-size: 0.76rem; color: rgba(245, 230, 211, 0.78); margin-bottom: 0.4rem; }
+    .circle-link-pill { color: #F7E58B; font-weight: 700; cursor: pointer; }
+    .post-card-title { font-family: 'Playfair Display', serif; font-size: 1.12rem; color: #FFFDF9; margin-bottom: 0.35rem; cursor: pointer; }
+    .post-card-excerpt { font-size: 0.86rem; line-height: 1.55; color: rgba(245, 230, 211, 0.9); margin-bottom: 0.75rem; }
+    .spoiler-blurred { filter: blur(5px); user-select: none; cursor: pointer; }
+    .post-card-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; border-top: 1px solid rgba(245, 230, 211, 0.12); padding-top: 0.65rem; }
+    .feed-action-btn {
+      background: rgba(245, 230, 211, 0.08); border: 1px solid rgba(245, 230, 211, 0.16);
+      color: #F5E6D3; border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.76rem; cursor: pointer;
+    }
+    .feed-action-btn.active { background: var(--blog-accent); }
+    .sage-circles-panel { background: var(--blog-right-panel); color: #FFFDF9; border-radius: 18px; padding: 1.2rem; }
+    .reading-circles-list { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.75rem; }
+    .reading-circle-item {
+      display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.7rem;
+      border-radius: 10px; background: rgba(35, 18, 11, 0.2); cursor: pointer;
+    }
+    .reading-circle-item.active { background: #23120B; }
+    .circle-join-btn { background: #FFFDF9; color: #23120B; border: none; border-radius: 999px; padding: 0.22rem 0.6rem; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
+    .circle-join-btn.joined { background: var(--blog-accent); color: #FFFDF9; }
+    .live-chatter-card { background: var(--blog-chatter-panel); color: #FFFDF9; border-radius: 20px; padding: 1.15rem; }
+    .chatter-snippet { background: rgba(255, 253, 249, 0.93); color: #23120B; border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.76rem; margin-top: 0.5rem; cursor: pointer; }
+    .theme-presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; margin-bottom: 1rem; }
+    .preset-choice-card { border: 2px solid rgba(94, 39, 36, 0.18); border-radius: 12px; padding: 0.75rem; text-align: left; background: #FAF2E6; cursor: pointer; }
+    .preset-choice-card.active { border-color: #5E2724; background: #FFFDF9; }
+    .wallpaper-thumbs-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.45rem; margin-bottom: 0.85rem; }
+    .wallpaper-thumb-btn { height: 52px; border-radius: 8px; border: 2px solid rgba(94, 39, 36, 0.2); background-size: cover; background-position: center; cursor: pointer; font-size: 0.68rem; font-weight: 700; }
+    @keyframes floatMote { 0% { transform: translateY(105vh); opacity: 0; } 20% { opacity: 0.75; } 100% { transform: translateY(-10vh); opacity: 0; } }
+    @keyframes rainFall { 0% { transform: translate(0, -10vh) rotate(14deg); opacity: 0; } 20% { opacity: 0.55; } 100% { transform: translate(-60px, 110vh) rotate(14deg); opacity: 0; } }
+    .ambient-mote { position: absolute; border-radius: 50%; background: radial-gradient(circle, #F7E58B, rgba(247, 229, 139, 0)); animation: floatMote linear infinite; }
+    .ambient-rain { position: absolute; width: 2px; height: 22px; background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.7)); animation: rainFall linear infinite; }
+    @media (max-width: 1080px) { .blogs-hub-layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- ==================== PERSISTENT HEADER ==================== -->
+  <header class="navbar">
+    <a href="index.html" class="logo">📖 Kabanata</a>
+    <ul class="nav-links">
+      <li><a href="index.html" id="nav-home">Home</a></li>
+      <li><a href="explore.html" id="nav-explore">Explore &amp; Shop</a></li>
+      <li><a href="events.html" id="nav-events">Events</a></li>
+      <li><a href="blogs.html" id="nav-blogs" class="active">Blogs</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
+        🔔<span class="notif-badge">3</span>
+      </button>
+      <button class="shelf-btn" onclick="openShelfDrawer()">
+        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
+      </button>
+      <a href="blogs.html?view=my-blog" class="avatar" title="Romar Gallaza — Open My Personal Blog">RG</a>
+    </div>
+  </header>
+  <!-- ==================== UNIFIED BLOGS & READING COMMUNITIES ==================== -->
+  <div id="view-blogs" data-blog-theme="classic">
+    <div class="blogs-bg-wallpaper" id="blogsBgWallpaper"></div>
+    <div class="blogs-bg-tint" id="blogsBgTint"></div>
+    <div class="blogs-ambient-layer" id="blogsAmbientLayer"></div>
+
+    <main class="blogs-hub-layout">
+      <!-- LEFT COLUMN -->
+      <aside class="blogs-profile-sidebar">
+        <div class="reader-identity-card">
+          <div class="reader-avatar-ring">
+            <div class="reader-avatar-initials">KR</div>
+          </div>
+          <div class="reader-name-pill" id="blogProfileName">Kabanata Reader</div>
+          <p class="reader-handle-sub">@kabanata_reader • Bibliophile</p>
+          <div class="reader-stats-line">
+            <span><strong id="statPostsCount">47</strong> Posts</span>
+            <span>•</span>
+            <span><strong>128</strong> Followers</span>
+            <span>•</span>
+            <span style="color:var(--blog-accent); font-weight:700;">Panitikan Chronicler</span>
+          </div>
+
+          <div class="profile-mode-switch">
+            <button type="button" class="mode-switch-btn active" id="btnModeCommunity" onclick="setBlogFeedFilter('All', true)">Community Feed</button>
+            <button type="button" class="mode-switch-btn" id="btnModePersonal" onclick="setBlogFeedFilter('My Blog', true)">My Blog &amp; Shelves</button>
+          </div>
+
+          <div class="profile-card-actions-stack">
+            <button
+              type="button"
+              id="openEditProfileModalBtn"
+              class="profile-edit-btn"
+              onclick="openEditReaderProfileModal()"
+            >
+              Edit Reader Profile
+            </button>
+             <button type="button" class="theme-studio-btn" onclick="openThemeStudioModal()">
+                Customize Blog Theme
+              </button>
+          </div>
+        </div>
+
+        <!-- Pen-Pal Airmail Envelope -->
+        <div class="penpal-envelope-widget" onclick="openPenPalModal()" role="button" tabindex="0">
+          <div class="airmail-card">
+            <div class="envelope-stamp"><span>PHL POST</span><br><strong>₱15</strong></div>
+            <div class="envelope-letter-peek">
+              <span class="envelope-badge" id="penPalUnreadBadge">2 New Letters</span>
+              <h4 style="font-family:'Playfair Display',serif; margin:0 0 0.2rem;">Sulat-Kaibigan</h4>
+              <p style="font-size:0.76rem; color:#6E584F; margin:0;">Reader Pen-Pal Inbox &amp; Book Recommendations</p>
+            </div>
+          </div>
+          <span class="envelope-caption">Click envelope to open reader letters ✉️</span>
+        </div>
+
+        <!-- Digital Bookshelves -->
+        <div class="sidebar-widget-card">
+          <div class="widget-header-row">
+            <h3 style="font-size:0.92rem; margin:0;">Digital Bookshelves</h3>
+            <button type="button" class="mini-link-btn" onclick="openAddShelfBookPrompt()">+ Add</button>
+          </div>
+          <div class="shelf-tabs-row">
+            <button type="button" class="shelf-pill active" data-shelf="reading" onclick="switchBlogShelf('reading', this)">Reading</button>
+            <button type="button" class="shelf-pill" data-shelf="tbr" onclick="switchBlogShelf('tbr', this)">TBR</button>
+            <button type="button" class="shelf-pill" data-shelf="finished" onclick="switchBlogShelf('finished', this)">Finished</button>
+            <button type="button" class="shelf-pill" data-shelf="dnf" onclick="switchBlogShelf('dnf', this)">DNF</button>
+          </div>
+          <ul class="mini-shelf-list" id="blogShelfList"></ul>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN -->
+      <section class="blogs-feed-column">
+        <div class="community-pill-search">
+          <span>🔍</span>
+          <input type="text" id="blogSearchInput" placeholder="Discover your Community, Book Reviews, or Monthly Wrap-Ups..." oninput="renderBlogsFeed()" />
+          <button type="button" class="compose-trigger-btn" onclick="toggleBlogComposer()">Write Post</button>
+        </div>
+
+        <div class="active-circle-banner hidden" id="activeCircleBanner">
+          <div>
+            <span style="font-size:0.7rem; text-transform:uppercase; color:#9A9B73;">Active Reading Circle</span>
+            <h3 id="activeCircleTitle" style="margin:0; font-size:1rem;">r/PinoyMythology</h3>
+          </div>
+          <button type="button" class="feed-action-btn" onclick="clearBlogCircleFilter()">All Circles ✕</button>
+        </div>
+
+        <div class="blog-feed-tabs">
+          <button type="button" class="feed-filter-pill active" data-type="All" onclick="setBlogFeedFilter('All')">All Feed</button>
+          <button type="button" class="feed-filter-pill" data-type="Blog Essay" onclick="setBlogFeedFilter('Blog Essay')">📖 Long-Form Blogs</button>
+          <button type="button" class="feed-filter-pill" data-type="Discussion" onclick="setBlogFeedFilter('Discussion')">💬 Community Threads</button>
+          <button type="button" class="feed-filter-pill" data-type="Reading Wrap-Up" onclick="setBlogFeedFilter('Reading Wrap-Up')">🗓️ Monthly Wrap-Ups</button>
+          <button type="button" class="feed-filter-pill" data-type="My Blog" onclick="setBlogFeedFilter('My Blog')">✨ My Blog Posts</button>
+        </div>
+
+        <form class="blog-composer-card hidden" id="blogComposerCard" onsubmit="submitBlogPost(event)">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-family:'Playfair Display',serif;">✍️ Publish to Kabanata Blogs &amp; Circles</h3>
+            <button type="button" class="feed-action-btn" onclick="toggleBlogComposer()">✕</button>
+          </div>
+          <div class="composer-meta-grid">
+            <select id="postTypeSelect" class="espresso-input">
+              <option value="Blog Essay">📖 Book Review / Literary Essay</option>
+              <option value="Reading Wrap-Up">🗓️ Monthly Reading Wrap-Up</option>
+              <option value="Discussion">💬 Community Discussion Thread</option>
+            </select>
+            <select id="postCircleSelect" class="espresso-input">
+              <option value="r/PinoyMythology">r/PinoyMythology</option>
+              <option value="r/MIBFBookClub">r/MIBFBookClub</option>
+              <option value="r/PinoyMysteries">r/PinoyMysteries</option>
+              <option value="r/CrimeCrazies">r/CrimeCrazies</option>
+              <option value="r/FilipinianaEssays">r/FilipinianaEssays</option>
+            </select>
+            <select id="postRatingSelect" class="espresso-input">
+              <option value="5.0">★★★★★ (5.0 / 5)</option>
+              <option value="4.5">★★★★½ (4.5 / 5)</option>
+              <option value="4.0">★★★★☆ (4.0 / 5)</option>
+              <option value="0">No Rating (Discussion)</option>
+            </select>
+          </div>
+          <input type="text" id="postTitleInput" class="espresso-input" placeholder="Headline..." required />
+          <input type="text" id="postBookTagInput" class="espresso-input" placeholder="Featured Book Title (optional)" />
+          <label style="font-size:0.78rem; color:#F7E58B; display:flex; align-items:center; gap:0.4rem;">
+            <input type="checkbox" id="postSpoilerCheckbox" /> Mark as [SPOILER]
+          </label>
+          <textarea id="postBodyTextarea" class="espresso-textarea" rows="4" placeholder="Write your review, monthly wrap-up, or discussion..." required></textarea>
+          <button type="submit" class="compose-trigger-btn" style="align-self:flex-end;">Publish Post →</button>
+        </form>
+
+        <div class="blogs-feed-list" id="blogsFeedList"></div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <aside class="blogs-communities-sidebar">
+        <div class="sage-circles-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3 style="margin:0; font-family:'Playfair Display',serif;">Reading Circles</h3>
+            <button type="button" class="feed-action-btn" onclick="promptNewReadingCircle()">+ New</button>
+          </div>
+          <ul class="reading-circles-list" id="readingCirclesList"></ul>
+        </div>
+
+        <div class="live-chatter-card">
+          <span style="font-size:0.72rem; font-weight:700;">● People Talk About These Communities!</span>
+          <h4 style="margin:0.35rem 0 0.5rem; font-family:'Playfair Display',serif;">Live Book Launch &amp; Review Chatter</h4>
+          <div id="liveChatterFeed"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- PEN-PAL MODAL -->
+  <div class="events-modal-backdrop" id="penPalModalBackdrop" onclick="handleEventBackdropClick(event, 'penPalModalBackdrop')">
+    <div class="paper-modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('penPalModalBackdrop')">✕</button>
+      <span class="paper-modal-eyebrow">✉️ Sulat-Kaibigan • Reader Pen-Pal Mail</span>
+      <h3 class="paper-modal-title">Your Literary Letterbox</h3>
+      <div id="penPalLettersList" style="display:flex; flex-direction:column; gap:0.65rem; margin-bottom:1rem;"></div>
+      <form onsubmit="sendPenPalLetter(event)">
+        <div class="paper-form-row">
+          <div class="paper-form-group">
+            <label for="penPalRecipientInput">Recipient Handle</label>
+            <input type="text" id="penPalRecipientInput" class="paper-input" placeholder="@sinta_bookworm" required />
+          </div>
+          <div class="paper-form-group">
+            <label for="penPalBookRecInput">Book Recommendation</label>
+            <input type="text" id="penPalBookRecInput" class="paper-input" placeholder="e.g. Ella Arcangel" />
+          </div>
+        </div>
+        <div class="paper-form-group">
+          <label for="penPalMessageInput">Your Letter</label>
+          <textarea id="penPalMessageInput" class="paper-textarea" rows="2" required></textarea>
+        </div>
+        <button type="submit" class="primary-wine-btn">Seal &amp; Send Airmail Letter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FULL BLOG READER MODAL -->
+  <div class="events-modal-backdrop" id="blogReaderModalBackdrop" onclick="handleEventBackdropClick(event, 'blogReaderModalBackdrop')">
+    <div class="paper-modal-box wide-gallery-modal" role="dialog" aria-modal="true">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('blogReaderModalBackdrop')">✕</button>
+      <div id="readerPostMeta" style="font-size:0.78rem; color:#6E584F; margin-bottom:0.35rem;"></div>
+      <h3 class="paper-modal-title" id="readerPostTitle"></h3>
+      <div id="readerPostBody" style="background:#FAF2E6; padding:1rem; border-radius:12px; line-height:1.65; margin-bottom:1rem; white-space:pre-line;"></div>
+      <h4>Nested Community Replies (<span id="readerRepliesCount">0</span>)</h4>
+      <div class="notes-feed-list" id="readerRepliesList"></div>
+      <form onsubmit="submitNestedReply(event)">
+        <div class="paper-form-group">
+          <textarea id="nestedReplyInput" class="paper-textarea" rows="2" placeholder="Share your thoughts..." required></textarea>
+        </div>
+        <button type="submit" class="primary-wine-btn">💬 Post Reply</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- THEME STUDIO MODAL -->
+  <div class="events-modal-backdrop" id="themeStudioModalBackdrop" onclick="handleEventBackdropClick(event, 'themeStudioModalBackdrop')">
+    <div class="paper-modal-box" role="dialog" aria-modal="true">
+      <button type="button" class="paper-modal-close-x" onclick="closeEventModal('themeStudioModalBackdrop')">✕</button>
+      <span class="paper-modal-eyebrow">🎨 Blogs Aesthetic Studio</span>
+      <h3 class="paper-modal-title">Customize Your Blog &amp; Circles Space</h3>
+
+      <div class="theme-presets-grid">
+        <button type="button" class="preset-choice-card active" data-preset="classic" onclick="selectBlogPreset('classic')">
+          <strong>📖 Kabanata Classic</strong><br><small>Sunlit floating dust motes</small>
+        </button>
+        <button type="button" class="preset-choice-card" data-preset="kapihan" onclick="selectBlogPreset('kapihan')">
+          <strong>🌧️ Kapihan &amp; Rainy Manila</strong><br><small>Gentle diagonal rain streaks</small>
+        </button>
+        <button type="button" class="preset-choice-card" data-preset="kundiman" onclick="selectBlogPreset('kundiman')">
+          <strong>🕯️ Noli &amp; Kundiman</strong><br><small>Rising warm candlelight embers</small>
+        </button>
+        <button type="button" class="preset-choice-card" data-preset="komiket" onclick="selectBlogPreset('komiket')">
+          <strong>⚡ Komiket Midnight</strong><br><small>Twinkling komiks stars</small>
+        </button>
+      </div>
+
+      <div class="paper-form-row">
+        <div class="paper-form-group">
+          <label for="wallpaperUploadInput">Upload Wallpaper Photo</label>
+          <input type="file" id="wallpaperUploadInput" accept="image/*" class="paper-input" onchange="handleWallpaperUpload(event)" />
+        </div>
+        <div class="paper-form-group">
+          <label for="wallpaperUrlInput">Or Paste Image URL</label>
+          <div style="display:flex; gap:0.35rem;">
+            <input type="url" id="wallpaperUrlInput" class="paper-input" placeholder="https://..." />
+            <button type="button" class="primary-wine-btn" onclick="applyWallpaperFromUrl()">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-form-row">
+        <div class="paper-form-group">
+          <label for="tintOpacityRange">Backdrop Tint: <span id="tintOpacityLabel">84%</span></label>
+          <input type="range" id="tintOpacityRange" min="25" max="95" value="84" oninput="updateBackdropSliders()" />
+        </div>
+        <div class="paper-form-group">
+          <label for="bgBlurRange">Wallpaper Blur: <span id="bgBlurLabel">0px</span></label>
+          <input type="range" id="bgBlurRange" min="0" max="12" value="0" oninput="updateBackdropSliders()" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem;">
+        <label style="font-size:0.84rem; font-weight:600; display:flex; align-items:center; gap:0.4rem;">
+          <input type="checkbox" id="ambientParticlesToggle" checked onchange="toggleAmbientParticles(this.checked)" />
+          Enable Theme Ambient Animations
+        </label>
+        <button type="button" class="primary-wine-btn" onclick="resetBlogThemeToDefault()">Reset Default</button>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== SHELF & CART DRAWER ==================== -->
+  <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="serif-heading">📚 My TBR Shelf &amp; Cart</h2>
+        <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
+      </div>
+      <div class="drawer-body" id="shelfDrawerBody">
+        <p class="drawer-empty-text">Your TBR shelf and shopping cart are currently empty. Glide over any book or click "+ Add to TBR" / "Add to Cart" to save items!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="toast"></div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <ul class="footer-links">
+      <li><a href="#">Help &amp; Support</a></li>
+      <li><a href="#">FAQ ("How to Use Kabanata")</a></li>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Contact Us</a></li>
+      <li><a href="#">Privacy &amp; Data Privacy Act</a></li>
+    </ul>
+    <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
+  </footer>
+  <script src="multipage-bridge.js"></script>
+  <script src="js/shared.js" defer></script>
+  <script src="js/blogs.js" defer></script>
+  <script src="blogs-module.js"></script>
+
+  <!-- Edit Reader Profile Modal -->
+<div
+  id="editReaderProfileModalBackdrop"
+  class="kabanata-modal-backdrop"
+  aria-hidden="true"
+  onclick="if (event.target === this) closeEditReaderProfileModal();"
+>
+  <div class="kabanata-modal-card profile-editor-modal" role="dialog" aria-modal="true" aria-labelledby="editProfileModalTitle">
+    <div class="profile-modal-header">
+      <div>
+        <span class="profile-modal-eyebrow">KABANATA LIBRARY CARD</span>
+        <h2 id="editProfileModalTitle">Edit Reader Profile</h2>
+      </div>
+      <button
+        type="button"
+        class="profile-modal-close-btn"
+        onclick="closeEditReaderProfileModal()"
+        aria-label="Close profile editor"
+      >✕</button>
+    </div>
+
+    <!-- Live Library Card Preview -->
+    <div class="profile-live-preview-banner">
+      <div id="editProfilePreviewAvatar" class="profile-preview-avatar">KR</div>
+      <div class="profile-preview-meta">
+        <strong id="editProfilePreviewName">Kabanata Reader</strong>
+        <span id="editProfilePreviewHandle">@kabanata_reader • Bibliophile</span>
+        <small id="editProfilePreviewBio">Panitikan Chronicler</small>
+      </div>
+    </div>
+
+    <form id="editReaderProfileForm" onsubmit="submitReaderProfileChanges(event)">
+      <div class="profile-avatar-controls-row">
+        <div class="profile-avatar-upload-group">
+          <label class="profile-field-label">Profile Picture</label>
+          <div class="profile-photo-btn-row">
+            <input
+              type="file"
+              id="editProfileAvatarFileInput"
+              accept="image/*"
+              style="display: none;"
+              onchange="handleReaderAvatarFileSelected(event)"
+            />
+            <button
+              type="button"
+              class="profile-secondary-pill-btn"
+              onclick="document.getElementById('editProfileAvatarFileInput').click()"
+            >
+              Upload Photo
+            </button>
+            <button
+              type="button"
+              id="removeReaderAvatarPhotoBtn"
+              class="profile-text-danger-btn"
+              style="display: none;"
+              onclick="clearReaderAvatarPhoto()"
+            >
+              Remove Photo
+            </button>
+          </div>
+        </div>
+
+        <div class="profile-avatar-color-group">
+          <label class="profile-field-label">Badge Color (Initials)</label>
+          <div class="profile-color-swatches" id="editProfileColorSwatches">
+            <button type="button" class="profile-swatch-btn active" data-color="#5E2724" style="background:#5E2724;" title="Cherry Velvet" onclick="selectReaderAvatarColor('#5E2724')"></button>
+            <button type="button" class="profile-swatch-btn" data-color="#8B3A3A" style="background:#8B3A3A;" title="Terracotta Rose" onclick="selectReaderAvatarColor('#8B3A3A')"></button>
+            <button type="button" class="profile-swatch-btn" data-color="#B8833A" style="background:#B8833A;" title="Antique Gold" onclick="selectReaderAvatarColor('#B8833A')"></button>
+            <button type="button" class="profile-swatch-btn" data-color="#5C6B4B" style="background:#5C6B4B;" title="Matcha Sage" onclick="selectReaderAvatarColor('#5C6B4B')"></button>
+            <button type="button" class="profile-swatch-btn" data-color="#2B1A12" style="background:#2B1A12;" title="Espresso Ink" onclick="selectReaderAvatarColor('#2B1A12')"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-form-two-col">
+        <div class="profile-form-group">
+          <label class="profile-field-label" for="editProfileDisplayName">Display Name</label>
+          <input
+            type="text"
+            id="editProfileDisplayName"
+            class="profile-paper-input"
+            maxlength="36"
+            required
+            placeholder="e.g., Romar Gallaza"
+            oninput="refreshReaderProfilePreview()"
+          />
+        </div>
+
+        <div class="profile-form-group">
+          <label class="profile-field-label" for="editProfileHandle">Reader Handle</label>
+          <input
+            type="text"
+            id="editProfileHandle"
+            class="profile-paper-input"
+            maxlength="28"
+            required
+            placeholder="@romskii"
+            oninput="refreshReaderProfilePreview()"
+          />
+        </div>
+      </div>
+
+      <div class="profile-form-two-col">
+        <div class="profile-form-group">
+          <label class="profile-field-label" for="editProfileTitleSelect">Reader Archetype</label>
+          <select
+            id="editProfileTitleSelect"
+            class="profile-paper-input"
+            onchange="handleReaderTitlePresetChange(this.value)"
+          >
+            <option value="Bibliophile"> Bibliophile</option>
+            <option value="Panitikan Chronicler"> Panitikan Chronicler</option>
+            <option value="Indie Komiks Collector"> Indie Komiks Collector</option>
+            <option value="Midnight Page-Turner"> Midnight Page-Turner</option>
+            <option value="Filipiniana Explorer"> Filipiniana Explorer</option>
+            <option value="TBR Hoarder"> Book Hoarder</option>
+            <option value="__custom__"> Custom Title...</option>
+          </select>
+          <input
+            type="text"
+            id="editProfileCustomTitleInput"
+            class="profile-paper-input"
+            style="display: none; margin-top: 0.4rem;"
+            maxlength="30"
+            placeholder="Enter custom reader title..."
+            oninput="refreshReaderProfilePreview()"
+          />
+        </div>
+
+        <div class="profile-form-group">
+          <label class="profile-field-label" for="editProfileBioInput">Subtitle / Reader Tagline</label>
+          <input
+            type="text"
+            id="editProfileBioInput"
+            class="profile-paper-input"
+            maxlength="54"
+            placeholder="e.g., Panitikan Chronicler"
+            oninput="refreshReaderProfilePreview()"
+          />
+        </div>
+      </div>
+
+      <div class="profile-modal-footer">
+        <button
+          type="button"
+          class="profile-secondary-pill-btn"
+          onclick="closeEditReaderProfileModal()"
+        >
+          Cancel
+        </button>
+        <button type="submit" class="profile-primary-save-btn">
+          Save Profile Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>
