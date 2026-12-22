@@ -1,6 +1,6 @@
 # 📖 Kabanata — Read, Connect and Discover
 
-**Kabanata** is a Filipino literary discovery, community, and book marketplace platform built to celebrate Philippine literature, independent komiks, and local reading communities.
+**Kabanata** is a Filipino literary discovery, community, and book marketplace platform built by BSCS 3-1 (Group 5, Polytechnic University of the Philippines) to celebrate Philippine literature, independent komiks, and local reading circles.
 
 ---
 
@@ -8,87 +8,89 @@
 
 ```text
 Kabanata/
+├── api/
+│   └── index.py            # FastAPI serverless backend for Vercel + Turso (cloud SQLite)
 ├── Frontend/
-│   ├── index.html          # Unified single-page layout (Home & Explore/Shop views + Modals)
-│   ├── style.css           # Cherry Velvet literary theme, vertical 2:3 cover grids, sticky sidebar & modals
-│   ├── script.js           # Full-stack API sync, dual persistence, Open Library search, countdowns & reviews
-│   └── assets/             # Book covers, author portraits, and banner assets
-├── Kabanata/
-│   ├── Kabanata.sln        # Visual Studio 2026 solution file
-│   └── Kabanata.Api/       # Active ASP.NET Core Web API + SQLite backend
-│       ├── Controllers/    # REST endpoints (/api/books, /api/shelf, /api/reviews)
-│       ├── Data/           # EF Core DbContext and initial catalog seeding
-│       ├── Models/         # Book, Review, and ShelfItem entities
-│       ├── Properties/     # launchSettings.json (HTTPS port 7151)
-│       ├── Program.cs      # CORS policy, SQLite configuration, and middleware pipeline
-│       └── appsettings.json
-├── BookProxyApi/           # Legacy prototype proxy (superseded by Kabanata/Kabanata.Api)
+│   ├── index.html          # Home page, Author of the Day, Upcoming Releases & Behind the Shelf
+│   ├── explore.html        # Explore & Shop catalog, Open Library search & sidebar filters
+│   ├── events.html         # Literary Gatherings corkboard, event pinning & RSVPs
+│   ├── blogs.html          # Reading Circles, nested discussion threads & personal reader blog
+│   ├── checkout.html       # Library-card checkout slip & order summary
+│   ├── style.css           # Cherry Velvet literary theme, responsive grids, popovers & modals
+│   ├── js/
+│   │   ├── shared.js       # Auth session, backend sync, TBR/Cart drawer, modals & notifications
+│   │   ├── home.js         # Trending marquee, Pinoy Lit showcase & trivia flashcards
+│   │   ├── explore.js      # Catalog filtering, sorting & Open Library search integration
+│   │   ├── events.js       # Event corkboard rendering, pinning & check-in state
+│   │   ├── blogs.js        # Reading circle threads, replies, upvotes & spoiler toggles
+│   │   └── team.js         # Turn.js interactive "Behind the Shelf" flipbook for Group 5
+│   └── assets/             # Book covers, brand lockup, author portraits & event graphics
+├── BookProxyApi/           # Local ASP.NET Core Web API + SQLite backend (port 5109)
+│   └── src/
+│       └── Program.cs      # Minimal API endpoints, session cookies & SQLite schema initialization
+├── requirements.txt        # Python dependencies for Vercel serverless deployment
+├── vercel.json             # Vercel static outputDirectory & /api/* rewrite configuration
 ├── .gitignore              # Excludes local kabanata.db, bin/, obj/, and IDE build artifacts
-└── README.md               # Project documentation, sprint progress & team roadmap
+└── README.md               # Project documentation, features & local/cloud setup guide
 ```
 
 ---
 
-## ✅ What Has Been Done
+## ✅ Key Features
 
-### 1. Core Layout, Navigation & Full-Stack State
-* **Single-Page Tab Navigation:** Smooth switching between the **Home** page and **Explore & Shop** catalog (`switchTab()`) without losing shelf/cart state.
-* **Cherry Velvet Literary Theme:** Cohesive warm palette (`#F5E6D3` Cream, `#5E2724` Spiced Wine, `#23120B` Dark Chocolate, `#9A9B73` Olive Harvest) with responsive Flexbox and CSS Grid layouts.
-* **Dual-Persistence TBR Shelf & Cart Drawer:** Persistent slide-out drawer tracking To-Be-Read (TBR) books and Shopping Cart items with a live header counter, automatic PHP subtotal calculation, real-time SQLite database synchronization (`Kabanata.Api`), and automatic `localStorage` fallback.
-* **Toast Notification System:** Non-blocking status banners for TBR saves, cart additions, swap proposals, and review submissions.
+### 1. Multi-Page Architecture, Auth & Full-Stack Persistence
 
-### 2. Home Page (`#view-home`)
-* **Hero Banner & Quick CTAs:** Full-width introduction with direct links to the catalog and trending titles.
-* **Infinite Trending Marquee:** Seamlessly looping horizontal carousel (`renderTrendingMarquee()`) with local cover asset fallbacks.
-* **Glide-In Hover Popovers:** Viewport-aware floating preview cards displaying publisher tags, ratings, summaries, reader snippets, and quick TBR/Buy actions.
+* **Multi-Page Web App:** Dedicated pages for **Home** (`index.html`), **Explore & Shop** (`explore.html`), **Events** (`events.html`), **Blogs & Reading Circles** (`blogs.html`), and **Checkout** (`checkout.html`), unified by a persistent Cherry Velvet header and footer.
+* **Account Authentication & Session Management:** Full Sign Up, Log In, Sign Out, and Delete Account flows backed by salted SHA-256 password hashing and `HttpOnly` session cookies (`kabanata_session`), plus a dynamic reader profile dropdown and personal blog shortcut.
+* **Persistent TBR Shelf & Shopping Cart:** Slide-out drawer tracking To-Be-Read (TBR) books and Shopping Cart items with live header counter updates, automatic PHP subtotal calculation, SQLite persistence (`tbr_shelf` & `CartItems`), and `localStorage` fallback.
+* **Unified Activity Notification Bell:** Interactive navbar notification popover (`🔔`) tracking TBR saves, cart additions, published reviews, swap proposals, event RSVPs, and reading circle posts across all pages.
+
+### 2. Home Page (`Frontend/index.html`)
+
+* **Hero Banner & Quick CTAs:** Full-width introduction linking directly to the catalog and trending titles.
+* **Infinite Trending Marquee:** Seamlessly looping horizontal carousel with local cover asset fallbacks.
+* **Glide-In Hover Popovers:** Viewport-aware floating preview cards displaying publisher tags, fractional star ratings, clean synopses, reader snippets, and quick TBR/Buy/Swap actions.
 * **3-Column Community & Editorial Spotlight:**
-  * **Author of the Day (Lualhati Bautista):** Framed editorial portrait, metadata chips, *Dekada '70* quote card, direct Wikipedia biography link, catalog filter CTA (`exploreAuthorBooks()`), and unobstructed vertical `2:3` cover cards.
-  * **Reading Communities:** Interactive preview threads for local book clubs and komik discussions.
-  * **Upcoming Releases:** Vertical `2:3` cover showcase featuring Danton Remoto's *Landscapes of Feeling*, Julie Soto's *Vine of Hearts*, and Brandon Sanderson's *The Fires of December* with automated JavaScript day-countdown badges (`updateReleaseCountdowns()`).
-* **Interactive Publisher Filter & Trivia Flashcard:** Filterable *Pinoy Lit Showcase* (`All`, `Anvil`, `Visprint`, `Komiket / Indie`) and a cycling *Did You Know?* Philippine literature trivia box.
+  * **Author of the Day (Lualhati Bautista):** Framed editorial portrait, metadata chips, *Dekada '70* quote card, Wikipedia biography link, catalog filter link, and interactive `2:3` cover cards.
+  * **Reading Community Feed:** Live-synced preview of active reading circle discussions linking into `blogs.html`.
+  * **Upcoming Releases:** Vertical `2:3` cover showcase featuring Danton Remoto's *Landscapes of Feeling*, Julie Soto's *Vine of Hearts*, and Brandon Sanderson's *The Fires of December* with automated countdown badges.
+* **Pinoy Lit Showcase & Trivia Flashcard:** Theme-filterable showcase (`All`, `Folklore & Myth`, `Contemporary & Art`, `Speculative & Sci-Fi`, `Tagalog & Social Realism`, `Komiks & Indie`, `Mystery/Horror`) paired with a cycling *Did You Know?* Philippine literature trivia box.
+* **Behind the Shelf (`#view-team`) & Legal/Support Views:** Interactive Turn.js flipbook profiling the 5 student authors of Group 5, plus dedicated Help & FAQ and Philippine Data Privacy Act (R.A. 10173) views.
 
-### 3. Explore & Shop Catalog (`#view-explore`)
-* **Live Book Search & Backend Proxy:** Integrated **Open Library API** search (`fetchBooksFromAPI()`) routed through `Kabanata.Api` alongside curated local Filipiniana titles.
-* **Dynamic Popular Tag Pills:** Automatically extracts book categories from live search results and appends clickable topic pills alongside curated Filipiniana tags.
-* **Sticky Filter Sidebar & Sorting:** Left-hand filter sidebar (`position: sticky`) for Marketplace Listing (`For Sale`, `Open for Swap`, `Library Archive`), Publishers, Language (`Tagalog`, `Taglish`, `English`), and Format (`Novel`, `Komiks`, `Non-Fiction`), plus sorting by Trending, Rating, Price, and Title.
-* **Click-to-Open Book Detail Modal:**
-  * **Interactive Cover Carousel:** Arrows and dot indicators to cycle through multiple cover/edition images and publisher cards.
-  * **Formatted Multi-Paragraph Synopsis:** Preserves paragraph breaks and safe inline emphasis (`<b>`, `<i>`) from API blurbs, fetches full `/works/*.json` summaries for Open Library books, and displays *"No available synopsis."* when none exists.
-  * **Persistent Reader Reviews:** Displays community comments and saves new star-rated reviews directly to SQLite (`POST /api/reviews`).
+### 3. Explore & Shop (`Frontend/explore.html`), Events (`events.html`) & Blogs (`blogs.html`)
 
-### 4. Backend API & Database (`Kabanata/Kabanata.Api`)
-* **ASP.NET Core Web API + SQLite:** Scaffolded `Kabanata.Api` with Entity Framework Core (`kabanata.db`) and automatic database initialization on startup.
-* **REST Endpoints & CORS:** Configured CORS for Live Server (`http://127.0.0.1:5500` / `http://localhost:5500`) and exposed endpoints for catalog retrieval (`GET /api/books`), Open Library search proxying (`GET /api/books/search`), TBR shelf toggling (`GET /api/shelf`, `POST /api/shelf/toggle`), and reader reviews (`POST /api/reviews`).
+* **Catalog Search, Filters & Book Detail Modal:** Live Open Library API search proxied through the backend alongside curated Filipiniana titles, sidebar filters (Marketplace Listing, Publishers, Language, Format), sorting, cover carousels, and SQLite-persisted star reviews.
+* **Literary Gatherings Corkboard (`events.html`):** Interactive event pinning, location/date details, and RSVP check-ins persisted in SQLite (`pinned_events`).
+* **Reading Circles & Personal Blog (`blogs.html`):** Community discussion threads with circle tags, spoiler shields, upvotes, nested replies (`blog_posts` & `blog_replies`), and a customizable personal reader blog view.
 
----
+### 4. Dual Backend Support (Local C# API & Vercel + Turso Cloud)
 
-## 🔧 Known Issues & What Needs to Be Fixed / Built Next
-
-### Bug Fixes & Immediate Polish
-1. **Unify Search Results with Sidebar Filters:** Currently, typing in the search bar or clicking a tag renders live API books directly, while the left-hand checkboxes only filter the starter `booksData` array. Update `filterBooks()` so checkboxes filter *both* starter and searched books.
-2. **Persist Shopping Cart Items in SQLite:** While the TBR Shelf and book reviews persist in `kabanata.db`, `cartList` currently relies on client-side state. Add a `CartItems` table and `/api/cart` endpoints so cart items survive across devices and sessions.
-3. **Complete Remaining Starter Cover Assets:** Ensure every starter title in `booksData` has a dedicated high-resolution local cover image in `Frontend/assets/`.
-4. **Clean Up Legacy `BookProxyApi` Folder:** Remove the superseded `BookProxyApi/` directory once all teammates have migrated to `Kabanata/Kabanata.Api`.
-
-### Upcoming Frontend & Backend Features (Team Roadmap)
-* **"Blind Date with a Book" Cards:** Mystery-wrapped listings showing trope clues, mood tags, condition, and price while hiding the cover/title until purchased.
-* **"Looking For" (ISO) Wishlist Board:** A board in Explore & Shop backed by an `IsoRequests` SQLite table where readers can post and browse requests for hard-to-find Filipiniana titles.
-* **Interactive Checkout & Swap Modals:** Replace the swap proposal toast and cart checkout placeholder with step-by-step modals (book trade selector + Campus Meet-up / Courier options) wired to an `Orders` endpoint.
-* **Working Notification Dropdown & Navbar Views:** Turn the `🔔 3` bell icon into an interactive dropdown and build out the `Events`, `My Communities`, and `My Blog` pages.
-* **"Load More" Pagination & Mobile Filter Drawer:** Fetch additional batches of API results (`page=2`, `3`, etc.) and collapse the filter sidebar into a toggleable drawer on mobile screens.
+* **Local Development (`BookProxyApi/src/Program.cs`):** ASP.NET Core Minimal API serving both the static `Frontend/` files and `/api/*` endpoints backed by local SQLite (`kabanata.db`) on `http://localhost:5109`.
+* **Cloud Deployment (`api/index.py` + `vercel.json`):** Python FastAPI serverless backend mirroring all `/api/*` routes and connecting to **Turso** (cloud SQLite) for zero-cold-start Vercel hosting.
 
 ---
 
 ## 🚀 How to Run Locally
 
 1. **Clone this repository:**
+
    ```bash
    git clone https://github.com/derpis404/Kabanata.git
    ```
-2. **Start the ASP.NET Core Backend (`Kabanata.Api`):**
-   * Open `Kabanata/Kabanata.sln` in **Visual Studio 2026**, select the **`https`** launch profile, and press **F5** (or run `dotnet run --launch-profile https` inside `Kabanata/Kabanata.Api`).
-   * Confirm the API is listening on `https://localhost:7151` (Entity Framework Core will automatically create your local `kabanata.db` on first launch).
-   * *(First-time HTTPS setup)* Visit `https://localhost:7151/api/books` in your browser once and accept the local development certificate if prompted.
-3. **Start the Frontend (`Frontend/index.html`):**
-   * Open the repository folder in **VS Code**.
-   * Right-click `Frontend/index.html` and select **Open with Live Server** (or click **Go Live** in the bottom status bar) so it opens at `http://127.0.0.1:5500/Frontend/index.html`.
+2. **Start the ASP.NET Core Backend (`BookProxyApi/src`):**
+
+   ```bash
+   cd BookProxyApi/src
+   dotnet run
+   ```
+   * The server starts at **`http://localhost:5109`**, automatically initializes `kabanata.db`, and serves `Frontend/` directly.
+3. **Open the App in Your Browser:**
+   * Visit **`http://localhost:5109/index.html`** (recommended so auth session cookies work on the same origin) or open `Frontend/index.html` with VS Code Live Server.
+
+---
+
+## ☁️ Deploying to Vercel with Turso
+
+1. Create a SQLite database in [Turso](https://turso.tech) and copy your **`TURSO_DATABASE_URL`** (`libsql://...`) and **`TURSO_AUTH_TOKEN`**.
+2. Import this GitHub repository into [Vercel](https://vercel.com/new) with **Root Directory** set to `./`.
+3. Add `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` under **Project Settings → Environment Variables** and deploy.
