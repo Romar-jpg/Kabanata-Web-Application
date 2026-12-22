@@ -67,6 +67,17 @@ h1, h2, h3, .serif-heading {
   z-index: 1000;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: "Playfair Display", serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+}
+
 .nav-links {
   display: flex;
   gap: 2rem;
