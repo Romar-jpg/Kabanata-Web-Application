@@ -10,26 +10,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@100..800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6.5.2 (free) for the icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- ==================== PERSISTENT HEADER ==================== -->
   <header class="navbar">
-    <a href="#" class="logo" onclick="switchTab('home'); return false;">📖 Kabanata</a>
+    <a href="#" class="logo" aria-label="Kabanata — home" onclick="goToTab('home'); return false;">
+      <img src="assets/Dark_Logo.png" alt="Kabanata" />
+    </a>
     <ul class="nav-links">
-      <li><a href="#" id="nav-home" class="active" onclick="switchTab('home'); return false;">Home</a></li>
-      <li><a href="#" id="nav-explore" onclick="switchTab('explore'); return false;">Explore & Shop</a></li>
-      <li><a href="#" onclick="showToast('Events tab ready — check kabanata_events.html!'); return false;">Events</a></li>
-      <li><a href="#" onclick="showToast('My Communities coming soon!'); return false;">My Communities</a></li>
-      <li><a href="#" onclick="showToast('My Blog coming soon!'); return false;">My Blog</a></li>
+      <li><a href="#" id="nav-home" class="active" onclick="goToTab('home'); return false;">Home</a></li>
+      <li><a href="#" id="nav-explore" onclick="goToTab('explore'); return false;">Explore & Shop</a></li>
+      <li><a href="#events" id="nav-events" onclick="goToTab('events'); return false;">Events</a></li>
+      <li><a href="#communities" id="nav-communities" onclick="goToTab('communities'); return false;">My Communities</a></li>
+      <li><a href="#blog" id="nav-blog" onclick="goToTab('blog'); return false;">My Blog</a></li>
     </ul>
     <div class="nav-actions">
       <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies & TBR updates!')">
-        🔔<span class="notif-badge">3</span>
+        <i class="fa-solid fa-bell ico-bell" aria-hidden="true"></i><span class="notif-badge">3</span>
       </button>
       <button class="shelf-btn" onclick="openShelfDrawer()">
-        📚 Shelf & Cart (<span id="shelfCount">0</span>)
+        <i class="fa-solid fa-book ico-book" aria-hidden="true"></i> Shelf & Cart (<span id="shelfCount">0</span>)
       </button>
   
 <div class="profile-menu-container">
@@ -218,7 +222,7 @@
           Your gateway to the rich world of Filipino literature. Explore trending stories, shop for local books, and connect with Filipino authors, publishers, and readers.
         </p>
         <div class="hero-cta-group">
-          <a href="#" class="hero-btn" onclick="switchTab('explore'); return false;">Explore our Library & Shop →</a>
+          <a href="#" class="hero-btn" onclick="goToTab('explore'); return false;">Explore our Library & Shop →</a>
         </div>
       </div>
     </section>
@@ -230,7 +234,7 @@
           <h2 class="band-title">currently trending</h2>
           <p class="band-subtitle">Glide your cursor over any book cover for synopsis, community reviews & quick TBR</p>
         </div>
-        <span class="band-pill">🔥 Top Talked-About Books This Week</span>
+        <span class="band-pill"><i class="fa-solid fa-fire-flame-curved ico-flame" aria-hidden="true"></i> Top Talked-About Books This Week</span>
       </div>
 
       <div class="carousel">
@@ -303,16 +307,24 @@
         <h2>create or discover your own reading community</h2>
         <p class="community-sub">Delve into nested discussion forums and spoiler-tagged threads right here in Kabanata.</p>
 
-        <div class="thread-card">
-          <div class="thread-meta">r/PinoyMythology • Posted by @juan_reads • 2h ago</div>
-          <div class="thread-title">[SPOILER] Ella Arcangel & Janus Sílang Lore Connections</div>
-          <p class="thread-preview">Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?</p>
+        <!-- Static fallback; replaced by live threads from /api/blogs when the API is reachable -->
+        <div id="homeThreadFeed">
+          <div class="thread-card">
+            <div class="thread-meta">r/PinoyMythology • Posted by @juan_reads • 2h ago</div>
+            <div class="thread-title">[SPOILER] Ella Arcangel & Janus Sílang Lore Connections</div>
+            <p class="thread-preview">Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?</p>
+          </div>
+
+          <div class="thread-card">
+            <div class="thread-meta">r/MIBFBookClub • Posted by @sinta_bookworm • 5h ago</div>
+            <div class="thread-title">September Reading Wrap-Up: Top Indie Komiks & Non-Fiction Hauls!</div>
+            <p class="thread-preview">Just finished Atom Araullo's A View from the Ground and Bob Ong's Mama Susan. Drop your TBR lists below!</p>
+          </div>
         </div>
 
-        <div class="thread-card">
-          <div class="thread-meta">r/MIBFBookClub • Posted by @sinta_bookworm • 5h ago</div>
-          <div class="thread-title">September Reading Wrap-Up: Top Indie Komiks & Non-Fiction Hauls!</div>
-          <p class="thread-preview">Just finished Atom Araullo's A View from the Ground and Bob Ong's Mama Susan. Drop your TBR lists below!</p>
+        <div class="community-footer">
+          <span id="homeCircleCount">Active reading circles on Kabanata</span>
+          <button type="button" class="community-footer-btn" onclick="goToTab('communities')">Explore Communities →</button>
         </div>
       </div>
 
@@ -366,7 +378,7 @@
       </div>
 
       <div class="trivia-box-large">
-        <h3>💡 did you know?</h3>
+        <h3><i class="fa-solid fa-lightbulb ico-bulb" aria-hidden="true"></i> did you know?</h3>
         <p id="homeTriviaText">
           Jose Rizal's original manuscript of <em>Noli Me Tangere</em> was bound with the help of Maximo Viola in Berlin in 1887 after Rizal nearly threw it into the fireplace due to lack of printing funds.
         </p>
@@ -510,6 +522,179 @@
   </div>
 
 
+<!-- ==================== TAB 3: EVENTS CORKBOARD ==================== -->
+<section id="view-events" class="community-page hidden" aria-labelledby="eventsHeading">
+  <div class="cp-hero">
+    <p class="cp-eyebrow"><i class="fa-solid fa-thumbtack ico-tack-eyebrow" aria-hidden="true"></i> Events Corkboard</p>
+    <h1 id="eventsHeading" class="serif-heading">Pin a gathering, find your people</h1>
+    <p class="cp-sub">Book launches, readalongs, swaps and meetups from Filipino readers. Anyone can browse — log in to pin your own.</p>
+    <div class="hero-cta-group">
+      <button type="button" class="hero-btn" onclick="toggleEventForm()"><i class="fa-solid fa-thumbtack ico-tack-btn" aria-hidden="true"></i> Pin an event</button>
+      <button type="button" class="hero-btn-secondary" onclick="goToTab('communities')">Browse communities</button>
+    </div>
+  </div>
+
+  <div class="cp-body">
+    <form id="eventForm" class="cp-form hidden" onsubmit="submitEvent(event)">
+      <h2 class="serif-heading">Pin a new event</h2>
+      <div class="cp-form-grid">
+        <label class="cp-field cp-span-2">Event title *
+          <input id="eventTitle" type="text" maxlength="200" required placeholder="e.g. Dekada ’70 Readalong — Week 2" />
+        </label>
+        <label class="cp-field">Date
+          <input id="eventDate" type="date" />
+        </label>
+        <label class="cp-field">Time
+          <input id="eventTime" type="time" />
+        </label>
+        <label class="cp-field cp-span-2">Location
+          <input id="eventLocation" type="text" maxlength="100" placeholder="Metro Manila, or Online" />
+        </label>
+        <label class="cp-field cp-span-2">Notes
+          <textarea id="eventNotes" rows="3" maxlength="1000" placeholder="What to bring, who it’s for, how to join…"></textarea>
+        </label>
+      </div>
+      <div class="cp-form-actions">
+        <button type="submit" class="cp-btn-primary">Pin to corkboard</button>
+        <button type="button" class="cp-btn-ghost" onclick="toggleEventForm(false)">Cancel</button>
+      </div>
+    </form>
+
+    <div class="cp-section-head">
+      <h2 class="serif-heading">On the board</h2>
+      <span id="eventsCount" class="cp-count"></span>
+    </div>
+    <div class="events-board-wrap">
+      <div class="events-board-art">
+        <section id="eventsBoard" class="events-board" aria-label="Pinned events" aria-live="polite" tabindex="0"></section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: MY COMMUNITIES ==================== -->
+<section id="view-communities" class="community-page hidden" aria-labelledby="communitiesHeading">
+  <div class="cp-hero">
+    <p class="cp-eyebrow"><i class="fa-solid fa-users-between-lines ico-users" aria-hidden="true"></i> My Communities</p>
+    <h1 id="communitiesHeading" class="serif-heading">Create or discover your reading circles</h1>
+    <p class="cp-sub">Join discussion forums and spoiler-tagged threads. Start a thread in any circle — a new name creates a new circle.</p>
+    <div class="hero-cta-group">
+      <button type="button" class="hero-btn" onclick="toggleThreadForm()"><i class="fa-solid fa-message ico-msg-btn" aria-hidden="true"></i> Start a thread</button>
+      <button type="button" class="hero-btn-secondary" onclick="goToTab('events')">See events</button>
+    </div>
+  </div>
+
+  <div class="cp-body cp-two-col">
+    <aside class="circle-sidebar" aria-label="Reading circles">
+      <h3 class="circle-sidebar-title">Feeds</h3>
+      <ul class="circle-list" id="feedsList"></ul>
+
+      <h3 class="circle-sidebar-title">My circles</h3>
+      <ul class="circle-list" id="myCirclesList"></ul>
+
+      <h3 class="circle-sidebar-title">Discover</h3>
+      <ul class="circle-list" id="discoverCirclesList"></ul>
+    </aside>
+
+    <div class="cp-main">
+      <form id="threadForm" class="cp-form hidden" onsubmit="submitThread(event)">
+        <h2 class="serif-heading">Start a thread</h2>
+        <div class="cp-form-grid">
+          <label class="cp-field">Circle
+            <input id="threadCircle" type="text" list="circleOptions" maxlength="90" placeholder="e.g. PinoyMythology (new names create a circle)" />
+          </label>
+          <label class="cp-field">Tagged book (optional)
+            <input id="threadBook" type="text" maxlength="200" placeholder="e.g. Ella Arcangel" />
+          </label>
+          <label class="cp-field cp-span-2">Title *
+            <input id="threadTitle" type="text" maxlength="200" required placeholder="What do you want to talk about?" />
+          </label>
+          <label class="cp-field cp-span-2">Body *
+            <textarea id="threadBody" rows="4" maxlength="5000" required placeholder="Share your thoughts…"></textarea>
+          </label>
+          <label class="cp-check cp-span-2">
+            <input id="threadSpoiler" type="checkbox" /> This thread contains spoilers
+          </label>
+        </div>
+        <div class="cp-form-actions">
+          <button type="submit" class="cp-btn-primary">Post thread</button>
+          <button type="button" class="cp-btn-ghost" onclick="toggleThreadForm(false)">Cancel</button>
+        </div>
+      </form>
+
+      <div class="cp-section-head">
+        <div>
+          <h2 class="serif-heading" id="feedTitle">All threads</h2>
+          <span id="feedSubtitle" class="cp-count"></span>
+        </div>
+        <select id="feedSort" class="cp-select" onchange="renderCommunities()" aria-label="Sort threads">
+          <option value="new">Newest</option>
+          <option value="top">Most upvoted</option>
+        </select>
+      </div>
+      <div id="circleActions" class="circle-actions hidden"></div>
+      <div id="threadFeed" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <datalist id="circleOptions"></datalist>
+</section>
+
+<!-- ==================== TAB 5: MY BLOG ==================== -->
+<section id="view-blog" class="community-page hidden" aria-labelledby="blogHeading">
+  <div class="cp-hero">
+    <p class="cp-eyebrow"><i class="fa-solid fa-pen ico-pen" aria-hidden="true"></i> My Blog</p>
+    <h1 id="blogHeading" class="serif-heading">Your reading journal</h1>
+    <p class="cp-sub">Write about the books you love. Your posts are shared with the circle you choose, and replies from readers show up right here.</p>
+  </div>
+
+  <div class="cp-body">
+    <div id="blogGate" class="cp-gate hidden">
+      <h2 class="serif-heading">Log in to start your blog</h2>
+      <p>Your posts are tied to your Kabanata account, so you’ll need to sign in first.</p>
+      <div class="cp-form-actions">
+        <button type="button" class="cp-btn-primary" onclick="requireLogin()">Log in or sign up</button>
+        <button type="button" class="cp-btn-ghost" onclick="goToTab('communities')">Browse communities instead</button>
+      </div>
+    </div>
+
+    <div id="blogContent" class="hidden">
+      <div class="blog-stats" id="blogStats"></div>
+
+      <form id="blogForm" class="cp-form" onsubmit="submitBlogPost(event)">
+        <h2 class="serif-heading">Write a new post</h2>
+        <div class="cp-form-grid">
+          <label class="cp-field cp-span-2">Title *
+            <input id="blogTitle" type="text" maxlength="200" required placeholder="Give your post a title" />
+          </label>
+          <label class="cp-field cp-span-2">Body *
+            <textarea id="blogBody" rows="5" maxlength="5000" required placeholder="What did you read lately?"></textarea>
+          </label>
+          <label class="cp-field">Tagged book (optional)
+            <input id="blogBook" type="text" maxlength="200" placeholder="e.g. Dekada ’70" />
+          </label>
+          <label class="cp-field">Share to circle
+            <input id="blogCircle" type="text" list="circleOptions" maxlength="90" placeholder="Default: ReaderBlogs" />
+          </label>
+          <label class="cp-check cp-span-2">
+            <input id="blogSpoiler" type="checkbox" /> This post contains spoilers
+          </label>
+        </div>
+        <div class="cp-form-actions">
+          <button type="submit" class="cp-btn-primary">Publish post</button>
+        </div>
+      </form>
+
+      <div class="cp-section-head">
+        <h2 class="serif-heading">My posts</h2>
+        <span id="blogPostCount" class="cp-count"></span>
+      </div>
+      <div id="blogPosts" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+
 <!-- ==================== ABOUT US: BEHIND THE SHELF ==================== -->
 <section id="view-team" class="hidden">
 
@@ -592,7 +777,7 @@
 <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
   <div class="drawer-panel">
     <div class="drawer-header">
-      <h2 class="serif-heading">📚 My TBR Shelf & Cart</h2>
+      <h2 class="serif-heading"><i class="fa-solid fa-book ico-drawer-book" aria-hidden="true"></i> My TBR Shelf & Cart</h2>
       <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
     </div>
 

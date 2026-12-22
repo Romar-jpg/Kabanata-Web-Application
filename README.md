@@ -16,13 +16,14 @@ Kabanata/
 ├── Kabanata/
 │   ├── Kabanata.sln        # Visual Studio 2026 solution file
 │   └── Kabanata.Api/       # Active ASP.NET Core Web API + SQLite backend
-│       ├── Controllers/    # REST endpoints (/api/books, /api/shelf, /api/reviews)
-│       ├── Data/           # EF Core DbContext and initial catalog seeding
-│       ├── Models/         # Book, Review, and ShelfItem entities
+│       ├── Controllers/    # REST endpoints (/api/auth, /api/books, /api/shelf, /api/reviews, /api/cart, /api/blogs, /api/events)
+│       ├── Data/           # EF Core DbContext and initial catalog + community seeding
+│       ├── Models/         # Book, Review, TbrItem, User, CartItem, BlogPost, BlogReply, PinnedEvent, ...
 │       ├── Properties/     # launchSettings.json (HTTPS port 7151)
 │       ├── Program.cs      # CORS policy, SQLite configuration, and middleware pipeline
 │       └── appsettings.json
-├── BookProxyApi/           # Legacy prototype proxy (superseded by Kabanata/Kabanata.Api)
+├── BookProxyApi/           # Lightweight prototype server (port 5109): Open Library search proxy, SQLite cart,
+│   └── src/App_Data/       #   and the JSON-file community store (kabanata_store.json: blogs, events, shelf, reviews)
 ├── .gitignore              # Excludes local kabanata.db, bin/, obj/, and IDE build artifacts
 └── README.md               # Project documentation, sprint progress & team roadmap
 ```
@@ -60,6 +61,21 @@ Kabanata/
 * **ASP.NET Core Web API + SQLite:** Scaffolded `Kabanata.Api` with Entity Framework Core (`kabanata.db`) and automatic database initialization on startup.
 * **REST Endpoints & CORS:** Configured CORS for Live Server (`http://127.0.0.1:5500` / `http://localhost:5500`) and exposed endpoints for catalog retrieval (`GET /api/books`), Open Library search proxying (`GET /api/books/search`), TBR shelf toggling (`GET /api/shelf`, `POST /api/shelf/toggle`), and reader reviews (`POST /api/reviews`).
 
+### 5. Community Sync: Reading Circles & Events (merged from `feat/romar-community-sync`)
+* **Blogs / reading circles** — `GET /api/blogs` (public), `POST /api/blogs`, `POST /api/blogs/{id}/upvote`, `POST /api/blogs/{id}/replies` (login required), and `DELETE /api/blogs/{id}` (login required, authors can delete only their own posts; `Kabanata.Api` only). Threads carry a circle (`r/...`), category, tagged book and a spoiler flag; titles containing `[SPOILER]` are flagged automatically.
+* **Events corkboard** — `GET /api/events` (public), `POST /api/events` (login required).
+* **Two implementations, same routes and JSON shapes:**
+  * `Kabanata.Api` stores them in SQLite via EF Core (`BlogPosts`, `BlogReplies`, `PinnedEvents` tables, migration `AddCommunityTables`). The author/host is taken from the logged-in user, and upvote steps are limited to ±1. Run `dotnet ef database update` inside `Kabanata/Kabanata.Api` once to create the tables.
+  * `BookProxyApi` keeps the original anonymous, JSON-file version (`App_Data/kabanata_store.json`) alongside its SQLite cart, plus the JSON-backed `/api/shelf`, `/api/books` and `/api/reviews` from the community branch.
+* **Frontend tabs (all in `Frontend/index.html`, wired to `Kabanata.Api`):**
+  * **Home** — the "create or discover your own reading community" column shows the two newest live threads (falls back to the static samples if the API is offline); its **Explore Communities →** button opens My Communities, and clicking a thread opens its circle.
+  * **Explore & Shop** — unchanged; a thread's tagged-book chip jumps here with that book searched.
+  * **Events** — corkboard of pinned events; anyone can browse, logged-in users can pin one (date/time are formatted into the event's label).
+  * **My Communities** — browse all threads or just your circles, join/leave circles (remembered per account in the browser), start a thread (a new circle name creates a new circle), reply, upvote, and reveal spoiler-tagged threads.
+  * **My Blog** — your own posts with stats (posts / upvotes / replies), a composer, and delete. Logged-out visitors see a log-in prompt.
+  * Tabs are deep-linkable (`#events`, `#communities`, `#blog`, `#explore`) and work with the browser Back button. All user-written text is rendered as plain text (no HTML injection).
+  * Joined circles and your own upvotes are stored in the browser (`localStorage`), not on the server, so they don't follow you to another device.
+
 ---
 
 ## 🔧 Known Issues & What Needs to Be Fixed / Built Next
@@ -74,7 +90,7 @@ Kabanata/
 * **"Blind Date with a Book" Cards:** Mystery-wrapped listings showing trope clues, mood tags, condition, and price while hiding the cover/title until purchased.
 * **"Looking For" (ISO) Wishlist Board:** A board in Explore & Shop backed by an `IsoRequests` SQLite table where readers can post and browse requests for hard-to-find Filipiniana titles.
 * **Interactive Checkout & Swap Modals:** Replace the swap proposal toast and cart checkout placeholder with step-by-step modals (book trade selector + Campus Meet-up / Courier options) wired to an `Orders` endpoint.
-* **Working Notification Dropdown & Navbar Views:** Turn the `🔔 3` bell icon into an interactive dropdown and build out the `Events`, `My Communities`, and `My Blog` pages.
+* **Working Notification Dropdown:** Turn the `🔔 3` bell icon into an interactive dropdown (e.g. new replies on your posts). The `Events`, `My Communities`, and `My Blog` pages are now built — see section 5.
 * **"Load More" Pagination & Mobile Filter Drawer:** Fetch additional batches of API results (`page=2`, `3`, etc.) and collapse the filter sidebar into a toggleable drawer on mobile screens.
 
 ---

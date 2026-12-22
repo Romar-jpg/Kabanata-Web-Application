@@ -1,4 +1,7 @@
-const API_BASE_URL = "http://localhost:5228/api";
+// The session cookie is SameSite=Lax, so the API host must match the host the
+// page was opened from (Live Server often uses 127.0.0.1 instead of localhost).
+const API_HOST = window.location.hostname === "127.0.0.1" ? "127.0.0.1" : "localhost";
+const API_BASE_URL = `http://${API_HOST}:5228/api`;
 const ACTIVE_USER_HANDLE = "@kabanata_reader";
 
 // CURRENT ACCOUNT SESSION
@@ -676,11 +679,11 @@ function switchTab(tab) {
     auth: document.getElementById("view-auth"),
     help: document.getElementById("view-help"),
     privacy: document.getElementById("view-privacy"),
+    events: document.getElementById("view-events"),
+    communities: document.getElementById("view-communities"),
+    blog: document.getElementById("view-blog"),
   };
-  
-  const navHome = document.getElementById("nav-home");
-  const navExplore = document.getElementById("nav-explore");
-  const navHelp = document.getElementById("nav-help")
+
   const target = views[tab] ? tab : "home";
 
   if (typeof forceHidePopover === "function") {
@@ -689,20 +692,24 @@ function switchTab(tab) {
 
   // Hide all main views first
   Object.values(views).forEach(view => view?.classList.add("hidden"));
-  navHome?.classList.remove("active");
-  navExplore?.classList.remove("active");
+  document.querySelectorAll(".nav-links a").forEach(link => link.classList.remove("active"));
 
   // Show the selected view
   views[target]?.classList.remove("hidden");
-  
+  document.getElementById(`nav-${target}`)?.classList.add("active");
 
   if (target === "explore") {
-    navExplore?.classList.add("active");
     if (typeof filterBooks === "function") {
       filterBooks();
     }
-  } else if (target === "home") {
-    navHome?.classList.add("active");
+  } else if (target === "events") {
+    loadEvents();
+  } else if (target === "communities") {
+    renderCommunities();
+    loadCommunityPosts();
+  } else if (target === "blog") {
+    renderMyBlog();
+    loadCommunityPosts();
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -746,6 +753,7 @@ const teamMembers = [
     firstName: "Romar",
     lastName: "M. Gallaza",
     photo: "assets/gallaza.jpg",
+    photoSrcset: "assets/team/gallaza-320.jpg 320w, assets/team/gallaza-480.jpg 480w, assets/team/gallaza-640.jpg 640w, assets/gallaza.jpg 1080w",
     bio: "A third-year BS Computer Science student at the Polytechnic University of the Philippines – Manila who enjoys sharing his weird ideas and bringing them to life, as well as leading group activities toward success. For Kabanata, Romar led the creation of the platform's main tabs and guided the direction the group took in each sprint of the design process.  ",
     favoriteBook: "The Hunger Games Book Series by Suzanne Collins,<br>The Seven Sisters by Lucinda Riley",
     contact: "<b>Email</b>: romargallaza610@gmail.com<br><b>GitHub</b>: Romar-jpg <br><b>LinkedIn</b>: https://www.linkedin.com/in/romar-gallaza-729b5a386/ <br>"
@@ -754,7 +762,8 @@ const teamMembers = [
     role: "Product Owner",
     firstName: "Jasmine",
     lastName: "Rose A. Lague",
-    photo: "assets/Lague.jpg",
+    photo: "assets/team/lague-1000.jpg",
+    photoSrcset: "assets/team/lague-320.jpg 320w, assets/team/lague-480.jpg 480w, assets/team/lague-640.jpg 640w, assets/team/lague-1000.jpg 1000w",
     bio: "A 3rd-year Computer Science student from PUP Manila who is interested in Data Analytics and Web Development, exploring how insights can improve web experiences. For Kabanata, she helped to manage project backlogs and documented meetings, ensuring that the website aligned with its goals.",
     favoriteBook: "Debut or Die by DS.Back",
     contact: "<b>Email</b>: jasmineroselague39@gmail.com<br><b>GitHub</b>: rosymin<br><b>LinkedIn</b>: https://www.linkedin.com/in/jasmine-rose-lague-769b852b9/<br>"
@@ -764,6 +773,7 @@ const teamMembers = [
     firstName: "Armie",
     lastName: "Selestine C. Cerrafon",
     photo: "assets/ac.jpg",
+    photoSrcset: "assets/team/ac-320.jpg 320w, assets/team/ac-480.jpg 480w, assets/team/ac-640.jpg 640w, assets/ac.jpg 1020w",
     bio: "Armie is a third-year Computer Science student with an interest in data science, where she can find significance in figures. In her free time, she loves learning new skills especially when it involves creating. Outside of tech, she is a music and art enthusiast, appreciating them in all their unique forms. She enjoys finding ways to integrate her love for art and tech, and she demonstrated that in this project, Kabanata, where she took part in the development and UI/UX design of the platform.",
     favoriteBook: "The Kite Runner by Khaled Hosseini",
     contact: "<b>Email</b>: armie.cerrafon@gmail.com<br><b>GitHub</b>: derpis404<br>"
@@ -772,7 +782,8 @@ const teamMembers = [
     role: "Developer",
     firstName: "Cyrus",
     lastName: "Jacob C. Magpantay",
-    photo: "assets/magpantay.jpg",
+    photo: "assets/magpantay.JPG",
+    photoSrcset: "assets/team/magpantay-320.jpg 320w, assets/team/magpantay-480.jpg 480w, assets/team/magpantay-640.jpg 640w, assets/magpantay.JPG 704w",
     bio: "A third-year Computer Science student from PUP Sta Mesa who's interested in the field of data science in finding useful insights and data to create efficient solutions. For the development of Kabanata, he took on the role of the developer, focusing on the overall aspect and function of the web application.",
     favoriteBook: "The Perks of Being a Wallflower by Stephen Chbosky",
     contact: "<b>Email</b>: cyrusjacob1001@gmail.com<br><b>GitHub</b>: cyrusinthesun/<br>"
@@ -781,7 +792,8 @@ const teamMembers = [
     role: "Developer",
     firstName: "Aaron",
     lastName: "Kerk P. Mendoza",
-    photo: "assets/mendoza.jpg",
+    photo: "assets/team/mendoza-1000.jpg",
+    photoSrcset: "assets/team/mendoza-320.jpg 320w, assets/team/mendoza-480.jpg 480w, assets/team/mendoza-640.jpg 640w, assets/team/mendoza-1000.jpg 1000w",
     bio: "An aspiring creative director and web developer from Quezon City, Philippines, whose priorities are integrating the intricate nature of technological systems in arts, particularly in the field of advertising and communication arts. As his first major project, Aaron was one of those who took charge in developing Kabanata.",
     favoriteBook: "Sharp Objects by Gillian Flynn",
     contact: "<b>Email</b>: aaronkerkm@gmail.com<br><b>GitHub</b>: lhadypirena<br>"
@@ -791,6 +803,13 @@ const teamMembers = [
 
 let currentTeamMemberIndex = 0;
 let teamFlipbookInitialized = false;
+
+// Team photos are offered at several sizes (assets/team/) so the browser can pick the one closest to the
+// pixels it actually needs (100%-300% display scaling). Shrinking a 4000px original down to a ~250px slot
+// makes the browser alias it, which is what looked pixelated. The slots are at most 250 CSS px wide.
+function teamPhotoAttrs(member) {
+  return `src="${member.photo}" srcset="${member.photoSrcset}" sizes="250px"`;
+}
 
 // Create the individual book pages
 
@@ -810,7 +829,7 @@ function renderTeamFlipbook() {
         <div class="team-profile-content">
           <p class="team-page-label">MEET THE TEAM · ${index + 1}</p>
           <p class="team-profile-role">${member.role}</p>
-          <img src="${member.photo}" alt="${member.firstName} ${member.lastName}">
+          <img ${teamPhotoAttrs(member)} alt="${member.firstName} ${member.lastName}">
           <h2>${member.firstName}</h2>
           <p class="team-profile-lastname">${member.lastName}</p>
         </div>
@@ -849,7 +868,7 @@ function renderTeamBooks() {
       onclick="openTeamBook(${index})">
       <div class="team-book-cover">
         <p class="team-book-role">${member.role}</p>
-        <img src="${member.photo}" alt="${member.firstName} ${member.lastName}">
+        <img ${teamPhotoAttrs(member)} alt="${member.firstName} ${member.lastName}">
         <h2>${member.firstName}</h2>
         <p class="team-book-lastname">${member.lastName}</p>
       </div>
@@ -1349,7 +1368,7 @@ function openShelfDrawer() {
   const cartTotal = cartList.reduce((sum, item) => sum + item.price, 0);
 
   body.innerHTML = `
-    <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem;">🛒 Shopping Cart (${cartList.length})</h3>
+    <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem;"><i class="fa-solid fa-cart-shopping ico-drawer-cart" aria-hidden="true"></i> Shopping Cart (${cartList.length})</h3>
     ${cartList.length === 0 ? '<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.25rem;">No items in cart yet.</p>' : `
       <div style="display:flex; flex-direction:column; gap:0.6rem; margin-bottom:1rem;">
         ${cartList.map(item => `
@@ -1364,7 +1383,7 @@ function openShelfDrawer() {
       <div style="font-weight:700; font-size:0.95rem; margin-bottom:1.5rem; text-align:right;">Total: ₱${cartTotal}.00</div>
     `}
 
-    <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem; border-top: 1px solid var(--border-soft); padding-top: 1rem;">🔖 To-Be-Read (TBR) Shelf (${tbrBooks.length})</h3>
+    <h3 style="font-size: 1rem; color: var(--spiced-wine); margin-bottom: 0.65rem; border-top: 1px solid var(--border-soft); padding-top: 1rem;"><i class="fa-solid fa-bookmark ico-drawer-bookmark" aria-hidden="true"></i> To-Be-Read (TBR) Shelf (${tbrBooks.length})</h3>
     ${tbrBooks.length === 0 ? '<p style="font-size:0.85rem; color:var(--text-muted);">Your TBR shelf is empty.</p>' : `
       <div style="display:flex; flex-direction:column; gap:0.6rem;">
         ${tbrBooks.map(b => `
@@ -1552,7 +1571,7 @@ if (b.marketType === "sale") {
   primaryBtn = `<button type="button" class="shop-action-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart('${b.id}')">Add to Cart</button>`;
   } else if (b.marketType === "swap") {
     marketBadge = `<span class="market-badge swap">Open for Swap</span>`;
-    priceLine = `<div class="swap-tag">🔄 ${b.condition}</div>`;
+    priceLine = `<div class="swap-tag"><i class="fa-solid fa-rotate ico-swap" aria-hidden="true"></i>${b.condition}</div>`;
     primaryBtn = `<button type="button" class="shop-action-btn swap" onclick="event.preventDefault(); event.stopPropagation(); showToast('Swap proposal sent to ${b.seller}!')">Propose Swap</button>`;
   } else {
     marketBadge = `<span class="market-badge library">Library Archive</span>`;
@@ -2116,10 +2135,893 @@ function updateReleaseCountdowns() {
   });
 }
 
+/* ==================== COMMUNITY: EVENTS, CIRCLES & MY BLOG ==================== */
+// Talks to the Kabanata.Api /blogs and /events endpoints. Reading is public;
+// posting, replying, voting and pinning need a logged-in account.
+// All user-written text is rendered with textContent (never innerHTML).
+
+const COMMUNITY_TABS = ["events", "communities", "blog"];
+const DEFAULT_CIRCLE = "r/BookTalk";
+const DEFAULT_BLOG_CIRCLE = "r/ReaderBlogs";
+
+let communityPosts = [];          // threads from GET /blogs, newest first
+let communityPostsState = "idle"; // idle | loading | ready | error
+let communityFilter = null;       // "mine" | "all" | "r/CircleName"
+let pinnedEvents = [];
+let eventsState = "idle";         // idle | loading | ready | error
+
+const expandedReplyPosts = new Set();
+const revealedSpoilerPosts = new Set();
+const replyDrafts = new Map();
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function elButton(className, text, onClick) {
+  const button = el("button", className, text);
+  button.type = "button";
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+// Font Awesome icon, e.g. elIcon("fa-comment ico-feed-reply") -> <i class="fa-solid fa-comment ico-feed-reply">
+function elIcon(classes) {
+  const icon = el("i", `fa-solid ${classes}`);
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+// Navigate to a tab and keep the browser's Back button working.
+function goToTab(tab) {
+  if (history.state?.page !== tab) {
+    history.pushState({ page: tab }, "", `#${tab}`);
+  }
+  switchTab(tab);
+}
+
+// Jump to Explore & Shop with a search already filled in.
+function exploreBookSearch(query) {
+  goToTab("explore");
+  const input = byId("searchInput");
+  if (input) {
+    input.value = query;
+    handleExploreSearch(true);
+  }
+}
+
+// Used by the Home page's "View in Catalog" link.
+function exploreAuthorBooks(name) {
+  exploreBookSearch(name);
+}
+
+function openCircle(name) {
+  communityFilter = name;
+  goToTab("communities");
+}
+
+async function communityRequest(path, options = {}) {
+  try {
+    const headers = options.body
+      ? { "Content-Type": "application/json", ...(options.headers || {}) }
+      : options.headers;
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: "include",
+      ...options,
+      headers
+    });
+
+    let data = null;
+    if (response.status !== 204) {
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+    }
+
+    return { ok: response.ok, status: response.status, data };
+  } catch (error) {
+    console.error("Community request failed:", error);
+    return { ok: false, status: 0, data: null };
+  }
+}
+
+function communityErrorMessage(res, fallback) {
+  if (res.status === 0) return "Unable to connect to the server.";
+  if (res.status === 401) return "Your session expired. Please log in again.";
+  return res.data?.error || fallback;
+}
+
+/* ---------- per-account local state (joined circles, votes) ---------- */
+function userStorageKey(prefix) {
+  return `${prefix}_${currentUser ? currentUser.username : "guest"}`;
+}
+
+function currentHandle() {
+  return currentUser ? `@${currentUser.username}` : "";
+}
+
+function isOwnPost(post) {
+  const me = currentHandle();
+  return !!me && String(post.author).toLowerCase() === me.toLowerCase();
+}
+
+function getJoinedCircles() {
+  const stored = loadStoredData(userStorageKey("kabanata_circles"), []);
+  return Array.isArray(stored) ? stored.filter(name => typeof name === "string") : [];
+}
+
+function setJoinedCircles(list) {
+  saveStoredData(userStorageKey("kabanata_circles"), [...new Set(list)]);
+}
+
+function isJoinedCircle(name) {
+  return getJoinedCircles().some(c => c.toLowerCase() === name.toLowerCase());
+}
+
+function getVotedPosts() {
+  const stored = loadStoredData(userStorageKey("kabanata_votes"), []);
+  return new Set(Array.isArray(stored) ? stored : []);
+}
+
+function saveVotedPosts(set) {
+  saveStoredData(userStorageKey("kabanata_votes"), [...set]);
+}
+
+/* ---------- circles ---------- */
+function knownCircleNames() {
+  const names = new Set(communityPosts.map(p => p.circle));
+  getJoinedCircles().forEach(name => names.add(name));
+  return [...names];
+}
+
+// "pinoy mythology", "r/PinoyMythology" -> "r/PinoyMythology" (re-using the
+// existing spelling of a circle if one matches ignoring case).
+function normalizeCircle(raw, fallback) {
+  const cleaned = String(raw || "").trim().replace(/^r\//i, "").replace(/\s+/g, "");
+  if (!cleaned) return fallback;
+
+  const name = `r/${cleaned.slice(0, 90)}`;
+  const known = knownCircleNames().find(c => c.toLowerCase() === name.toLowerCase());
+  return known || name;
+}
+
+function buildCircleIndex() {
+  const map = new Map();
+
+  communityPosts.forEach(post => {
+    const entry = map.get(post.circle) || { name: post.circle, threads: 0, upvotes: 0 };
+    entry.threads += 1;
+    entry.upvotes += post.upvotes || 0;
+    map.set(post.circle, entry);
+  });
+
+  getJoinedCircles().forEach(name => {
+    if (!map.has(name)) map.set(name, { name, threads: 0, upvotes: 0 });
+  });
+
+  return [...map.values()].sort(
+    (a, b) => b.threads - a.threads || a.name.localeCompare(b.name)
+  );
+}
+
+function toggleCircleMembership(name) {
+  if (!requireLogin()) return;
+
+  const joined = getJoinedCircles();
+
+  if (isJoinedCircle(name)) {
+    setJoinedCircles(joined.filter(c => c.toLowerCase() !== name.toLowerCase()));
+    showToast(`You left ${name}.`);
+  } else {
+    setJoinedCircles([...joined, name]);
+    showToast(`You joined ${name}!`);
+  }
+
+  refreshCommunityViews();
+}
+
+/* ---------- loading ---------- */
+async function loadCommunityPosts() {
+  if (communityPostsState !== "ready") communityPostsState = "loading";
+
+  const res = await communityRequest("/blogs");
+
+  if (res.ok && Array.isArray(res.data)) {
+    communityPosts = res.data;
+    communityPostsState = "ready";
+  } else {
+    console.warn("Could not load community threads:", res.status);
+    if (communityPostsState !== "ready") communityPostsState = "error";
+  }
+
+  refreshCommunityViews();
+}
+
+async function loadEvents() {
+  if (eventsState !== "ready") eventsState = "loading";
+
+  const res = await communityRequest("/events");
+
+  if (res.ok && Array.isArray(res.data)) {
+    pinnedEvents = res.data;
+    eventsState = "ready";
+  } else {
+    console.warn("Could not load events:", res.status);
+    if (eventsState !== "ready") eventsState = "error";
+  }
+
+  renderEvents();
+}
+
+function refreshCommunityViews() {
+  renderCircleOptions();
+  renderHomeThreads();
+  renderCommunities();
+  renderMyBlog();
+}
+
+// Circle names offered by the "start a thread" and "my blog" forms.
+function renderCircleOptions() {
+  byId("circleOptions")?.replaceChildren(
+    ...buildCircleIndex().map(circle => {
+      const option = document.createElement("option");
+      option.value = circle.name;
+      return option;
+    })
+  );
+}
+
+/* ---------- thread cards (shared by My Communities and My Blog) ---------- */
+function buildThreadCard(post) {
+  const replies = post.replies || [];
+  const card = el("article", "cp-thread");
+  card.dataset.postId = post.id;
+
+  const meta = el("div", "cp-thread-meta");
+  const circleLink = elButton("cp-circle-link", post.circle, () => openCircle(post.circle));
+  circleLink.title = `Open ${post.circle}`;
+  meta.append(circleLink, ` • Posted by ${post.author} • ${post.timeAgo}`);
+  if (post.category) meta.append(el("span", "cp-badge", post.category));
+  if (post.isSpoiler) meta.append(el("span", "cp-badge cp-badge-spoiler", "Spoiler Tag"));
+  card.append(meta);
+
+  card.append(el("h3", "cp-thread-title", post.title));
+
+  const bodyWrap = el("div", "cp-thread-bodywrap");
+  bodyWrap.append(el("p", "cp-thread-body", post.body));
+  if (post.isSpoiler && !revealedSpoilerPosts.has(post.id)) {
+    bodyWrap.classList.add("is-hidden");
+    bodyWrap.append(
+      elButton("cp-reveal-btn", "Reveal Spoiler", () => {
+        revealedSpoilerPosts.add(post.id);
+        refreshCommunityViews();
+      })
+    );
+  }
+  card.append(bodyWrap);
+
+  if (post.taggedBook) {
+    const chip = elButton("cp-book-chip", "", () => exploreBookSearch(post.taggedBook));
+    chip.append(elIcon("fa-book ico-feed-book"), post.taggedBook);
+    chip.title = "Find this book in Explore & Shop";
+    card.append(chip);
+  }
+
+  const actions = el("div", "cp-thread-actions");
+  const voted = getVotedPosts().has(post.id);
+  const upvote = elButton(
+    `cp-action cp-upvote${voted ? " is-voted" : ""}`,
+    `▲ ${post.upvotes}`,
+    () => togglePostUpvote(post, upvote)
+  );
+  upvote.title = voted ? "Remove your upvote" : "Upvote this thread";
+
+  const repliesBtn = elButton("cp-action", "", () => {
+    if (expandedReplyPosts.has(post.id)) expandedReplyPosts.delete(post.id);
+    else expandedReplyPosts.add(post.id);
+    refreshCommunityViews();
+  });
+  repliesBtn.append(
+    elIcon("fa-comment ico-feed-reply"),
+    `${replies.length} ${replies.length === 1 ? "reply" : "replies"}`
+  );
+  actions.append(upvote, repliesBtn);
+
+  if (isOwnPost(post)) {
+    actions.append(elButton("cp-action cp-danger", "🗑 Delete", () => deleteOwnPost(post)));
+  }
+  card.append(actions);
+
+  if (expandedReplyPosts.has(post.id)) card.append(buildRepliesPanel(post));
+
+  return card;
+}
+
+function buildRepliesPanel(post) {
+  const panel = el("div", "cp-replies");
+  const replies = post.replies || [];
+
+  if (!replies.length) {
+    panel.append(el("p", "cp-empty-inline", "No replies yet — start the conversation."));
+  }
+
+  replies.forEach(reply => {
+    const item = el("div", "cp-reply");
+    item.append(
+      el("div", "cp-reply-meta", `${reply.author} • ${reply.timeAgo}`),
+      el("p", "cp-reply-text", reply.text)
+    );
+    panel.append(item);
+  });
+
+  const form = el("form", "cp-reply-form");
+  const input = el("textarea");
+  input.rows = 2;
+  input.maxLength = 2000;
+  input.required = true;
+  input.placeholder = currentUser ? "Write a reply…" : "Log in to reply";
+  input.value = replyDrafts.get(post.id) || "";
+  input.addEventListener("input", () => replyDrafts.set(post.id, input.value));
+
+  const submit = el("button", "cp-btn-primary cp-btn-small", "Reply");
+  submit.type = "submit";
+
+  form.append(input, submit);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    submitReply(post, input, submit);
+  });
+
+  panel.append(form);
+  return panel;
+}
+
+async function togglePostUpvote(post, button) {
+  if (!requireLogin()) return;
+
+  const votes = getVotedPosts();
+  const hadVoted = votes.has(post.id);
+
+  button.disabled = true;
+  const res = await communityRequest(`/blogs/${encodeURIComponent(post.id)}/upvote`, {
+    method: "POST",
+    body: JSON.stringify({ delta: hadVoted ? -1 : 1 })
+  });
+  button.disabled = false;
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't register your vote."));
+    return;
+  }
+
+  post.upvotes = res.data.upvotes;
+  if (hadVoted) votes.delete(post.id);
+  else votes.add(post.id);
+  saveVotedPosts(votes);
+
+  refreshCommunityViews();
+}
+
+async function submitReply(post, input, button) {
+  if (!requireLogin()) return;
+
+  const text = input.value.trim();
+  if (!text) return;
+
+  button.disabled = true;
+  const res = await communityRequest(`/blogs/${encodeURIComponent(post.id)}/replies`, {
+    method: "POST",
+    body: JSON.stringify({ text })
+  });
+  button.disabled = false;
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't post your reply."));
+    return;
+  }
+
+  post.replies = [...(post.replies || []), res.data];
+  replyDrafts.delete(post.id);
+  expandedReplyPosts.add(post.id);
+  refreshCommunityViews();
+}
+
+async function deleteOwnPost(post) {
+  if (!window.confirm(`Delete "${post.title}"? Its replies will be removed too.`)) return;
+
+  const res = await communityRequest(`/blogs/${encodeURIComponent(post.id)}`, { method: "DELETE" });
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't delete that post."));
+    return;
+  }
+
+  communityPosts = communityPosts.filter(p => p.id !== post.id);
+  expandedReplyPosts.delete(post.id);
+  refreshCommunityViews();
+  showToast("Post deleted.");
+}
+
+function buildStateMessage(state, emptyText, retryFn) {
+  const box = el("div", "cp-empty");
+
+  if (state === "error") {
+    box.append(el("p", "", "We couldn't load this right now. Check that the Kabanata server is running, then try again."));
+    box.append(elButton("cp-btn-ghost", "Try again", retryFn));
+  } else if (state === "loading" || state === "idle") {
+    box.append(el("p", "", "Loading…"));
+  } else {
+    box.append(el("p", "", emptyText));
+  }
+
+  return box;
+}
+
+/* ---------- HOME: live community column ---------- */
+function buildHomeThreadCard(post) {
+  const card = el("div", "thread-card thread-card-live");
+  card.tabIndex = 0;
+  card.setAttribute("role", "link");
+  card.setAttribute("aria-label", `Open ${post.circle} thread: ${post.title}`);
+
+  const meta = el("div", "thread-meta", `${post.circle} • Posted by ${post.author} • ${post.timeAgo}`);
+  if (post.isSpoiler) meta.append(el("span", "cp-badge cp-badge-spoiler", "Spoiler Tag"));
+  card.append(meta, el("div", "thread-title", post.title));
+
+  const preview = el("p", "thread-preview", post.body.length > 180 ? `${post.body.slice(0, 177)}…` : post.body);
+  const stats = el("div", "thread-stats");
+  const commentCount = (post.replies || []).length;
+  stats.append(
+    el("span", "", `▲ ${post.upvotes} ${post.upvotes === 1 ? "Upvote" : "Upvotes"}`),
+    el("span", "", `💬 ${commentCount} ${commentCount === 1 ? "Comment" : "Comments"}`)
+  );
+
+  if (post.isSpoiler) {
+    preview.classList.add("spoiler-blur");
+    const reveal = elButton("thread-reveal", "Reveal Spoiler", event => {
+      event.stopPropagation();
+      preview.classList.toggle("spoiler-blur");
+      reveal.textContent = preview.classList.contains("spoiler-blur") ? "Reveal Spoiler" : "Hide Spoiler";
+    });
+    stats.append(reveal);
+  }
+
+  card.append(preview, stats);
+
+  const open = () => openCircle(post.circle);
+  card.addEventListener("click", open);
+  card.addEventListener("keydown", event => {
+    if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      open();
+    }
+  });
+
+  return card;
+}
+
+function renderHomeThreads() {
+  const feed = byId("homeThreadFeed");
+  if (!feed || communityPostsState !== "ready") return; // keep the static fallback cards
+
+  if (!communityPosts.length) {
+    const empty = el("div", "thread-card");
+    empty.append(
+      el("div", "thread-title", "No threads yet"),
+      el("p", "thread-preview", "Be the first to start a reading circle conversation.")
+    );
+    feed.replaceChildren(empty);
+  } else {
+    feed.replaceChildren(...communityPosts.slice(0, 2).map(buildHomeThreadCard));
+  }
+
+  const circles = new Set(communityPosts.map(p => p.circle.toLowerCase())).size;
+  const counter = byId("homeCircleCount");
+  if (counter) {
+    counter.textContent = `${circles} active reading ${circles === 1 ? "circle" : "circles"} on Kabanata`;
+  }
+}
+
+/* ---------- MY COMMUNITIES ---------- */
+function buildCircleListItem({ label, count, active, onSelect, actionLabel, onAction }) {
+  const item = el("li", "circle-item");
+  const select = elButton(`circle-select${active ? " is-active" : ""}`, "", onSelect);
+  select.append(el("span", "circle-name", label), el("span", "circle-count", String(count)));
+  item.append(select);
+
+  if (actionLabel) {
+    item.append(elButton("circle-join", actionLabel, onAction));
+  }
+
+  return item;
+}
+
+function renderCommunities() {
+  const feed = byId("threadFeed");
+  if (!feed) return;
+
+  const loggedIn = !!currentUser;
+  const joined = getJoinedCircles();
+  const joinedLower = new Set(joined.map(c => c.toLowerCase()));
+  const inMine = post => joinedLower.has(post.circle.toLowerCase());
+  const circles = buildCircleIndex();
+
+  if (communityFilter === null) {
+    // Choose the starting feed only once this tab is actually on screen, so
+    // background refreshes (e.g. from My Blog) don't lock in a default early.
+    if (byId("view-communities").classList.contains("hidden")) return;
+    communityFilter = loggedIn && joined.length ? "mine" : "all";
+  }
+  if (communityFilter === "mine" && !loggedIn) communityFilter = "all";
+
+  /* sidebar */
+  const select = filter => () => {
+    communityFilter = filter;
+    renderCommunities();
+  };
+
+  const feedItems = [];
+  if (loggedIn) {
+    feedItems.push(buildCircleListItem({
+      label: "My feed",
+      count: communityPosts.filter(inMine).length,
+      active: communityFilter === "mine",
+      onSelect: select("mine")
+    }));
+  }
+  feedItems.push(buildCircleListItem({
+    label: "All threads",
+    count: communityPosts.length,
+    active: communityFilter === "all",
+    onSelect: select("all")
+  }));
+  byId("feedsList")?.replaceChildren(...feedItems);
+
+  const circleItem = (c, isMember) => buildCircleListItem({
+    label: c.name,
+    count: c.threads,
+    active: communityFilter.toLowerCase() === c.name.toLowerCase(),
+    onSelect: select(c.name),
+    actionLabel: isMember ? "" : "+ Join",
+    onAction: () => toggleCircleMembership(c.name)
+  });
+
+  const myList = byId("myCirclesList");
+  if (myList) {
+    const mine = circles.filter(c => joinedLower.has(c.name.toLowerCase()));
+    if (!loggedIn) {
+      const note = el("li", "circle-note");
+      note.append("Log in to join circles. ", elButton("cp-link-btn", "Log in", requireLogin));
+      myList.replaceChildren(note);
+    } else if (!mine.length) {
+      myList.replaceChildren(el("li", "circle-note", "You haven’t joined any circles yet."));
+    } else {
+      myList.replaceChildren(...mine.map(c => circleItem(c, true)));
+    }
+  }
+
+  const discoverList = byId("discoverCirclesList");
+  if (discoverList) {
+    const others = circles.filter(c => !joinedLower.has(c.name.toLowerCase()));
+    discoverList.replaceChildren(
+      ...(others.length
+        ? others.map(c => circleItem(c, false))
+        : [el("li", "circle-note", "No other circles yet — start one with a new thread!")])
+    );
+  }
+
+  /* feed header */
+  let posts = communityPosts;
+  let title = "All threads";
+  let emptyText = "No threads yet. Be the first to start one!";
+
+  if (communityFilter === "mine") {
+    posts = posts.filter(inMine);
+    title = "My feed";
+    emptyText = joined.length
+      ? "No threads in your circles yet — start one!"
+      : "You haven’t joined any circles yet. Pick one from Discover, or start a thread in a new circle.";
+  } else if (communityFilter !== "all") {
+    posts = posts.filter(p => p.circle.toLowerCase() === communityFilter.toLowerCase());
+    title = communityFilter;
+    emptyText = `No threads in ${communityFilter} yet — start one!`;
+  }
+
+  if (byId("feedSort")?.value === "top") {
+    posts = [...posts].sort((a, b) => b.upvotes - a.upvotes);
+  }
+
+  byId("feedTitle").textContent = title;
+  byId("feedSubtitle").textContent =
+    communityPostsState === "ready" ? `${posts.length} ${posts.length === 1 ? "thread" : "threads"}` : "";
+
+  /* circle details bar */
+  const actionsBar = byId("circleActions");
+  if (actionsBar) {
+    if (communityFilter !== "mine" && communityFilter !== "all") {
+      const entry = circles.find(c => c.name.toLowerCase() === communityFilter.toLowerCase());
+      const member = isJoinedCircle(communityFilter);
+
+      const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+      actionsBar.replaceChildren(
+        el("span", "cp-count", entry ? `${plural(entry.threads, "thread")} · ${plural(entry.upvotes, "upvote")}` : "New circle"),
+        elButton(member ? "cp-btn-ghost cp-btn-small" : "cp-btn-primary cp-btn-small",
+          member ? "Leave circle" : "Join circle",
+          () => toggleCircleMembership(communityFilter)),
+        elButton("cp-btn-ghost cp-btn-small", "Start a thread here", () => toggleThreadForm(true))
+      );
+      actionsBar.classList.remove("hidden");
+    } else {
+      actionsBar.classList.add("hidden");
+    }
+  }
+
+  /* feed */
+  if (communityPostsState !== "ready") {
+    feed.replaceChildren(buildStateMessage(communityPostsState, emptyText, loadCommunityPosts));
+  } else if (!posts.length) {
+    feed.replaceChildren(buildStateMessage("ready", emptyText));
+  } else {
+    feed.replaceChildren(...posts.map(buildThreadCard));
+  }
+}
+
+function toggleThreadForm(force) {
+  const form = byId("threadForm");
+  if (!form) return;
+
+  const show = force === undefined ? form.classList.contains("hidden") : force;
+  if (show && !requireLogin()) return;
+
+  form.classList.toggle("hidden", !show);
+
+  if (show) {
+    const circleInput = byId("threadCircle");
+    if (!circleInput.value && communityFilter && communityFilter !== "mine" && communityFilter !== "all") {
+      circleInput.value = communityFilter;
+    }
+    byId("threadTitle").focus();
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+async function submitThread(event) {
+  event.preventDefault();
+  if (!requireLogin()) return;
+
+  const circle = normalizeCircle(byId("threadCircle").value, DEFAULT_CIRCLE);
+  const submitButton = event.submitter;
+  if (submitButton) submitButton.disabled = true;
+
+  const res = await communityRequest("/blogs", {
+    method: "POST",
+    body: JSON.stringify({
+      title: byId("threadTitle").value.trim(),
+      body: byId("threadBody").value.trim(),
+      circle,
+      taggedBook: byId("threadBook").value.trim(),
+      isSpoiler: byId("threadSpoiler").checked,
+      category: "Community Thread"
+    })
+  });
+
+  if (submitButton) submitButton.disabled = false;
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't post your thread."));
+    return;
+  }
+
+  communityPosts = [res.data, ...communityPosts];
+  communityPostsState = "ready";
+  setJoinedCircles([...getJoinedCircles(), res.data.circle]);
+  communityFilter = res.data.circle;
+
+  event.target.reset();
+  toggleThreadForm(false);
+  refreshCommunityViews();
+  showToast(`Thread posted in ${res.data.circle}!`);
+}
+
+/* ---------- MY BLOG ---------- */
+function renderMyBlog() {
+  const gate = byId("blogGate");
+  const content = byId("blogContent");
+  const list = byId("blogPosts");
+  if (!gate || !content || !list) return;
+
+  if (!currentUser) {
+    gate.classList.remove("hidden");
+    content.classList.add("hidden");
+    return;
+  }
+
+  gate.classList.add("hidden");
+  content.classList.remove("hidden");
+
+  const mine = communityPosts.filter(isOwnPost);
+  const totalUpvotes = mine.reduce((sum, p) => sum + (p.upvotes || 0), 0);
+  const totalReplies = mine.reduce((sum, p) => sum + (p.replies || []).length, 0);
+
+  const tile = (value, label) => {
+    const box = el("div", "blog-stat");
+    box.append(el("strong", "", String(value)), el("span", "", label));
+    return box;
+  };
+  byId("blogStats").replaceChildren(
+    tile(mine.length, mine.length === 1 ? "post" : "posts"),
+    tile(totalUpvotes, totalUpvotes === 1 ? "upvote" : "upvotes"),
+    tile(totalReplies, totalReplies === 1 ? "reply" : "replies")
+  );
+
+  byId("blogPostCount").textContent = communityPostsState === "ready" ? `by ${currentHandle()}` : "";
+
+  if (communityPostsState !== "ready") {
+    list.replaceChildren(buildStateMessage(communityPostsState, "", loadCommunityPosts));
+  } else if (!mine.length) {
+    list.replaceChildren(buildStateMessage("ready", "You haven’t written anything yet. Your first post is one form away!"));
+  } else {
+    list.replaceChildren(...mine.map(buildThreadCard));
+  }
+}
+
+async function submitBlogPost(event) {
+  event.preventDefault();
+  if (!requireLogin()) return;
+
+  const circle = normalizeCircle(byId("blogCircle").value, DEFAULT_BLOG_CIRCLE);
+  const submitButton = event.submitter;
+  if (submitButton) submitButton.disabled = true;
+
+  const res = await communityRequest("/blogs", {
+    method: "POST",
+    body: JSON.stringify({
+      title: byId("blogTitle").value.trim(),
+      body: byId("blogBody").value.trim(),
+      circle,
+      taggedBook: byId("blogBook").value.trim(),
+      isSpoiler: byId("blogSpoiler").checked,
+      category: "Blog Post"
+    })
+  });
+
+  if (submitButton) submitButton.disabled = false;
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't publish your post."));
+    return;
+  }
+
+  communityPosts = [res.data, ...communityPosts];
+  communityPostsState = "ready";
+  setJoinedCircles([...getJoinedCircles(), res.data.circle]);
+
+  event.target.reset();
+  refreshCommunityViews();
+  showToast(`Published to ${res.data.circle}!`);
+}
+
+/* ---------- EVENTS CORKBOARD ---------- */
+function buildEventCard(ev) {
+  const card = el("article", "event-card");
+  card.append(
+    el("span", "event-pin", "📌"),
+    el("span", "event-date", ev.dateLabel),
+    el("h3", "event-title", ev.title),
+    el("p", "event-line", `📍 ${ev.location}`),
+    el("p", "event-line", `Hosted by ${ev.host}`)
+  );
+
+  if (ev.notes) card.append(el("p", "event-notes", ev.notes));
+
+  card.append(el("div", "event-footer", `👥 ${ev.rsvpCount} going`));
+  return card;
+}
+
+function renderEvents() {
+  const board = byId("eventsBoard");
+  if (!board) return;
+
+  byId("eventsCount").textContent =
+    eventsState === "ready" ? `${pinnedEvents.length} ${pinnedEvents.length === 1 ? "event" : "events"}` : "";
+
+  if (eventsState !== "ready") {
+    board.replaceChildren(buildStateMessage(eventsState, "", loadEvents));
+  } else if (!pinnedEvents.length) {
+    board.replaceChildren(buildStateMessage("ready", "The corkboard is empty. Pin the first event!"));
+  } else {
+    board.replaceChildren(...pinnedEvents.map(buildEventCard));
+  }
+}
+
+function toggleEventForm(force) {
+  const form = byId("eventForm");
+  if (!form) return;
+
+  const show = force === undefined ? form.classList.contains("hidden") : force;
+  if (show && !requireLogin()) return;
+
+  form.classList.toggle("hidden", !show);
+
+  if (show) {
+    byId("eventTitle").focus();
+    form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function buildEventDateLabel(dateValue, timeValue) {
+  const parts = [];
+
+  if (dateValue) {
+    const date = new Date(`${dateValue}T00:00:00`);
+    if (!Number.isNaN(date.getTime())) {
+      parts.push(date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }));
+    }
+  }
+
+  if (timeValue) {
+    const time = new Date(`1970-01-01T${timeValue}:00`);
+    if (!Number.isNaN(time.getTime())) {
+      parts.push(time.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+    }
+  }
+
+  return parts.join(" • ");
+}
+
+async function submitEvent(event) {
+  event.preventDefault();
+  if (!requireLogin()) return;
+
+  const submitButton = event.submitter;
+  if (submitButton) submitButton.disabled = true;
+
+  const res = await communityRequest("/events", {
+    method: "POST",
+    body: JSON.stringify({
+      title: byId("eventTitle").value.trim(),
+      dateLabel: buildEventDateLabel(byId("eventDate").value, byId("eventTime").value),
+      location: byId("eventLocation").value.trim(),
+      notes: byId("eventNotes").value.trim()
+    })
+  });
+
+  if (submitButton) submitButton.disabled = false;
+
+  if (!res.ok) {
+    showToast(communityErrorMessage(res, "Couldn't pin your event."));
+    return;
+  }
+
+  pinnedEvents = [res.data, ...pinnedEvents];
+  eventsState = "ready";
+
+  event.target.reset();
+  toggleEventForm(false);
+  renderEvents();
+  showToast("Event pinned to the corkboard!");
+}
+
 /* Initialize */
 document.addEventListener("DOMContentLoaded", async () => {
   await loadCurrentUser();
-  history.replaceState({ page: "home" }, "", window.location.href);
+  const startHash = window.location.hash.slice(1);
+  history.replaceState(
+    { page: ["explore", ...COMMUNITY_TABS].includes(startHash) ? startHash : "home" },
+    "",
+    window.location.href
+  );
+  loadCommunityPosts(); // feeds the Home community column (and the community tabs)
   const showcaseRow = document.getElementById("showcaseRow");
   if (showcaseRow) {
     showcaseRow.addEventListener("scroll", updateShowcaseArrows);
@@ -2139,12 +3041,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   switchTab("help");
 } else if (window.location.hash === "#privacy") {
   switchTab("privacy");
+} else if (COMMUNITY_TABS.includes(startHash)) {
+  switchTab(startHash);
 }
 
 });
 
 window.addEventListener("popstate", (event) => {
-  const page = event.state?.page || "home";
+  // A history entry with no saved state (e.g. the hash was edited by hand)
+  // falls back to the tab named in the URL.
+  const hashTab = window.location.hash.slice(1);
+  const page = event.state?.page || (COMMUNITY_TABS.includes(hashTab) ? hashTab : "home");
 
   if (page === "team") {
     switchTab("team");

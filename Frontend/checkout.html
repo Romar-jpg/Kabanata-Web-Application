@@ -13,6 +13,9 @@
     rel="stylesheet"
   />
 
+  <!-- Font Awesome 6.5.2 (free) for the icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
   <style>
     /* ==========================================================================
        1. KABANATA DESIGN TOKENS & LIBRARY CIRCULATION DESK PALETTE
@@ -114,22 +117,41 @@
       justify-self: center;
     }
 
-    .brand-seal {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--spiced-wine), var(--toasted-caramel));
-      display: grid;
-      place-items: center;
-      font-size: 1.1rem;
-      color: var(--cream-light);
+    /* Font Awesome map-pin on the cream "Save Slip" button: palette wine #602926 */
+    .ico-map-pin {
+      color: #602926;
+      margin-right: 0.4em;
     }
 
+    /* Checkout icons (palette colours picked against what is behind them):
+       - wine "Bookshop and Archive" pill and wine stamp button -> palette cream #DFD1AA
+       - payment buttons are pale when idle (-> wine #602926) and dark when selected (-> cream #DFD1AA) */
+    .ico-eyebrow-bank,
+    .ico-stamp {
+      color: #DFD1AA;
+    }
+
+    .ico-pay {
+      color: #602926;
+      margin-right: 0.4em;
+      transition: color 0.16s ease;
+    }
+
+    .pay-pill-btn.selected .ico-pay {
+      color: #DFD1AA;
+    }
+
+    /* Kabanata logo (assets/Light_logo.png, cream wordmark for dark backgrounds).
+       Only the height is set, so the picture keeps its own proportions. */
     .brand-lockup h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem;
-      font-weight: 800;
-      line-height: 1.1;
+      line-height: 0;
+    }
+
+    .brand-lockup img {
+      display: block;
+      height: 38px;
+      width: auto;
+      user-select: none;
     }
 
     .nav-right-tools {
@@ -175,6 +197,10 @@
       .brand-lockup {
         grid-column: 1 / -1;
         grid-row: 1;
+      }
+
+      .brand-lockup img {
+        height: 32px;
       }
 
       .nav-left {
@@ -1187,10 +1213,7 @@
       </button>
     </div>
     <div class="brand-lockup">
-      <div class="brand-seal">📖</div>
-      <div>
-        <h1>Kabanata</h1>
-      </div>
+      <h1><img src="assets/Light_logo.png" alt="Kabanata" /></h1>
     </div>
     <div class="nav-right-tools">
       <span class="desk-badge" id="deskClockBadge">SLIP #KAB-2026</span>
@@ -1201,7 +1224,7 @@
   <main class="checkout-wrapper">
     <section class="desk-intro-header">
       <div>
-        <span class="desk-eyebrow">🏛️ Kabanata Bookshop and Archive</span>
+        <span class="desk-eyebrow"><i class="fa-solid fa-building-columns ico-eyebrow-bank" aria-hidden="true"></i> Kabanata Bookshop and Archive</span>
         <h2 class="desk-title">Finalize your reading stack</h2>
         <p class="desk-subtitle">
           Confirm your purchases, community swaps, and 14-day loans, then complete your Borrower's Pass to issue your Date Due slip.
@@ -1341,19 +1364,19 @@
             <label>Payment Method</label>
             <div class="payment-pills-row" id="paymentMethodRow">
               <button type="button" class="pay-pill-btn selected" data-pay="GCash / Maya QR" onclick="selectPaymentMethod(this)">
-                📱 GCash / Maya
+                <i class="fa-solid fa-mobile-screen ico-pay" aria-hidden="true"></i> GCash / Maya
               </button>
               <button type="button" class="pay-pill-btn" data-pay="Cash on Meet-up" onclick="selectPaymentMethod(this)">
-                💵 Cash on Meet-up
+                <i class="fa-solid fa-money-check-dollar ico-pay" aria-hidden="true"></i> Cash on Meet-up
               </button>
               <button type="button" class="pay-pill-btn" data-pay="Kabanata Library Pass" onclick="selectPaymentMethod(this)">
-                🏛️ Library Pass (Free Loans)
+                <i class="fa-solid fa-building-columns ico-pay" aria-hidden="true"></i> Library Pass (Free Loans)
               </button>
             </div>
           </div>
 
           <button type="button" class="stamp-checkout-cta" id="completeCheckoutBtn" onclick="stampAndCompleteCheckout()">
-            🖋️ Stamp Library Card &amp; Complete Checkout
+            <i class="fa-solid fa-stamp ico-stamp" aria-hidden="true"></i> Stamp Library Card &amp; Complete Checkout
           </button>
         </section>
       </div>
@@ -1450,7 +1473,7 @@
               ↺ New Checkout Slip
             </button>
             <button type="button" class="secondary-olive-btn" style="background: var(--cream); border-color: var(--toasted-caramel);" onclick="showToast('📸 Library Slip saved to your Kabanata My Blog shelf!')">
-              📌 Save Slip to My Shelf
+              <i class="fa-solid fa-map-pin ico-map-pin" aria-hidden="true"></i> Save Slip to My Shelf
             </button>
           </div>
         </div>
@@ -1869,7 +1892,7 @@ function loadPersistedBasketItems() {
 
       const ctaBtn = document.getElementById("completeCheckoutBtn");
       ctaBtn.disabled = false;
-      ctaBtn.innerHTML = "🖋️ Stamp Library Card &amp; Complete Checkout";
+      ctaBtn.innerHTML = '<i class="fa-solid fa-stamp ico-stamp" aria-hidden="true"></i> Stamp Library Card &amp; Complete Checkout';
 
       if (!silent) {
         showToast("Ready for a new library checkout slip.");

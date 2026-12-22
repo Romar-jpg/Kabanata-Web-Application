@@ -55,7 +55,9 @@ h1, h2, h3, .serif-heading {
   z-index: 1000;
 }
 
+/* Logo image (assets/Dark_Logo.png). Change --logo-height to resize it. */
 .logo {
+  --logo-height: 40px;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -64,6 +66,24 @@ h1, h2, h3, .serif-heading {
   font-weight: 700;
   color: var(--primary);
   text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.logo:hover {
+  opacity: 0.85;
+}
+
+.logo:focus-visible {
+  outline: 2px solid var(--spiced-wine);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.logo img {
+  display: block;
+  height: var(--logo-height);
+  width: auto;
+  user-select: none;
 }
 
 .nav-links {
@@ -93,6 +113,30 @@ h1, h2, h3, .serif-heading {
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+/* Laptop widths: keep the logo and all five tabs on a single line. */
+@media (max-width: 1200px) {
+  .navbar {
+    padding-left: 3%;
+    padding-right: 3%;
+  }
+
+  .logo {
+    --logo-height: 30px;
+  }
+
+  .nav-links {
+    gap: 1rem;
+  }
+
+  .nav-links a {
+    white-space: nowrap;
+  }
+
+  .nav-actions {
+    gap: 0.75rem;
+  }
 }
 
 .notif-btn {
@@ -437,8 +481,15 @@ h1, h2, h3, .serif-heading {
 .carousel .book-author {
   font-size: 0.85rem;
   text-align: center;
-  opacity: 0.85;
+  /* palette's lightest cream at full opacity: reads clearly on the dark brown card */
+  color: var(--cream-light);
   margin-top: auto;
+  transition: color 0.25s ease;
+}
+
+/* the card flips to a light background on hover, so the author goes back to the dark text colour */
+.carousel .card-link:hover .book-author {
+  color: var(--primary);
 }
 
 @keyframes scroll {
@@ -2965,4 +3016,953 @@ body:has(#view-privacy:not(.hidden)) {
 #view-privacy .help-header h1,
 #view-privacy .help-header p {
   color: var(--cream-light);
+}
+
+/* ==================== COMMUNITY TABS: EVENTS / MY COMMUNITIES / MY BLOG ==================== */
+.community-page {
+  min-height: 70vh;
+  background-color: var(--cream);
+}
+
+.cp-hero {
+  background-color: var(--dark-chocolate);
+  color: var(--cream-light);
+  padding: 3rem 5% 2.5rem;
+  text-align: center;
+}
+
+.cp-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--olive-harvest);
+  margin-bottom: 0.6rem;
+}
+
+.cp-hero h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.6rem);
+  line-height: 1.2;
+  margin-bottom: 0.7rem;
+}
+
+.cp-sub {
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+  font-size: 0.95rem;
+  color: var(--border-soft);
+}
+
+.cp-hero .hero-cta-group {
+  justify-content: center;
+}
+
+.cp-hero .hero-btn,
+.cp-hero .hero-btn-secondary {
+  border: 1.5px solid var(--secondary);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.cp-hero .hero-btn {
+  font-family: 'Playfair Display', serif;
+}
+
+.cp-body {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.25rem 5% 4rem;
+}
+
+.cp-two-col {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.cp-main {
+  min-width: 0;
+}
+
+/* ---------- forms ---------- */
+.cp-form {
+  background-color: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.cp-form h2 {
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+
+.cp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.cp-span-2 {
+  grid-column: 1 / -1;
+}
+
+.cp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cp-field input,
+.cp-field textarea,
+.cp-select,
+.cp-reply-form textarea {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--text-dark);
+  background-color: #fff;
+}
+
+.cp-field textarea,
+.cp-reply-form textarea {
+  resize: vertical;
+}
+
+.cp-field input:focus,
+.cp-field textarea:focus,
+.cp-select:focus,
+.cp-reply-form textarea:focus {
+  outline: 2px solid var(--olive-harvest);
+  outline-offset: 1px;
+}
+
+.cp-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.cp-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.cp-btn-primary,
+.cp-btn-ghost {
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.cp-btn-primary {
+  background-color: var(--spiced-wine-dark);
+  color: var(--cream-light);
+  border: 1.5px solid var(--spiced-wine-dark);
+}
+
+.cp-btn-primary:hover:not(:disabled) {
+  background-color: var(--dark-chocolate);
+  border-color: var(--dark-chocolate);
+}
+
+.cp-btn-ghost {
+  background-color: transparent;
+  color: var(--toasted-caramel);
+  border: 1.5px solid var(--toasted-caramel);
+}
+
+.cp-btn-ghost:hover:not(:disabled) {
+  background-color: var(--toasted-caramel);
+  color: var(--cream-light);
+}
+
+.cp-btn-primary:disabled,
+.cp-btn-ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cp-btn-small {
+  padding: 0.4rem 0.95rem;
+  font-size: 0.82rem;
+}
+
+.cp-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--spiced-wine);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cp-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.cp-section-head h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.cp-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.cp-select {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+.cp-empty,
+.cp-empty-inline {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.cp-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  background-color: rgba(255, 255, 255, 0.5);
+  border: 1px dashed var(--border-soft);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.cp-gate {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  background-color: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 2.5rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.cp-gate h2 {
+  margin-bottom: 0.5rem;
+}
+
+.cp-gate p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.cp-gate .cp-form-actions {
+  justify-content: center;
+}
+
+/* ---------- events corkboard ---------- */
+.events-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.75rem 1.5rem;
+  padding: 1.75rem 1.5rem;
+  background-color: #E9D3B1;
+  background-image: radial-gradient(rgba(140, 88, 58, 0.18) 1px, transparent 1.5px);
+  background-size: 14px 14px;
+  border: 6px solid var(--toasted-caramel);
+  border-radius: 16px;
+  box-shadow: inset 0 2px 10px rgba(35, 18, 11, 0.18);
+}
+
+.events-board .cp-empty {
+  grid-column: 1 / -1;
+  background-color: rgba(253, 249, 243, 0.8);
+}
+
+/* The real board: assets/board-design.png (1603 x 1080).
+   It is shown whole, never stretched: the frame box has the picture's own aspect ratio
+   (1603:1080), so `background-size: 100% 100%` scales width and height by the same factor.
+   Nothing is tiled or cropped, and the wrapper stops at 1440px so the picture is not
+   enlarged past its native size (and at 1070px on high-density screens, where it would
+   otherwise be upscaled and go soft).
+   The decorations (plaid + star, stamps, torn paper) sit in the four corners, so the cards
+   live in the plain cork between them. The percentages below are that clear rectangle
+   (x 480-1284, y 90-756 of the picture), and the cards scroll inside it when there are
+   more than fit. Below 900px the window would be too small to be useful, so narrow screens
+   keep the plain CSS corkboard above and the picture is not even downloaded. */
+.events-board-wrap {
+  container-type: inline-size;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+@media (min-resolution: 1.5dppx) {
+  .events-board-wrap {
+    max-width: 1070px;
+  }
+}
+
+@container (min-width: 900px) {
+  .events-board-art {
+    position: relative;
+    aspect-ratio: 1603 / 1080;
+    background: url("assets/board-design.png") center / 100% 100% no-repeat;
+  }
+
+  .events-board {
+    position: absolute;
+    left: 29.94%;
+    top: 8.33%;
+    width: 50.16%;
+    height: 61.67%;
+    box-sizing: border-box;
+    align-content: start;
+    /* cards keep their original size (260-310px wide); a narrower window gets fewer columns
+       (columns are counted by the 260px minimum, the width is capped just below) */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 1.5rem 1.25rem;
+    /* top/bottom padding is at least as tall as the edge fades below, so cards (and the pin
+       that sticks out above the first row) are never faded when scrolled to either end */
+    padding: 1.9rem 0.6rem 2.2rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* soft top/bottom edges so a card cut off by the window reads as "scroll for more" */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem, #000 calc(100% - 1.8rem), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem, #000 calc(100% - 1.8rem), transparent 100%);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(110, 62, 36, 0.7) transparent;
+  }
+
+  .events-board:focus-visible {
+    outline: 2px solid var(--spiced-wine);
+    outline-offset: 2px;
+  }
+
+  .events-board .event-card {
+    width: 100%;
+    max-width: 310px;
+    justify-self: center;
+  }
+}
+
+/* give the board room (the form and heading above keep a comfortable reading width) */
+#view-events .cp-body {
+  max-width: calc(1440px + 3rem);
+  padding-inline: 1.5rem;
+}
+
+#view-events .cp-form {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.event-card {
+  position: relative;
+  background-color: var(--cream-light);
+  border-radius: 6px;
+  padding: 1.6rem 1.2rem 1.1rem;
+  box-shadow: 0 6px 14px rgba(35, 18, 11, 0.22);
+  transition: transform 0.2s ease;
+}
+
+.event-card:nth-child(odd) {
+  transform: rotate(-1deg);
+}
+
+.event-card:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.event-card:hover {
+  transform: rotate(0) translateY(-3px);
+}
+
+.event-pin {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+
+.event-date {
+  display: inline-block;
+  background-color: var(--spiced-wine);
+  color: var(--cream-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.6rem;
+}
+
+.event-title {
+  font-size: 1.1rem;
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.event-line {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.event-notes {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.event-footer {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--toasted-caramel);
+}
+
+/* ---------- circles sidebar ---------- */
+.circle-sidebar {
+  background-color: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 0.5rem 1.1rem 1.1rem;
+  position: sticky;
+  top: 84px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}
+
+.circle-sidebar-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 1rem 0 0.5rem;
+}
+
+.circle-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.circle-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.circle-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.circle-select:hover {
+  background-color: var(--cream);
+}
+
+.circle-select.is-active {
+  background-color: var(--spiced-wine);
+  color: var(--cream-light);
+  font-weight: 700;
+}
+
+.circle-name {
+  overflow-wrap: anywhere;
+}
+
+.circle-count {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.circle-join {
+  border: 1px solid var(--olive-harvest);
+  background: transparent;
+  color: var(--text-dark);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.circle-join:hover {
+  background-color: var(--olive-harvest);
+}
+
+.circle-note {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  padding: 0.25rem 0.5rem;
+}
+
+.circle-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- thread cards ---------- */
+.cp-thread {
+  background-color: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.cp-thread-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.cp-circle-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--spiced-wine);
+  cursor: pointer;
+}
+
+.cp-circle-link:hover {
+  text-decoration: underline;
+}
+
+.cp-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.12rem 0.55rem;
+  border-radius: 6px;
+  background-color: var(--olive-harvest);
+  color: var(--dark-chocolate);
+  vertical-align: middle;
+}
+
+.cp-badge-spoiler {
+  background-color: var(--spiced-wine);
+  color: var(--cream-light);
+}
+
+.cp-thread-title {
+  font-size: 1.15rem;
+  line-height: 1.3;
+  margin: 0.35rem 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.cp-thread-bodywrap {
+  position: relative;
+}
+
+.cp-thread-body {
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cp-thread-bodywrap.is-hidden {
+  min-height: 4.5rem;
+}
+
+.cp-thread-bodywrap.is-hidden .cp-thread-body {
+  filter: blur(7px);
+  user-select: none;
+  pointer-events: none;
+}
+
+.cp-reveal-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--dark-chocolate);
+  color: var(--cream-light);
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-reveal-btn:hover {
+  background-color: var(--spiced-wine);
+}
+
+.cp-book-chip {
+  margin-top: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  background-color: rgba(154, 155, 115, 0.25);
+  border: 1px solid var(--olive-harvest);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.cp-book-chip:hover {
+  background-color: var(--olive-harvest);
+}
+
+.cp-thread-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.cp-action {
+  background: transparent;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cp-action:hover:not(:disabled) {
+  background-color: var(--cream);
+  color: var(--text-dark);
+}
+
+.cp-action:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.cp-upvote.is-voted {
+  background-color: var(--spiced-wine);
+  border-color: var(--spiced-wine);
+  color: var(--cream-light);
+}
+
+.cp-upvote.is-voted:hover:not(:disabled) {
+  background-color: var(--spiced-wine-dark);
+  color: var(--cream-light);
+}
+
+.cp-danger:hover:not(:disabled) {
+  color: #A3281C;
+  border-color: #A3281C;
+  background-color: transparent;
+}
+
+.cp-replies {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.cp-reply {
+  padding: 0.6rem 0.8rem;
+  background-color: #fff;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.cp-reply-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.cp-reply-text {
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cp-reply-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.cp-reply-form textarea {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- my blog ---------- */
+.blog-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.blog-stat {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background-color: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.blog-stat strong {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.8rem;
+  color: var(--spiced-wine);
+}
+
+.blog-stat span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ---------- home page community column ---------- */
+.thread-card-live {
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.thread-card-live:hover {
+  background-color: rgba(255, 255, 255, 0.09);
+  border-color: rgba(245, 230, 211, 0.45);
+}
+
+.thread-card-live:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+.thread-card .cp-badge {
+  font-size: 0.62rem;
+}
+
+.thread-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.7rem;
+  font-size: 0.75rem;
+  color: var(--border-soft);
+}
+
+.thread-reveal {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thread-reveal:hover {
+  text-decoration: underline;
+}
+
+.spoiler-blur {
+  filter: blur(5px);
+  user-select: none;
+}
+
+.community-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 1px solid rgba(245, 230, 211, 0.2);
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--border-soft);
+}
+
+.community-footer-btn {
+  background-color: var(--spiced-wine);
+  color: var(--cream-light);
+  border: 1px solid rgba(245, 230, 211, 0.25);
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.community-footer-btn:hover {
+  background-color: var(--spiced-wine-dark);
+}
+
+@media (max-width: 860px) {
+  .cp-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .circle-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .cp-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== ICONS (Font Awesome) ====================
+   Palette: #593624  #602926  #C1A889  #775033  #A85432  #8F7D3D  #DFD1AA  #524B31
+   Each colour is picked against what is directly behind the icon. */
+
+/* navbar (#F8E2C8) -> dark brown */
+.ico-bell {
+  color: #593624;
+}
+
+/* "Shelf & Cart" pill (cream) -> dark brown; the pill turns dark on hover, so follow the text */
+.ico-book {
+  color: #593624;
+  margin-right: 0.4em;
+}
+
+.shelf-btn:hover .ico-book {
+  color: inherit;
+}
+
+/* "currently trending" pill sits on dark wine, so the flame needs a brighter red than #602926 */
+.ico-flame {
+  color: #FF6B4A;
+  margin-right: 0.4em;
+}
+
+/* Events hero: eyebrow on dark chocolate -> palette cream; "Pin an event" button is tan -> wine */
+.ico-tack-eyebrow {
+  color: #DFD1AA;
+  margin-right: 0.35em;
+}
+
+.ico-tack-btn {
+  color: #602926;
+  margin-right: 0.45em;
+}
+
+/* My Blog hero eyebrow on dark chocolate -> light cream */
+.ico-pen {
+  color: #F5E6D3;
+  margin-right: 0.35em;
+}
+
+/* My Communities hero: eyebrow on dark chocolate -> palette cream (same as the Events eyebrow);
+   "Start a thread" button is tan (#C1A889), so a cream icon would vanish -> wine, like "Pin an event" */
+.ico-users {
+  color: #DFD1AA;
+  margin-right: 0.35em;
+}
+
+.ico-msg-btn {
+  color: #602926;
+  margin-right: 0.45em;
+}
+
+/* "did you know?" trivia box (cream background) -> light, bright yellow.
+   A pale yellow is close to the cream behind it, so a thin outline in the palette's
+   toasted brown (#8C583A, 4.8:1 on the cream) keeps the bulb clearly visible. */
+.ico-bulb {
+  color: #F7D77D;
+  -webkit-text-stroke: 1px #8C583A;
+  margin-right: 0.35em;
+}
+
+/* My Communities thread cards (cream-light background).
+   Book icon on the tagged-book chip: palette wine (#6B2C2C) on the pale olive tint; the chip fills with
+   solid olive on hover, where wine drops to ~3.6:1, so the icon follows the dark text colour instead.
+   Reply icon on the reply button: palette wine, readable on both the card and the cream hover fill. */
+.ico-feed-book,
+.ico-feed-reply {
+  color: var(--spiced-wine);
+  margin-right: 0.45em;
+}
+
+.cp-book-chip:hover .ico-feed-book {
+  color: inherit;
+}
+
+/* Explore & Shop swap listings: the icon sits on the cream-light book card, next to caramel (#8C583A) text.
+   The amber "Open for Swap" badge colour (#D49B35) is only 2.3:1 there, so use palette wine instead:
+   9.9:1 on the card, and clearly distinct from the caramel text beside it. */
+.ico-swap {
+  color: var(--spiced-wine);
+  margin-right: 0.4em;
+}
+
+/* Shelf & Cart drawer (cream-light background) -> palette browns */
+.ico-drawer-book {
+  color: #593624;
+  margin-right: 0.4em;
+}
+
+/* wine red: the site's --spiced-wine (#6B2C2C) taken a little darker for contrast */
+.ico-drawer-cart,
+.ico-drawer-bookmark {
+  color: #581F1F;
+  margin-right: 0.4em;
 }

@@ -18,6 +18,11 @@ public class KabanataDbContext : DbContext
     public DbSet<IsoRequest> IsoRequests => Set<IsoRequest>();
     public DbSet<ImportedReview> ImportedReviews => Set<ImportedReview>();
 
+    // Community sync: reading-circle threads, replies and the events corkboard.
+    public DbSet<BlogPost> BlogPosts => Set<BlogPost>();
+    public DbSet<BlogReply> BlogReplies => Set<BlogReply>();
+    public DbSet<PinnedEvent> PinnedEvents => Set<PinnedEvent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<User>()
@@ -25,7 +30,54 @@ public class KabanataDbContext : DbContext
         .IsUnique();
         modelBuilder.Entity<ImportedReview>()
             .HasKey(r => r.SourceReviewId);
-        
+
+        modelBuilder.Entity<BlogReply>()
+            .HasOne(r => r.Post)
+            .WithMany(p => p.Replies)
+            .HasForeignKey(r => r.PostId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Seed reading-circle threads carried over from the community-sync branch.
+        modelBuilder.Entity<BlogPost>().HasData(
+            new BlogPost
+            {
+                Id = "seed-ella-janus",
+                Circle = "r/PinoyMythology",
+                Author = "@juan_reads",
+                Category = "Discussion",
+                Title = "[SPOILER] Ella Arcangel & Janus Sílang Lore Connections",
+                Body = "Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?\n\nBetween Ella Arcangel's mambabarang roots in Barangay Masikap and Janus Sílang's encounters with the Tiyanak ng Tábon and Bagobo lore, both series treat Philippine mythology not as museum relics, but as living forces woven into modern jeepney routes and city barangays.",
+                TaggedBook = "Ella Arcangel: Lupa at Dugo",
+                IsSpoiler = true,
+                Upvotes = 34,
+                CreatedAt = new DateTime(2026, 12, 21, 10, 0, 0, DateTimeKind.Utc)
+            },
+            new BlogPost
+            {
+                Id = "seed-sept-wrapup",
+                Circle = "r/MIBFBookClub",
+                Author = "@sinta_bookworm",
+                Category = "Reading Wrap-Up",
+                Title = "September Reading Wrap-Up: Top Indie Komiks & Non-Fiction Hauls!",
+                Body = "Just finished Atom Araullo's A View from the Ground and Bob Ong's Mama Susan. Drop your TBR lists below!",
+                TaggedBook = "A View from the Ground",
+                IsSpoiler = false,
+                Upvotes = 29,
+                CreatedAt = new DateTime(2026, 12, 21, 7, 0, 0, DateTimeKind.Utc)
+            }
+        );
+
+        modelBuilder.Entity<BlogReply>().HasData(
+            new BlogReply
+            {
+                Id = "rep-1",
+                PostId = "seed-ella-janus",
+                Author = "@sinta_bookworm",
+                Text = "Yes! Both Julius Villanueva and Edgar Calabia Samar make Metro Manila feel genuinely enchanted and eerie.",
+                CreatedAt = new DateTime(2026, 12, 21, 9, 0, 0, DateTimeKind.Utc)
+            }
+        );
+
         modelBuilder.Entity<Book>().HasData(
             new Book
             {

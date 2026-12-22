@@ -17,6 +17,114 @@ namespace Kabanata.Api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
 
+            modelBuilder.Entity("Kabanata.Api.Models.BlogPost", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Circle")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsSpoiler")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TaggedBook")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Upvotes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BlogPosts");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "seed-ella-janus",
+                            Author = "@juan_reads",
+                            Body = "Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?\n\nBetween Ella Arcangel's mambabarang roots in Barangay Masikap and Janus Sílang's encounters with the Tiyanak ng Tábon and Bagobo lore, both series treat Philippine mythology not as museum relics, but as living forces woven into modern jeepney routes and city barangays.",
+                            Category = "Discussion",
+                            Circle = "r/PinoyMythology",
+                            CreatedAt = new DateTime(2026, 12, 21, 10, 0, 0, 0, DateTimeKind.Utc),
+                            IsSpoiler = true,
+                            TaggedBook = "Ella Arcangel: Lupa at Dugo",
+                            Title = "[SPOILER] Ella Arcangel & Janus Sílang Lore Connections",
+                            Upvotes = 34
+                        },
+                        new
+                        {
+                            Id = "seed-sept-wrapup",
+                            Author = "@sinta_bookworm",
+                            Body = "Just finished Atom Araullo's A View from the Ground and Bob Ong's Mama Susan. Drop your TBR lists below!",
+                            Category = "Reading Wrap-Up",
+                            Circle = "r/MIBFBookClub",
+                            CreatedAt = new DateTime(2026, 12, 21, 7, 0, 0, 0, DateTimeKind.Utc),
+                            IsSpoiler = false,
+                            TaggedBook = "A View from the Ground",
+                            Title = "September Reading Wrap-Up: Top Indie Komiks & Non-Fiction Hauls!",
+                            Upvotes = 29
+                        });
+                });
+
+            modelBuilder.Entity("Kabanata.Api.Models.BlogReply", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PostId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.ToTable("BlogReplies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "rep-1",
+                            Author = "@sinta_bookworm",
+                            CreatedAt = new DateTime(2026, 12, 21, 9, 0, 0, 0, DateTimeKind.Utc),
+                            PostId = "seed-ella-janus",
+                            Text = "Yes! Both Julius Villanueva and Edgar Calabia Samar make Metro Manila feel genuinely enchanted and eerie."
+                        });
+                });
+
             modelBuilder.Entity("Kabanata.Api.Models.Book", b =>
                 {
                     b.Property<int>("Id")
@@ -330,6 +438,42 @@ namespace Kabanata.Api.Migrations
                     b.ToTable("Orders");
                 });
 
+            modelBuilder.Entity("Kabanata.Api.Models.PinnedEvent", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DateLabel")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Host")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RsvpCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PinnedEvents");
+                });
+
             modelBuilder.Entity("Kabanata.Api.Models.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -443,6 +587,17 @@ namespace Kabanata.Api.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Kabanata.Api.Models.BlogReply", b =>
+                {
+                    b.HasOne("Kabanata.Api.Models.BlogPost", "Post")
+                        .WithMany("Replies")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+                });
+
             modelBuilder.Entity("Kabanata.Api.Models.IsoRequest", b =>
                 {
                     b.HasOne("Kabanata.Api.Models.User", "User")
@@ -494,6 +649,11 @@ namespace Kabanata.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Book");
+                });
+
+            modelBuilder.Entity("Kabanata.Api.Models.BlogPost", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("Kabanata.Api.Models.Book", b =>
