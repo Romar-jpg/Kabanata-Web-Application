@@ -58,7 +58,7 @@ const teamMembers = [
     role: "Developer",
     firstName: "Cyrus",
     lastName: "Jacob C. Magpantay",
-    photo: "assets/magpantay.jpg",
+    photo: "assets/magpantay.JPG",
     bio: "A third-year Computer Science student from PUP Sta Mesa who's interested in the field of data science in finding useful insights and data to create efficient solutions. For the development of Kabanata, he took on the role of the developer, focusing on the overall aspect and function of the web application.",
     favoriteBook: "The Perks of Being a Wallflower by Stephen Chbosky",
     contact: "<b>Email</b>: cyrusjacob1001@gmail.com<br><b>GitHub</b>: cyrusinthesun/<br>"
