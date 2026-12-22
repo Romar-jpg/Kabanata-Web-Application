@@ -1,13 +1,134 @@
 /* ==========================================================================
    KABANATA SHARED CORE (Frontend/js/shared.js)
-   Covers: Databases, Backend Sync, TBR/Cart Drawer, Popover, Modal,
-           Fractional Star Rating, & Synopsis/Review Engine
+   Covers: Auth Session, Databases, Backend Sync, TBR/Cart Drawer, Popover,
+           Modal, Fractional Star Rating, Notifications & Reader Profile State
    ========================================================================== */
 
-const API_BASE_URL = "http://localhost:5109/api";
+/* ==================== 1. GLOBAL CONFIG & AUTH SESSION ==================== */
+const API_BASE_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:5109/api"
+    : "/api";
 const ACTIVE_USER_HANDLE = "@kabanata_reader";
+const KABANATA_USER_STORAGE_KEY = "kabanata_active_reader_profile_v1";
 
-/* ==================== 1. BOOK DATABASES ==================== */
+const DEFAULT_KABANATA_USER = {
+  displayName: "Kabanata Reader",
+  handle: "@kabanata_reader",
+  title: "Bibliophile",
+  bio: "Panitikan Chronicler",
+  followers: 128,
+  avatarUrl: null,
+  avatarBg: "#5E2724"
+};
+
+let currentUser = null;
+
+function getKabanataUser() {
+  try {
+    const raw = localStorage.getItem(KABANATA_USER_STORAGE_KEY);
+    const stored = raw ? JSON.parse(raw) : {};
+    const base = {
+      ...DEFAULT_KABANATA_USER,
+      ...(stored && typeof stored === "object" ? stored : {})
+    };
+
+    if (currentUser) {
+      return {
+        ...base,
+        displayName: currentUser.displayName || currentUser.username || base.displayName,
+        handle: currentUser.username ? `@${currentUser.username}` : base.handle
+      };
+    }
+
+    return base;
+  } catch (_) {
+    return { ...DEFAULT_KABANATA_USER };
+  }
+}
+
+function getActiveReaderHandle() {
+  if (currentUser?.username) return `@${currentUser.username}`;
+  return getKabanataUser().handle || ACTIVE_USER_HANDLE;
+}
+
+function updateProfileUI() {
+  const displayName = document.getElementById("profileDisplayName");
+  const username = document.getElementById("profileUsername");
+  const avatar = document.getElementById("profileAvatarText");
+  const loggedOutOptions = document.getElementById("loggedOutOptions");
+  const loggedInOptions = document.getElementById("loggedInOptions");
+
+  if (displayName && username && avatar) {
+    if (currentUser) {
+      const name = currentUser.displayName || currentUser.username;
+      displayName.textContent = name;
+      username.textContent = `@${currentUser.username}`;
+
+      const initials = name
+        .trim()
+        .split(/\s+/)
+        .map(word => word[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+
+      avatar.textContent = initials || "G";
+
+      loggedOutOptions?.classList.add("hidden");
+      loggedInOptions?.classList.remove("hidden");
+    } else {
+      displayName.textContent = "Guest";
+      username.textContent = "Not signed in";
+      avatar.textContent = "G";
+
+      loggedOutOptions?.classList.remove("hidden");
+      loggedInOptions?.classList.add("hidden");
+    }
+  }
+
+  syncNavbarUserAvatar();
+}
+
+async function loadCurrentUser() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      currentUser = null;
+      tbrSet.clear();
+      cartList = [];
+      saveStoredData("kabanata_tbr", []);
+      saveStoredData("kabanata_cart", []);
+      updateProfileUI();
+      updateShelfCounter();
+      return;
+    }
+
+    currentUser = await response.json();
+    updateProfileUI();
+  } catch (error) {
+    console.error("Could not load current account:", error);
+    currentUser = null;
+    tbrSet.clear();
+    cartList = [];
+    updateProfileUI();
+    updateShelfCounter();
+  }
+}
+
+function requireLogin() {
+  if (currentUser) return true;
+
+  showToast("Please log in to use this feature.");
+  switchTab("auth");
+  showAuthForm("login");
+  return false;
+}
+
+/* ==================== 2. BOOK DATABASES ==================== */
 const trendingBooksData = [
   {
     id: "trend-reaping",
@@ -156,9 +277,7 @@ const pinoyLitShowcaseData = [
     image: "assets/asotc.jpg",
     fallbackBg: "linear-gradient(145deg, #76332F, #23120B)",
     synopsis: "A year after winning the renowned Gawad Likha competition for young artists, visual arts prodigy Jet vanishes without a trace. Retracing his steps through unfinished artworks, his friends Gwen and Jasper uncover secrets about the competition that forever changed their lives.",
-    reviews: [
-      '"A heartfelt love letter to young Filipino artists and friendship." — @sining_reads'
-    ]
+    reviews: ['"A heartfelt love letter to young Filipino artists and friendship." — @sining_reads']
   },
   {
     id: "pinoy-black-salt",
@@ -178,9 +297,7 @@ const pinoyLitShowcaseData = [
     image: "assets/black-salt-queen.jpg",
     fallbackBg: "linear-gradient(145deg, #3E1F14, #23120B)",
     synopsis: "Rooted in pre-colonial Philippine history and worldbuilding, Black Salt Queen follows the Gatdula dynasty of the island nation of Maynara—where powerful women rule, elemental magic shapes politics, and no victory comes without betrayal.",
-    reviews: [
-      '"Lush pre-colonial Filipino worldbuilding with fierce court intrigue." — @pinoy_fantasy'
-    ]
+    reviews: ['"Lush pre-colonial Filipino worldbuilding with fierce court intrigue." — @pinoy_fantasy']
   },
   {
     id: "pinoy-manila-ave",
@@ -200,9 +317,7 @@ const pinoyLitShowcaseData = [
     image: "assets/tfma.png",
     fallbackBg: "linear-gradient(145deg, #8C583A, #23120B)",
     synopsis: "In this debut short fiction collection, neighbors along Manila Avenue gather to swap meals and stories while workers, sons, and daughters navigate faith, migration, and changing family ties.",
-    reviews: [
-      '"Warm, grounded, and unmistakably Manileño." — @manila_lit'
-    ]
+    reviews: ['"Warm, grounded, and unmistakably Manileño." — @manila_lit']
   },
   {
     id: "pinoy-versus",
@@ -222,9 +337,7 @@ const pinoyLitShowcaseData = [
     image: "https://img.fablecdn.net/images/cdn.fable.co/covers/9786214484683.jpg?w=3000",
     fallbackBg: "linear-gradient(145deg, #5E2724, #23120B)",
     synopsis: "Isang bagong koleksiyon ng mga maikling kuwento sa wikang Filipino mula sa Ateneo University Press na sumisiyasat sa mga personal at panlipunang tunggalian ng makabagong Pilipino.",
-    reviews: [
-      '"A fresh and bold perspective in contemporary Filipino literature! A must-read!" — @panitikan_ph'
-    ]
+    reviews: ['"A fresh and bold perspective in contemporary Filipino literature! A must-read!" — @panitikan_ph']
   },
   {
     id: "pinoy-sociedad-manananggal",
@@ -244,9 +357,7 @@ const pinoyLitShowcaseData = [
     image: "https://press.up.edu.ph/wp-content/uploads/2026/09/Ang-Sociedad-ng-mga-Manananggal.webp",
     fallbackBg: "linear-gradient(145deg, #2C3E50, #23120B)",
     synopsis: "Bahagi ng The Philippine Writers Series 2026 ng UP Press, sinusundan ng nobelang ito ang tunggalian ng Sociedad Científica at RF Health Foundation sa pagkakakitaan ng katutubong kababalaghan at imortalidad.",
-    reviews: [
-      '"A brilliant mix of Filipino mythology and satire commentary" — @diliman_readers'
-    ]
+    reviews: ['"A brilliant mix of Filipino mythology and satire commentary" — @diliman_readers']
   },
   {
     id: "ella",
@@ -555,7 +666,7 @@ const extraSpotlightBooks = {
 
 let searchedBooks = [];
 
-/* ==================== 2. SHARED STORAGE, STATE & BACKEND SYNC ==================== */
+/* ==================== 3. SHARED STORAGE, STATE & BACKEND SYNC ==================== */
 function loadStoredData(key, fallback) {
   try {
     const savedData = localStorage.getItem(key);
@@ -574,15 +685,8 @@ function saveStoredData(key, data) {
   }
 }
 
-const savedTBR = loadStoredData("kabanata_tbr", ["ella", "mamasusan"]);
-const savedCart = loadStoredData("kabanata_cart", [
-  { id: "gasp", title: "The End Comes Without a Gasp", price: 495 }
-]);
-
-let tbrSet = new Set(Array.isArray(savedTBR) ? savedTBR : ["ella", "mamasusan"]);
-let cartList = Array.isArray(savedCart)
-  ? savedCart
-  : [{ id: "gasp", title: "The End Comes Without a Gasp", price: 495 }];
+let tbrSet = new Set();
+let cartList = [];
 
 const storedReviews = loadStoredData("kabanata_reviews", {});
 let savedBookReviews =
@@ -606,8 +710,12 @@ let hidePopoverTimer = null;
 
 function updateShelfCounter() {
   const total = tbrSet.size + cartList.length;
-  const countEl = document.getElementById("shelfCount");
-  if (countEl) countEl.textContent = total;
+  const shelfBtn = document.querySelector(".shelf-btn");
+  if (!shelfBtn) return;
+
+  shelfBtn.innerHTML = total > 0
+    ? `🛍️ Shelf &amp; Cart (<span id="shelfCount">${total}</span>)`
+    : `🛍️ Shelf &amp; Cart<span id="shelfCount"></span>`;
 }
 
 function syncBodyScrollLock() {
@@ -622,11 +730,13 @@ function showToast(msg) {
   if (!toast) return;
   toast.textContent = msg;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2600);
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
 async function syncWithBackend() {
   try {
+    // 1. Load books & persisted reviews from SQLite
     const booksRes = await fetch(`${API_BASE_URL}/books`);
     if (booksRes.ok) {
       const dbBooks = await booksRes.json();
@@ -636,10 +746,14 @@ async function syncWithBackend() {
           return `"${r.comment}" — ${r.handle} (${stars})`;
         });
 
-        const existing = booksData.find(b => b.id === dbBook.slug);
-        if (existing) {
-          if (formattedReviews.length > 0) existing.reviews = formattedReviews;
-        } else {
+        [booksData, trendingBooksData, pinoyLitShowcaseData].forEach(collection => {
+          const match = collection.find(b => b.id === dbBook.slug);
+          if (match && formattedReviews.length > 0) {
+            match.reviews = formattedReviews;
+          }
+        });
+
+        if (!booksData.some(b => b.id === dbBook.slug)) {
           booksData.push({
             id: dbBook.slug,
             title: dbBook.title,
@@ -663,21 +777,201 @@ async function syncWithBackend() {
       });
     }
 
-    const shelfRes = await fetch(`${API_BASE_URL}/shelf?handle=${encodeURIComponent(ACTIVE_USER_HANDLE)}`);
-    if (shelfRes.ok) {
-      const shelfItems = await shelfRes.json();
-      tbrSet = new Set(shelfItems.map(item => item.book?.slug).filter(Boolean));
+    // 2. Load saved TBR shelf items only when logged in
+    if (currentUser?.username) {
+      const shelfRes = await fetch(
+        `${API_BASE_URL}/shelf?handle=${encodeURIComponent(`@${currentUser.username}`)}`,
+        { credentials: "include" }
+      );
+
+      if (shelfRes.ok) {
+        const shelfItems = await shelfRes.json();
+        tbrSet = new Set(shelfItems.map(item => item.book?.slug).filter(Boolean));
+        saveStoredData("kabanata_tbr", [...tbrSet]);
+      } else {
+        tbrSet = new Set();
+        saveStoredData("kabanata_tbr", []);
+      }
+    } else {
+      tbrSet = new Set();
+      saveStoredData("kabanata_tbr", []);
     }
 
     if (typeof renderTrendingMarquee === "function") renderTrendingMarquee();
     if (typeof filterBooks === "function") filterBooks();
+    if (typeof filterShowcase === "function") {
+      const activePill = document.querySelector(".pub-pill.active");
+      filterShowcase(activePill ? activePill.textContent.trim() : "All", activePill);
+    }
     updateShelfCounter();
   } catch {
     console.warn("Backend offline — running with local starter data.");
+    updateShelfCounter();
   }
 }
 
-/* ==================== 3. PAGE NAVIGATION ==================== */
+/* ==================== 4. AUTH FORMS & PROFILE DROPDOWN ==================== */
+document.getElementById("loginForm")?.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast(data.message || "Login failed.");
+      return;
+    }
+
+    showToast("Welcome back to Kabanata!");
+    window.location.reload();
+  } catch (error) {
+    console.error("Login error:", error);
+    showToast("Unable to connect to the server.");
+  }
+});
+
+function showAuthForm(form) {
+  const loginPanel = document.getElementById("loginPanel");
+  const signupPanel = document.getElementById("signupPanel");
+  if (!loginPanel || !signupPanel) return;
+
+  if (form === "signup") {
+    loginPanel.classList.add("hidden");
+    signupPanel.classList.remove("hidden");
+  } else {
+    signupPanel.classList.add("hidden");
+    loginPanel.classList.remove("hidden");
+  }
+}
+
+document.getElementById("signupForm")?.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  const username = document.getElementById("signupUsername").value.trim();
+  const displayName = document.getElementById("signupDisplayName").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (password !== confirmPassword) {
+    showToast("Passwords do not match.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, displayName, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      showToast(data.message || "Signup failed.");
+      return;
+    }
+
+    showToast("Account created successfully!");
+    document.getElementById("signupForm").reset();
+    showAuthForm("login");
+  } catch (error) {
+    console.error("Signup error:", error);
+    showToast("Unable to connect to the server.");
+  }
+});
+
+function toggleProfileDropdown() {
+  const dropdown = document.getElementById("profileDropdown");
+  const button = document.getElementById("profileMenuButton");
+  if (!dropdown || !button) return;
+
+  dropdown.classList.toggle("hidden");
+  button.setAttribute("aria-expanded", !dropdown.classList.contains("hidden"));
+}
+
+function closeProfileDropdown() {
+  const dropdown = document.getElementById("profileDropdown");
+  const button = document.getElementById("profileMenuButton");
+  if (!dropdown || !button) return;
+
+  dropdown.classList.add("hidden");
+  button.setAttribute("aria-expanded", "false");
+}
+
+async function handleProfileAction(action) {
+  closeProfileDropdown();
+
+  if (action === "login") {
+    switchTab("auth");
+  } else if (action === "signup") {
+    switchTab("auth");
+    showAuthForm("signup");
+  } else if (action === "logout") {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        showToast("Unable to sign out. Please try again.");
+        return;
+      }
+
+      tbrSet.clear();
+      cartList = [];
+      saveStoredData("kabanata_tbr", []);
+      saveStoredData("kabanata_cart", []);
+      showToast("You have successfully signed out!");
+      window.location.reload();
+    } catch (error) {
+      console.error("Logout error:", error);
+      showToast("Unable to connect to the server.");
+    }
+  } else if (action === "delete") {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete your Kabanata account? This action cannot be undone."
+    );
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/delete-account`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        showToast(data.message || "Unable to delete your account.");
+        return;
+      }
+
+      tbrSet.clear();
+      cartList = [];
+      saveStoredData("kabanata_tbr", []);
+      saveStoredData("kabanata_cart", []);
+      showToast("Your account has been successfully deleted.");
+      window.location.reload();
+    } catch (error) {
+      console.error("Delete account error:", error);
+      showToast("Unable to connect to the server.");
+    }
+  }
+}
+
+/* ==================== 5. PAGE & SPA NAVIGATION ==================== */
 const PAGE_ROUTES = {
   home: "index.html",
   explore: "explore.html",
@@ -687,8 +981,74 @@ const PAGE_ROUTES = {
 
 function switchTab(tab) {
   forceHidePopover();
-  const targetUrl = PAGE_ROUTES[tab] || "index.html";
-  window.location.href = targetUrl;
+
+  const views = {
+    home: document.getElementById("view-home"),
+    explore: document.getElementById("view-explore"),
+    blogs: document.getElementById("view-blogs"),
+    events: document.getElementById("view-events"),
+    team: document.getElementById("view-team"),
+    auth: document.getElementById("view-auth"),
+    help: document.getElementById("view-help"),
+    privacy: document.getElementById("view-privacy"),
+  };
+
+  if (views[tab]) {
+    const navHome = document.getElementById("nav-home");
+    const navExplore = document.getElementById("nav-explore");
+    const navBlogs = document.getElementById("nav-blogs");
+    const navEvents = document.getElementById("nav-events");
+
+    Object.values(views).forEach(view => view?.classList.add("hidden"));
+    navHome?.classList.remove("active");
+    navExplore?.classList.remove("active");
+    navBlogs?.classList.remove("active");
+    navEvents?.classList.remove("active");
+
+    views[tab].classList.remove("hidden");
+
+    if (tab === "explore") {
+      navExplore?.classList.add("active");
+      if (typeof filterBooks === "function") filterBooks();
+    } else if (tab === "blogs") {
+      navBlogs?.classList.add("active");
+    } else if (tab === "events") {
+      navEvents?.classList.add("active");
+    } else if (tab === "home") {
+      navHome?.classList.add("active");
+    } else if (tab === "team") {
+      if (typeof renderTeamBooks === "function") renderTeamBooks();
+      document.getElementById("teamOpenBook")?.classList.add("hidden");
+      document.getElementById("teamLanding")?.classList.remove("hidden");
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  if (PAGE_ROUTES[tab]) {
+    window.location.href = PAGE_ROUTES[tab];
+  } else {
+    window.location.href = `index.html#view-${tab}`;
+  }
+}
+
+function showHelp() {
+  if (document.getElementById("view-help")) {
+    history.pushState({ page: "help" }, "", "#view-help");
+    switchTab("help");
+  } else {
+    window.location.href = "index.html#view-help";
+  }
+}
+
+function showAboutUs() {
+  if (document.getElementById("view-team")) {
+    history.pushState({ page: "team" }, "", "#view-team");
+    switchTab("team");
+  } else {
+    window.location.href = "index.html#view-team";
+  }
 }
 
 function exploreAuthorBooks(authorName) {
@@ -696,7 +1056,7 @@ function exploreAuthorBooks(authorName) {
   window.location.href = `explore.html?author=${encodeURIComponent(authorName)}`;
 }
 
-/* ==================== 4. SYNOPSIS SANITIZER, READER REVIEWS & STAR METER ==================== */
+/* ==================== 6. SYNOPSIS SANITIZER, READER REVIEWS & STAR METER ==================== */
 function cleanBookSynopsis(rawText, title, author) {
   if (!rawText || typeof rawText !== "string") {
     return `A compelling read by ${author}, "${title}" invites readers into richly drawn characters, memorable stakes, and themes that spark lively discussion across Kabanata's reading circles.`;
@@ -847,6 +1207,7 @@ function formatBookSynopsisHTML(rawText) {
 }
 
 function renderSynopsisText(element, text) {
+  if (!element) return;
   const isMissing = !text || text === "No available synopsis.";
   element.classList.toggle("empty-synopsis", isMissing);
 
@@ -875,7 +1236,7 @@ function renderStarRating(rating) {
   `;
 }
 
-/* ==================== 5. GLIDE-IN BOOK POPOVER ==================== */
+/* ==================== 7. GLIDE-IN BOOK POPOVER ==================== */
 function showBookPopover(event, bookId) {
   cancelHidePopover();
   const book = getBookById(bookId);
@@ -894,7 +1255,7 @@ function showBookPopover(event, bookId) {
   document.getElementById("popAuthor").textContent = `by ${book.author}`;
   document.getElementById("popRating").innerHTML = `${renderStarRating(book.rating)} <span>(${book.rating})</span>`;
   renderSynopsisText(document.getElementById("popSynopsis"), book.synopsis);
-  document.getElementById("popReviews").innerHTML = book.reviews
+  document.getElementById("popReviews").innerHTML = (book.reviews || [])
     .map(r => `<div class="pop-review-item">${r}</div>`)
     .join("");
 
@@ -921,26 +1282,28 @@ function showBookPopover(event, bookId) {
   const targetRect = event.currentTarget.getBoundingClientRect();
   popover.classList.add("visible");
 
-  const popWidth = 320;
-  const popHeight = popover.offsetHeight || 340;
-  const margin = 14;
+  requestAnimationFrame(() => {
+    const popWidth = popover.offsetWidth || 320;
+    const popHeight = popover.offsetHeight || 340;
+    const margin = 14;
 
-  let left = targetRect.right + margin;
-  if (left + popWidth > window.innerWidth - margin) {
-    left = targetRect.left - popWidth - margin;
-  }
-  if (left < margin) {
-    left = Math.max(margin, Math.min(window.innerWidth - popWidth - margin, targetRect.left));
-  }
+    let left = targetRect.right + margin;
+    if (left + popWidth > window.innerWidth - margin) {
+      left = targetRect.left - popWidth - margin;
+    }
+    if (left < margin) {
+      left = Math.max(margin, Math.min(window.innerWidth - popWidth - margin, targetRect.left));
+    }
 
-  let top = targetRect.top;
-  if (top + popHeight > window.innerHeight - margin) {
-    top = window.innerHeight - popHeight - margin;
-  }
-  if (top < 76) top = 76;
+    let top = targetRect.top;
+    if (top + popHeight > window.innerHeight - margin) {
+      top = window.innerHeight - popHeight - margin;
+    }
+    if (top < 76) top = 76;
 
-  popover.style.left = `${left}px`;
-  popover.style.top = `${top}px`;
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+  });
 
   ensureCleanBookSynopsis(book);
 }
@@ -959,14 +1322,15 @@ function cancelHidePopover() {
 }
 
 function forceHidePopover() {
-  const popover = document.getElementById("book-hover-popover");
-  if (popover) popover.classList.remove("visible");
+  document.getElementById("book-hover-popover")?.classList.remove("visible");
 }
 
 function toggleCurrentPopoverTBR() {
   if (!currentPopoverBookId) return;
   toggleTBR(currentPopoverBookId);
   const tbrBtn = document.getElementById("popTbrBtn");
+  if (!tbrBtn) return;
+
   if (tbrSet.has(currentPopoverBookId)) {
     tbrBtn.textContent = "✓ Saved on TBR Shelf";
     tbrBtn.classList.add("added");
@@ -987,8 +1351,9 @@ function handlePopoverShopAction() {
   }
 }
 
-/* ==================== 6. TBR SHELF, CART & DRAWER ==================== */
+/* ==================== 8. TBR SHELF, CART & DRAWER ==================== */
 async function toggleTBR(bookId) {
+  if (!requireLogin()) return;
   const book = getBookById(bookId);
   if (!book) return;
 
@@ -1007,9 +1372,10 @@ async function toggleTBR(bookId) {
   try {
     await fetch(`${API_BASE_URL}/shelf/toggle`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        userHandle: ACTIVE_USER_HANDLE,
+        userHandle: getActiveReaderHandle(),
         bookSlug: book.id,
         title: book.title,
         author: book.author,
@@ -1022,23 +1388,48 @@ async function toggleTBR(bookId) {
   }
 }
 
-function addToCart(bookId) {
+async function addToCart(bookId) {
+  if (!requireLogin()) return;
   const book = getBookById(bookId);
   if (!book) return;
 
-  if (!cartList.some(item => item.id === bookId)) {
-    cartList.push({ id: book.id, title: book.title, price: book.price });
-    showToast(`Added "${book.title}" (₱${book.price}) to Cart!`);
-  } else {
+  if (cartList.some(item => item.id === bookId)) {
     showToast(`"${book.title}" is already in your Cart.`);
+    return;
   }
 
-  saveStoredData("kabanata_cart", cartList);
-  updateShelfCounter();
+  const payload = {
+    id: book.id,
+    title: book.title,
+    price: book.price ?? 0,
+    image: book.image || ""
+  };
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    cartList.push(payload);
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+    showToast(`Added "${book.title}" (₱${payload.price}) to Cart!`);
+  } catch (err) {
+    console.error("Failed to save cart item:", err);
+    showToast("Could not save item to cart.");
+  }
 }
 
 function openShelfDrawer() {
+  if (!requireLogin()) return;
   const body = document.getElementById("shelfDrawerBody");
+  const overlay = document.getElementById("shelfOverlay");
+  if (!body || !overlay) return;
+
   const tbrBooks = Array.from(tbrSet).map(id => getBookById(id)).filter(Boolean);
   const cartTotal = cartList.reduce((sum, item) => sum + item.price, 0);
 
@@ -1052,7 +1443,7 @@ function openShelfDrawer() {
               <div style="font-weight:700; font-size:0.88rem;">${item.title}</div>
               <div style="font-size:0.8rem; color:var(--spiced-wine);">₱${item.price}.00</div>
             </div>
-            <button class="mini-remove-btn" onclick="removeFromCart('${item.id}')">Remove</button>
+            <button type="button" class="mini-remove-btn" onclick="removeFromCart('${item.id}')">Remove</button>
           </div>
         `).join("")}
       </div>
@@ -1068,21 +1459,54 @@ function openShelfDrawer() {
               <div style="font-weight:700; font-size:0.88rem;">${b.title}</div>
               <div style="font-size:0.78rem; color:var(--text-muted);">by ${b.author}</div>
             </div>
-            <button class="mini-remove-btn" onclick="toggleTBR('${b.id}'); openShelfDrawer();">Remove</button>
+            <button type="button" class="mini-remove-btn" onclick="toggleTBR('${b.id}'); openShelfDrawer();">Remove</button>
           </div>
         `).join("")}
       </div>
     `}
   `;
 
-  document.getElementById("shelfOverlay").classList.add("active");
+  overlay.classList.add("active");
 }
 
-function removeFromCart(id) {
-  cartList = cartList.filter(i => i.id !== id);
-  saveStoredData("kabanata_cart", cartList);
-  updateShelfCounter();
-  openShelfDrawer();
+async function removeFromCart(id) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    cartList = cartList.filter(i => i.id !== id);
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+    openShelfDrawer();
+  } catch (err) {
+    console.error("Failed to remove cart item:", err);
+    showToast("Could not remove item from cart.");
+  }
+}
+
+async function loadCartFromDB() {
+  if (!currentUser) {
+    cartList = [];
+    saveStoredData("kabanata_cart", []);
+    updateShelfCounter();
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/cart`, {
+      credentials: "include"
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    cartList = await res.json();
+    saveStoredData("kabanata_cart", cartList);
+    updateShelfCounter();
+  } catch (err) {
+    console.warn("Could not load cart from SQLite:", err.message);
+  }
 }
 
 function closeShelfDrawer(e) {
@@ -1090,17 +1514,18 @@ function closeShelfDrawer(e) {
 }
 
 function forceCloseShelfDrawer() {
-  document.getElementById("shelfOverlay").classList.remove("active");
+  document.getElementById("shelfOverlay")?.classList.remove("active");
 }
 
-/* ==================== 7. BOOK DETAIL MODAL & CAROUSEL ==================== */
+/* ==================== 9. BOOK DETAIL MODAL & CAROUSEL ==================== */
 let currentModalBookId = null;
 let modalSlides = [];
 let modalSlideIdx = 0;
 
 function openBookModal(bookId) {
   const book = getBookById(bookId);
-  if (!book) return;
+  const overlay = document.getElementById("bookModalOverlay");
+  if (!book || !overlay) return;
 
   forceHidePopover();
   currentModalBookId = bookId;
@@ -1139,7 +1564,7 @@ function openBookModal(bookId) {
   syncModalActionButtons(book);
   renderModalReviews(book);
 
-  document.getElementById("bookModalOverlay").classList.add("active");
+  overlay.classList.add("active");
   syncBodyScrollLock();
 
   ensureCleanBookSynopsis(book);
@@ -1151,6 +1576,7 @@ function renderModalCarousel(book) {
   const captionEl = document.getElementById("modalCarouselCaption");
   const prevBtn = document.getElementById("modalPrevBtn");
   const nextBtn = document.getElementById("modalNextBtn");
+  if (!viewport) return;
 
   const currentSlide = modalSlides[modalSlideIdx];
 
@@ -1171,16 +1597,18 @@ function renderModalCarousel(book) {
   captionEl.textContent = `${currentSlide.caption} (${modalSlideIdx + 1}/${modalSlides.length})`;
 
   const hasMultiple = modalSlides.length > 1;
-  prevBtn.classList.toggle("hidden", !hasMultiple);
-  nextBtn.classList.toggle("hidden", !hasMultiple);
+  prevBtn?.classList.toggle("hidden", !hasMultiple);
+  nextBtn?.classList.toggle("hidden", !hasMultiple);
 
-  dotsContainer.innerHTML = hasMultiple
-    ? modalSlides.map((_, idx) => `
-        <button class="carousel-dot ${idx === modalSlideIdx ? 'active' : ''}"
-                onclick="goToModalSlide(${idx})"
-                aria-label="Slide ${idx + 1}"></button>
-      `).join("")
-    : "";
+  if (dotsContainer) {
+    dotsContainer.innerHTML = hasMultiple
+      ? modalSlides.map((_, idx) => `
+          <button class="carousel-dot ${idx === modalSlideIdx ? 'active' : ''}"
+                  onclick="goToModalSlide(${idx})"
+                  aria-label="Slide ${idx + 1}"></button>
+        `).join("")
+      : "";
+  }
 }
 
 function stepModalCarousel(delta) {
@@ -1197,23 +1625,27 @@ function goToModalSlide(index) {
 
 function syncModalActionButtons(book) {
   const tbrBtn = document.getElementById("modalTbrBtn");
-  if (tbrSet.has(book.id)) {
-    tbrBtn.textContent = "✓ Saved on TBR Shelf";
-    tbrBtn.classList.add("added");
-  } else {
-    tbrBtn.textContent = "+ Add to TBR Shelf";
-    tbrBtn.classList.remove("added");
+  if (tbrBtn) {
+    if (tbrSet.has(book.id)) {
+      tbrBtn.textContent = "✓ Saved on TBR Shelf";
+      tbrBtn.classList.add("added");
+    } else {
+      tbrBtn.textContent = "+ Add to TBR Shelf";
+      tbrBtn.classList.remove("added");
+    }
   }
 
   const shopBtn = document.getElementById("modalShopBtn");
-  if (book.marketType === "sale") {
-    shopBtn.textContent = `Buy ₱${book.price}`;
-    shopBtn.style.display = "inline-block";
-  } else if (book.marketType === "swap") {
-    shopBtn.textContent = "Propose Swap";
-    shopBtn.style.display = "inline-block";
-  } else {
-    shopBtn.style.display = "none";
+  if (shopBtn) {
+    if (book.marketType === "sale") {
+      shopBtn.textContent = `Buy ₱${book.price}`;
+      shopBtn.style.display = "inline-block";
+    } else if (book.marketType === "swap") {
+      shopBtn.textContent = "Propose Swap";
+      shopBtn.style.display = "inline-block";
+    } else {
+      shopBtn.style.display = "none";
+    }
   }
 }
 
@@ -1238,6 +1670,8 @@ function handleModalShopAction() {
 function renderModalReviews(book) {
   const listEl = document.getElementById("modalReviewsList");
   const countEl = document.getElementById("modalReviewCount");
+  if (!listEl || !countEl) return;
+
   const reviews = book.reviews || [];
   countEl.textContent = reviews.length;
 
@@ -1253,7 +1687,9 @@ async function submitBookReview(event) {
   if (!book) return;
 
   const rawHandle = document.getElementById("reviewHandleInput").value.trim();
-  const handle = rawHandle ? (rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`) : "@kabanata_reader";
+  const handle = rawHandle
+    ? (rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`)
+    : getActiveReaderHandle();
   const starsCount = Number(document.getElementById("reviewRatingSelect").value);
   const comment = document.getElementById("reviewTextInput").value.trim();
   if (!comment) return;
@@ -1264,6 +1700,7 @@ async function submitBookReview(event) {
   try {
     await fetch(`${API_BASE_URL}/reviews`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         bookSlug: book.id,
@@ -1293,44 +1730,11 @@ function closeBookModal(event) {
 }
 
 function forceCloseBookModal() {
-  const overlay = document.getElementById("bookModalOverlay");
-  if (overlay) overlay.classList.remove("active");
+  document.getElementById("bookModalOverlay")?.classList.remove("active");
   syncBodyScrollLock();
 }
 
-/* ==================== 8. SHARED KEYBOARD & STARTUP ==================== */
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    forceCloseBookModal();
-    if (typeof closeEventModal === "function") {
-      closeEventModal("meetupModalBackdrop");
-      closeEventModal("pinEventModalBackdrop");
-      closeEventModal("liveFloorModalBackdrop");
-      closeEventModal("polaroidGalleryModalBackdrop");
-    }
-  }
-});
-
-document.addEventListener("DOMContentLoaded", () => {
-  updateShelfCounter();
-  syncWithBackend();
-});
-
-/* ==========================================================================
-   SHARED KABANATA READER PROFILE STATE (Syncs Navbar + Blogs + Future Login)
-   ========================================================================== */
-const KABANATA_USER_STORAGE_KEY = "kabanata_active_reader_profile_v1";
-
-const DEFAULT_KABANATA_USER = {
-  displayName: "Kabanata Reader",
-  handle: "@kabanata_reader",
-  title: "Bibliophile",
-  bio: "Panitikan Chronicler",
-  followers: 128,
-  avatarUrl: null,
-  avatarBg: "#5E2724"
-};
-
+/* ==================== 10. READER PROFILE SYNC & STARTUP ==================== */
 function getKabanataUserInitials(displayName) {
   const words = String(displayName || "KR")
     .trim()
@@ -1339,20 +1743,6 @@ function getKabanataUserInitials(displayName) {
   if (!words.length) return "KR";
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
-}
-
-function getKabanataUser() {
-  try {
-    const raw = localStorage.getItem(KABANATA_USER_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_KABANATA_USER };
-    const parsed = JSON.parse(raw);
-    return {
-      ...DEFAULT_KABANATA_USER,
-      ...(parsed && typeof parsed === "object" ? parsed : {})
-    };
-  } catch (_) {
-    return { ...DEFAULT_KABANATA_USER };
-  }
 }
 
 function saveKabanataUser(updates) {
@@ -1385,7 +1775,6 @@ function syncNavbarUserAvatar(userObj = null) {
   const user = userObj || getKabanataUser();
   const initials = getKabanataUserInitials(user.displayName);
 
-  // Targets the circular user badge next to Shelf & Cart across all pages
   const navBadges = document.querySelectorAll(
     ".nav-profile-btn, .user-avatar-btn, .nav-user-avatar, header .avatar-circle, nav .avatar-circle, [data-nav-user-avatar]"
   );
@@ -1414,8 +1803,510 @@ function syncNavbarUserAvatar(userObj = null) {
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => syncNavbarUserAvatar());
-} else {
-  syncNavbarUserAvatar();
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    forceCloseBookModal();
+    if (typeof closeEventModal === "function") {
+      closeEventModal("meetupModalBackdrop");
+      closeEventModal("pinEventModalBackdrop");
+      closeEventModal("liveFloorModalBackdrop");
+      closeEventModal("polaroidGalleryModalBackdrop");
+    }
+  }
+});
+
+/* ==========================================================================
+   11. NOTIFICATION BELL SYSTEM (Unified across all Kabanata pages)
+   ========================================================================== */
+const NOTIF_STORAGE_KEY = "kabanata_notifications_v1";
+
+const LEGACY_BUILTIN_IDS = new Set([
+  "notif-swap-1",
+  "notif-circle-1",
+  "notif-release-1"
+]);
+
+function loadNotifications() {
+  try {
+    const raw = localStorage.getItem(NOTIF_STORAGE_KEY);
+    if (!raw) return [];
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const cleaned = parsed.filter(item => item && !LEGACY_BUILTIN_IDS.has(item.id));
+    if (cleaned.length !== parsed.length) {
+      saveNotifications(cleaned);
+    }
+    return cleaned;
+  } catch {
+    return [];
+  }
 }
+
+function saveNotifications(list) {
+  try {
+    localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+  } catch (err) {
+    console.warn("Could not save notifications:", err);
+  }
+}
+
+function findNavbarBellElements() {
+  const explicitBtn = document.getElementById("notifBellBtn");
+  if (explicitBtn) {
+    return {
+      btn: explicitBtn,
+      badge: document.getElementById("notifBadge") || explicitBtn.querySelector("span")
+    };
+  }
+
+  const headerButtons = Array.from(document.querySelectorAll("header button, nav button"));
+  const bellBtn = headerButtons.find(btn => {
+    if (btn.id === "profileMenuButton" || btn.id === "shelfBtn") return false;
+    const label = (btn.getAttribute("aria-label") || btn.title || btn.textContent || "").toLowerCase();
+    const hasBellIcon = btn.querySelector("svg") !== null || label.includes("🔔") || label.includes("notif");
+    const isCompact = btn.offsetWidth > 0 && btn.offsetWidth <= 64;
+    return hasBellIcon && isCompact;
+  });
+
+  if (!bellBtn) return { btn: null, badge: null };
+  const badge = bellBtn.querySelector("span, .badge, .notif-badge") || null;
+  return { btn: bellBtn, badge };
+}
+
+function updateNotificationBadge() {
+  const { btn, badge } = findNavbarBellElements();
+  if (!btn) return;
+
+  const list = loadNotifications();
+  const unreadCount = list.filter(n => n.unread).length;
+
+  if (badge) {
+    badge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+    badge.style.display = unreadCount > 0 ? "" : "none";
+  }
+}
+
+function ensureNotificationPopover() {
+  let popover = document.getElementById("kabanataNotifPopover");
+  if (popover) return popover;
+
+  popover = document.createElement("div");
+  popover.id = "kabanataNotifPopover";
+  popover.className = "notif-popover hidden";
+  popover.setAttribute("role", "dialog");
+  popover.setAttribute("aria-label", "Notifications");
+  document.body.appendChild(popover);
+  return popover;
+}
+
+function renderNotificationPopover() {
+  const popover = ensureNotificationPopover();
+  const list = loadNotifications();
+  const unreadCount = list.filter(n => n.unread).length;
+
+  popover.innerHTML = `
+    <div class="notif-popover-header">
+      <div>
+        <strong>Notifications</strong>
+        ${unreadCount > 0 ? `<span class="notif-unread-pill">${unreadCount} new</span>` : ""}
+      </div>
+      <div class="notif-header-actions">
+        ${unreadCount > 0 ? `<button type="button" class="notif-text-btn" onclick="markAllNotificationsRead()">Mark all read</button>` : ""}
+        ${list.length > 0 ? `<button type="button" class="notif-text-btn muted" onclick="clearAllNotifications()">Clear</button>` : ""}
+      </div>
+    </div>
+
+    <div class="notif-popover-list">
+      ${list.length === 0
+        ? `<div class="notif-empty">You're all caught up! No new notifications.</div>`
+        : list.map(item => `
+            <button type="button"
+                    class="notif-item ${item.unread ? "unread" : ""}"
+                    onclick="handleNotificationClick('${item.id}')">
+              <span class="notif-item-icon">${item.icon || "📖"}</span>
+              <div class="notif-item-body">
+                <div class="notif-item-title-row">
+                  <span class="notif-item-title">${item.title}</span>
+                  ${item.unread ? `<span class="notif-dot" aria-label="Unread"></span>` : ""}
+                </div>
+                <p class="notif-item-msg">${item.message}</p>
+                <span class="notif-item-time">${item.time}</span>
+              </div>
+            </button>
+          `).join("")
+      }
+    </div>
+  `;
+}
+
+function toggleNotificationDropdown(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+  }
+
+  if (typeof closeProfileDropdown === "function") {
+    closeProfileDropdown();
+  }
+
+  const popover = ensureNotificationPopover();
+  const isHidden = popover.classList.contains("hidden");
+
+  if (!isHidden) {
+    closeNotificationDropdown();
+    return;
+  }
+
+  renderNotificationPopover();
+  popover.classList.remove("hidden");
+
+  const { btn } = findNavbarBellElements();
+  if (btn) {
+    btn.setAttribute("aria-expanded", "true");
+    const rect = btn.getBoundingClientRect();
+    const popWidth = Math.min(360, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(window.innerWidth - popWidth - 12, rect.right - popWidth));
+    popover.style.width = `${popWidth}px`;
+    popover.style.top = `${rect.bottom + 10}px`;
+    popover.style.left = `${left}px`;
+  }
+}
+
+function closeNotificationDropdown() {
+  const popover = document.getElementById("kabanataNotifPopover");
+  if (popover) popover.classList.add("hidden");
+
+  const { btn } = findNavbarBellElements();
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function handleNotificationClick(id) {
+  const list = loadNotifications();
+  const target = list.find(n => n.id === id);
+  if (!target) return;
+
+  target.unread = false;
+  saveNotifications(list);
+  updateNotificationBadge();
+  closeNotificationDropdown();
+
+  if (target.action === "shelf" && typeof openShelfDrawer === "function") {
+    openShelfDrawer();
+  } else if (target.targetUrl && !window.location.pathname.endsWith(target.targetUrl)) {
+    window.location.href = target.targetUrl;
+  }
+}
+
+function markAllNotificationsRead() {
+  const list = loadNotifications().map(n => ({ ...n, unread: false }));
+  saveNotifications(list);
+  updateNotificationBadge();
+  renderNotificationPopover();
+}
+
+function clearAllNotifications() {
+  saveNotifications([]);
+  updateNotificationBadge();
+  renderNotificationPopover();
+}
+
+let _lastNotifSig = "";
+let _lastNotifAt = 0;
+
+function pushKabanataNotification({ type = "info", icon = "🔔", title, message, targetUrl = "", action = "" }) {
+  if (!title || !message) return;
+
+  const sig = `${type}|${title}|${message}`;
+  const now = Date.now();
+  if (sig === _lastNotifSig && now - _lastNotifAt < 2000) return;
+  _lastNotifSig = sig;
+  _lastNotifAt = now;
+
+  const list = loadNotifications();
+  list.unshift({
+    id: `notif-${now}-${Math.random().toString(36).slice(2, 6)}`,
+    type,
+    icon,
+    title,
+    message,
+    time: "Just now",
+    unread: true,
+    targetUrl,
+    action
+  });
+  saveNotifications(list);
+  updateNotificationBadge();
+
+  const popover = document.getElementById("kabanataNotifPopover");
+  if (popover && !popover.classList.contains("hidden")) {
+    renderNotificationPopover();
+  }
+}
+
+window.pushKabanataNotification = pushKabanataNotification;
+window.toggleNotificationDropdown = toggleNotificationDropdown;
+
+function attachNotificationActivityHooks() {
+  // 1. TBR Shelf additions
+  if (typeof window.toggleTBR === "function" && !window.toggleTBR._notifWrapped) {
+    const origToggleTBR = window.toggleTBR;
+    window.toggleTBR = async function (bookId) {
+      const wasSaved = typeof tbrSet !== "undefined" && tbrSet.has(bookId);
+      await origToggleTBR.apply(this, arguments);
+      const isNowSaved = typeof tbrSet !== "undefined" && tbrSet.has(bookId);
+
+      if (!wasSaved && isNowSaved && typeof getBookById === "function") {
+        const book = getBookById(bookId);
+        if (book) {
+          pushKabanataNotification({
+            type: "tbr",
+            icon: "🔖",
+            title: "Added to TBR Shelf",
+            message: `"${book.title}" is now saved on your To-Be-Read shelf.`,
+            action: "shelf"
+          });
+        }
+      }
+    };
+    window.toggleTBR._notifWrapped = true;
+  }
+
+  // 2. Shopping Cart additions
+  if (typeof window.addToCart === "function" && !window.addToCart._notifWrapped) {
+    const origAddToCart = window.addToCart;
+    window.addToCart = async function (bookId) {
+      const prevLen = Array.isArray(cartList) ? cartList.length : 0;
+      await origAddToCart.apply(this, arguments);
+
+      if (Array.isArray(cartList) && cartList.length > prevLen && typeof getBookById === "function") {
+        const book = getBookById(bookId);
+        if (book) {
+          pushKabanataNotification({
+            type: "cart",
+            icon: "🛒",
+            title: "Book Added to Cart",
+            message: `"${book.title}" (₱${book.price ?? 0}) is ready in your cart.`,
+            action: "shelf"
+          });
+        }
+      }
+    };
+    window.addToCart._notifWrapped = true;
+  }
+
+  // 3. Book Review submissions
+  if (typeof window.submitBookReview === "function" && !window.submitBookReview._notifWrapped) {
+    const origSubmitReview = window.submitBookReview;
+    window.submitBookReview = async function (event) {
+      const bookId = typeof currentModalBookId !== "undefined" ? currentModalBookId : null;
+      const commentText = document.getElementById("reviewTextInput")?.value?.trim();
+      await origSubmitReview.apply(this, arguments);
+
+      if (bookId && commentText && typeof getBookById === "function") {
+        const book = getBookById(bookId);
+        if (book) {
+          pushKabanataNotification({
+            type: "review",
+            icon: "⭐",
+            title: "Book Review Published",
+            message: `Your review on "${book.title}" is now live.`,
+            targetUrl: "explore.html"
+          });
+        }
+      }
+    };
+    window.submitBookReview._notifWrapped = true;
+  }
+
+  // 4. Button clicks across tabs: Propose Swap & Events RSVP / Check-In
+  if (!document.body.dataset.actionNotifHooked) {
+    document.body.dataset.actionNotifHooked = "true";
+    document.addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      const beforeText = btn.textContent.trim().toLowerCase();
+
+      if (beforeText.includes("propose swap")) {
+        const card = btn.closest(".book-card, .modal-content, #book-hover-popover");
+        const title =
+          card?.querySelector(".book-title, #modalBookTitle, #popTitle")?.textContent?.trim() ||
+          "a pre-loved book";
+        pushKabanataNotification({
+          type: "swap",
+          icon: "🔄",
+          title: "Swap Proposal Sent",
+          message: `Your swap request for ${title} has been sent to the reader.`,
+          targetUrl: "explore.html"
+        });
+        return;
+      }
+
+      if (window.location.pathname.includes("events") && !beforeText.includes("checked in") && !beforeText.includes("going")) {
+        setTimeout(() => {
+          const afterText = btn.textContent.trim().toLowerCase();
+          if (afterText.includes("checked in") || afterText.includes("going") || afterText.includes("rsvp'd")) {
+            const card = btn.closest("article, .event-card, .pin-card, div[class*='card']");
+            const eventTitle =
+              card?.querySelector("h2, h3, h4, .event-title")?.textContent?.trim() ||
+              "Community Gathering";
+            pushKabanataNotification({
+              type: "event",
+              icon: "✅",
+              title: "Event RSVP Confirmed",
+              message: `You checked in as Going for "${eventTitle}".`,
+              targetUrl: "events.html"
+            });
+          }
+        }, 60);
+      }
+    }, true);
+  }
+
+  // 5. Capture form submissions (Pin Event, Create Blog Post, Blog Reply, Checkout)
+  if (!document.body.dataset.formNotifHooked) {
+    document.body.dataset.formNotifHooked = "true";
+    document.addEventListener("submit", (event) => {
+      const form = event.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (form.id === "loginForm" || form.id === "signupForm" || form.id === "bookReviewForm") return;
+
+      const page = window.location.pathname.toLowerCase();
+      const textInputs = Array.from(form.querySelectorAll("input[type='text'], input:not([type]), textarea"))
+        .map(el => el.value.trim())
+        .filter(Boolean);
+
+      if (page.includes("events") && textInputs.length > 0) {
+        pushKabanataNotification({
+          type: "event",
+          icon: "📌",
+          title: "Event Pinned to Corkboard",
+          message: `"${textInputs[0]}" was added to Literary Gatherings.`,
+          targetUrl: "events.html"
+        });
+      } else if (page.includes("blogs") && textInputs.length > 0) {
+        const isReply = textInputs.length === 1 && form.closest(".reply-form, .thread-replies, article, .post-card");
+        pushKabanataNotification({
+          type: "circle",
+          icon: isReply ? "💬" : "📝",
+          title: isReply ? "Reply Posted in Reading Circle" : "New Thread Published",
+          message: `"${textInputs[0].slice(0, 70)}" is now live in Reading Circles.`,
+          targetUrl: "blogs.html"
+        });
+      } else if (page.includes("checkout")) {
+        pushKabanataNotification({
+          type: "order",
+          icon: "📦",
+          title: "Order Confirmed",
+          message: "Thank you! Your Kabanata order has been placed.",
+          targetUrl: "index.html"
+        });
+      }
+    }, true);
+  }
+
+  // 6. Backend API POST observer
+  if (typeof window.fetch === "function" && !window.fetch._kabanataNotifWrapped) {
+    const origFetch = window.fetch;
+    window.fetch = async function (input, init) {
+      const response = await origFetch.apply(this, arguments);
+
+      try {
+        const method = (init?.method || "GET").toUpperCase();
+        const url = typeof input === "string" ? input : input?.url || "";
+
+        if (response.ok && method === "POST") {
+          const bodyData = typeof init?.body === "string" ? JSON.parse(init.body) : {};
+
+          if (/\/api\/blogs\/[^/]+\/replies\/?$/i.test(url)) {
+            pushKabanataNotification({
+              type: "circle",
+              icon: "💬",
+              title: "Reply Posted in Reading Circle",
+              message: `"${(bodyData.text || "New comment").slice(0, 70)}" is now live in Reading Circles.`,
+              targetUrl: "blogs.html"
+            });
+          } else if (/\/api\/blogs\/?$/i.test(url)) {
+            pushKabanataNotification({
+              type: "circle",
+              icon: "📝",
+              title: "New Thread Published",
+              message: `"${(bodyData.title || "New discussion").slice(0, 70)}" is now live in Reading Circles.`,
+              targetUrl: "blogs.html"
+            });
+          } else if (/\/api\/events\/?$/i.test(url)) {
+            pushKabanataNotification({
+              type: "event",
+              icon: "📌",
+              title: "Event Pinned to Corkboard",
+              message: `"${bodyData.title || "Community Gathering"}" was added to Literary Gatherings.`,
+              targetUrl: "events.html"
+            });
+          }
+        }
+      } catch {
+        // Ignore non-JSON payloads
+      }
+
+      return response;
+    };
+    window.fetch._kabanataNotifWrapped = true;
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const popover = document.getElementById("kabanataNotifPopover");
+  const { btn } = findNavbarBellElements();
+  if (!popover || popover.classList.contains("hidden")) return;
+
+  if (!popover.contains(event.target) && (!btn || !btn.contains(event.target))) {
+    closeNotificationDropdown();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeNotificationDropdown();
+  }
+});
+
+/* ==================== 12. SINGLE UNIFIED STARTUP ==================== */
+document.addEventListener("DOMContentLoaded", async () => {
+  updateShelfCounter();
+
+  const { btn } = findNavbarBellElements();
+  if (btn && !btn.dataset.notifBound) {
+    btn.dataset.notifBound = "true";
+    btn.setAttribute("aria-haspopup", "true");
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", toggleNotificationDropdown, true);
+  }
+  attachNotificationActivityHooks();
+  updateNotificationBadge();
+
+  await loadCurrentUser();
+  syncNavbarUserAvatar();
+  await loadCartFromDB();
+  await syncWithBackend();
+
+  const hashTab = window.location.hash.replace(/^#(?:view-)?/, "");
+  if (hashTab && document.getElementById(`view-${hashTab}`)) {
+    switchTab(hashTab);
+  }
+});
+
+window.addEventListener("popstate", (event) => {
+  const page = event.state?.page;
+  if (!page) return;
+
+  if (page === "team") {
+    switchTab("team");
+    if (typeof renderTeamBooks === "function") renderTeamBooks();
+    document.getElementById("teamOpenBook")?.classList.add("hidden");
+    document.getElementById("teamLanding")?.classList.remove("hidden");
+  } else {
+    switchTab(page);
+  }
+});
