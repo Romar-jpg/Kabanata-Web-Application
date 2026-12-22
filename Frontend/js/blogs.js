@@ -3,6 +3,22 @@
    Page-specific interactions for blogs.html (inherits shared.js helpers)
    ========================================================================== */
 
+function checkBlogsLogin() {
+  if (typeof requireLogin === "function" && !requireLogin()) {
+    return false;
+  }
+  return true;
+}
+
+function escapeShelfHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /* ==========================================================================
    1. READER PROFILE CARD RENDERING & EDITOR MODAL
    ========================================================================== */
@@ -121,8 +137,8 @@ function renderSidebarReaderProfile() {
 
     if (user.avatarUrl) {
       const currentImg = avatarEl.querySelector("img.sidebar-avatar-photo");
-      if (!currentImg || currentImg.src !== user.avatarUrl) {
-        avatarEl.innerHTML = `<img src="${user.avatarUrl}" alt="${user.displayName}" class="sidebar-avatar-photo" />`;
+      if (!currentImg || currentImg.getAttribute("src") !== user.avatarUrl) {
+        avatarEl.innerHTML = `<img src="${escapeShelfHtml(user.avatarUrl)}" alt="${escapeShelfHtml(user.displayName)}" class="sidebar-avatar-photo" />`;
       }
       avatarEl.style.padding = "0";
       avatarEl.style.overflow = "hidden";
@@ -194,6 +210,8 @@ function renderSidebarReaderProfile() {
 }
 
 function openEditReaderProfileModal() {
+  if (!checkBlogsLogin()) return;
+
   const user = getKabanataUser();
   const backdrop = document.getElementById("editReaderProfileModalBackdrop");
   if (!backdrop) return;
@@ -295,7 +313,7 @@ function refreshReaderProfilePreview() {
   const previewAvatar = document.getElementById("editProfilePreviewAvatar");
   if (previewAvatar) {
     if (pendingProfileAvatarUrl) {
-      previewAvatar.innerHTML = `<img src="${pendingProfileAvatarUrl}" alt="${rawName}" class="sidebar-avatar-photo" />`;
+      previewAvatar.innerHTML = `<img src="${escapeShelfHtml(pendingProfileAvatarUrl)}" alt="${escapeShelfHtml(rawName)}" class="sidebar-avatar-photo" />`;
       previewAvatar.style.padding = "0";
       previewAvatar.style.overflow = "hidden";
     } else {
@@ -313,6 +331,7 @@ function refreshReaderProfilePreview() {
 
 function submitReaderProfileChanges(e) {
   e.preventDefault();
+  if (!checkBlogsLogin()) return;
 
   const prevUser = getKabanataUser();
   const displayName =
@@ -351,8 +370,8 @@ function submitReaderProfileChanges(e) {
     } catch (_) {}
   }
 
-  renderSidebarReaderProfile();
   closeEditReaderProfileModal();
+  runAllBlogEnhancements();
 
   if (typeof showToast === "function") {
     showToast(`🪪 Updated reader profile to ${updatedUser.displayName} (${updatedUser.handle})!`);
@@ -477,7 +496,11 @@ function loadDigitalBookshelvesState() {
 function saveDigitalBookshelvesState(state) {
   try {
     localStorage.setItem(DIGITAL_BOOKSHELVES_KEY, JSON.stringify(state));
-  } catch (_) {}
+  } catch (_) {
+    if (typeof showToast === "function") {
+      showToast("⚠️ Browser storage is full—some shelf updates could not be saved.");
+    }
+  }
 }
 
 function getDigitalBookshelfItems() {
@@ -520,14 +543,6 @@ function getBookMonogram(title) {
     .filter((w) => !["si", "ang", "ng", "sa", "the", "a", "an"].includes(w.toLowerCase()));
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
   return (words[0] || "BK").slice(0, 2).toUpperCase();
-}
-
-function escapeShelfHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 function ensureAddBookshelfModal() {
@@ -641,6 +656,8 @@ function ensureAddBookshelfModal() {
 }
 
 function openAddBookshelfModal(defaultShelf) {
+  if (!checkBlogsLogin()) return;
+
   ensureAddBookshelfModal();
   const backdrop = document.getElementById("addBookshelfModalBackdrop");
   const form = document.getElementById("addBookshelfModalForm");
@@ -669,6 +686,8 @@ function closeAddBookshelfModal() {
 }
 
 function handleBookshelfAction(action, bookId) {
+  if (!checkBlogsLogin()) return;
+
   const state = loadDigitalBookshelvesState();
   const list = state[activeBookshelfTab] || [];
   const idx = list.findIndex((b) => b.id === bookId);
@@ -717,6 +736,7 @@ function handleBookshelfAction(action, bookId) {
 }
 
 function handleMoveBookShelf(bookId, targetShelf) {
+  if (!checkBlogsLogin()) return;
   if (!targetShelf || targetShelf === activeBookshelfTab) return;
 
   const state = loadDigitalBookshelvesState();
@@ -741,6 +761,8 @@ function handleMoveBookShelf(bookId, targetShelf) {
 }
 
 function openWritePostWithTaggedBook(bookTitle) {
+  if (!checkBlogsLogin()) return;
+
   const writeBtn =
     document.querySelector(
       '#openWritePostModalBtn, #writePostBtn, #createPostBtn, [data-modal="writePost"], [data-target*="writePost" i]'
@@ -1115,6 +1137,8 @@ if (!window.__kabanataBookshelfDelegationBound) {
       e.preventDefault();
       e.stopImmediatePropagation();
 
+      if (!checkBlogsLogin()) return;
+
       const title = document.getElementById("shelfBookTitleInput")?.value.trim() || "";
       const author = document.getElementById("shelfBookAuthorInput")?.value.trim() || "Unknown Author";
       const targetShelf = document.getElementById("shelfTargetSelect")?.value || "Reading";
@@ -1385,6 +1409,8 @@ function bindReadingCircleNewButton() {
 }
 
 function openCreateReadingCircleModal() {
+  if (!checkBlogsLogin()) return;
+
   ensureCreateReadingCircleModal();
   const backdrop = document.getElementById("createReadingCircleModalBackdrop");
   const form = document.getElementById("createReadingCircleForm");
@@ -1437,6 +1463,7 @@ function refreshCreateCirclePreview() {
 
 function submitCreateReadingCircleModal(e) {
   e.preventDefault();
+  if (!checkBlogsLogin()) return;
 
   const rawName = document.getElementById("newCircleNameInput")?.value || "";
   const circleHandle = formatReadingCircleHandle(rawName);
@@ -1569,7 +1596,6 @@ function attachRichTextToolbarToComposer(postForm) {
 }
 
 function formatNativePostReaderModal() {
-  // Find all open modals/dialogs on the page
   const modalCandidates = Array.from(
     document.querySelectorAll(
       '[role="dialog"], [aria-modal="true"], [id*="Modal" i], [id*="modal" i], [class*="modal" i]'
@@ -1580,7 +1606,6 @@ function formatNativePostReaderModal() {
     return style.display !== "none" && style.visibility !== "hidden" && el.offsetHeight > 0;
   });
 
-  // Fallback: also include the container around "Nested Community Replies" if custom class names are used
   const repliesNode = Array.from(document.querySelectorAll("h1, h2, h3, h4, strong, div, p")).find(
     (el) => /Nested Community Replies/i.test(el.textContent) && el.textContent.length < 60
   );
@@ -1596,10 +1621,8 @@ function formatNativePostReaderModal() {
   }
 
   modalCandidates.forEach((modalScope) => {
-    // Target any element inside the modal whose text contains **bold**, *italic*, or __underline__
     Array.from(modalScope.querySelectorAll("p, div, span, blockquote, li")).forEach((el) => {
       if (el.closest("button, input, textarea, form, select, .kabanata-rich-toolbar")) return;
-      // Skip wrapper containers that have block children; only format the actual text-holding element
       if (el.querySelector("p, div, h1, h2, h3, h4, form, button, input, textarea")) return;
 
       const rawText = el.textContent;
@@ -1620,15 +1643,6 @@ if (!window.__kabanataNativeModalFormatBound) {
     formatNativePostReaderModal();
     requestAnimationFrame(formatNativePostReaderModal);
     setTimeout(formatNativePostReaderModal, 50);
-  });
-}
-
-
-if (!window.__kabanataNativeModalFormatBound) {
-  window.__kabanataNativeModalFormatBound = true;
-  document.addEventListener("click", () => {
-    setTimeout(formatNativePostReaderModal, 20);
-    setTimeout(formatNativePostReaderModal, 100);
   });
 }
 
@@ -1695,7 +1709,7 @@ function setupWritePostEnhancements() {
       shelvedBooks
         .map(
           (b) =>
-            `<option value="${b.title.replace(/"/g, "&quot;")}">[${b.shelf}] ${b.title}${b.author ? ` — ${b.author}` : ""}</option>`
+            `<option value="${escapeShelfHtml(b.title)}">[${escapeShelfHtml(b.shelf)}] ${escapeShelfHtml(b.title)}${b.author ? ` — ${escapeShelfHtml(b.author)}` : ""}</option>`
         )
         .join("");
 
@@ -1786,7 +1800,7 @@ function enhanceBlogFeedCards() {
     if (filterBanner.dataset.activeCircle !== activeCircleFilter) {
       filterBanner.dataset.activeCircle = activeCircleFilter;
       filterBanner.innerHTML = `
-        <span>📌 Filtering feed by <strong>${activeCircleFilter}</strong></span>
+        <span>📌 Filtering feed by <strong>${escapeShelfHtml(activeCircleFilter)}</strong></span>
         <button type="button" class="clear-circle-filter-btn" onclick="clearReadingCircleFilter()">
           Show All Circles ✕
         </button>
@@ -1839,7 +1853,7 @@ function enhanceBlogFeedCards() {
       }
       if (bookBadge && bookBadge.dataset.book !== savedMeta.taggedBook) {
         bookBadge.dataset.book = savedMeta.taggedBook;
-        bookBadge.innerHTML = `📖 <span>Shelved Book:</span> <strong>${savedMeta.taggedBook}</strong>`;
+        bookBadge.innerHTML = `📖 <span>Shelved Book:</span> <strong>${escapeShelfHtml(savedMeta.taggedBook)}</strong>`;
       }
     }
 
@@ -1847,7 +1861,6 @@ function enhanceBlogFeedCards() {
 
     const hasSpoilerTag = Boolean(savedMeta.isSpoiler) || /\[spoiler\]/i.test(rawTitle);
 
-    // Find the actual body excerpt (must come AFTER the title and NOT be metadata/buttons)
     const allCardEls = Array.from(card.querySelectorAll("p, div, span, .post-excerpt, .post-snippet, .blog-excerpt"));
     const titleIndex = titleEl ? allCardEls.indexOf(titleEl) : -1;
 
@@ -1953,7 +1966,7 @@ function enhanceBlogFeedCards() {
     if (emptyCircleEl.dataset.circle !== activeCircleFilter) {
       emptyCircleEl.dataset.circle = activeCircleFilter;
       emptyCircleEl.innerHTML = `
-        <p>No posts found in <strong>${activeCircleFilter}</strong> under this tab yet.</p>
+        <p>No posts found in <strong>${escapeShelfHtml(activeCircleFilter)}</strong> under this tab yet.</p>
         <button type="button" class="clear-circle-filter-btn" onclick="clearReadingCircleFilter()">
           View All Reading Circles
         </button>
@@ -1963,7 +1976,6 @@ function enhanceBlogFeedCards() {
     emptyCircleEl.style.display = "none";
   }
 }
-
 
 function syncLiveReaderStats() {
   const user = typeof getKabanataUser === "function" ? getKabanataUser() : null;
@@ -2267,6 +2279,12 @@ function setupLetterboxModalEnhancements() {
     letterForm.dataset.letterboxEnhancedBound = "true";
 
     const validateAndFormatLetter = (e) => {
+      if (!checkBlogsLogin()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+
       const textFields = Array.from(modalRoot.querySelectorAll("input[type='text'], textarea"));
       const combinedText = textFields.map((f) => f.value || "").join(" ");
 
@@ -2608,7 +2626,7 @@ function setupLiveChatterEnhancements() {
       const circleMatch = text.match(/r\/[A-Za-z0-9_]+/);
       const authorMatch = text.match(/@[A-Za-z0-9_]+/);
       const upvotesMatch = text.match(/(\d+)\s*Upvotes?/i);
-      const repliesMatch = text.match(/(\d+)\s*Repl(?:y|ies)/i);
+      const repliesMatch = text.match(/(\d+)\s*(?:Repl(?:y|ies)|Comments)/i);
 
       const titleEl =
         card.querySelector("h1, h2, h3, h4, .post-title, .blog-title") ||
@@ -3302,6 +3320,8 @@ function openSeededPostReaderModal(post) {
   const replyForm = document.getElementById("seededPostReplyForm");
   replyForm.onsubmit = (e) => {
     e.preventDefault();
+    if (!checkBlogsLogin()) return;
+
     const inp = document.getElementById("seededPostReplyInput");
     const text = inp?.value.trim();
     if (!text) return;
@@ -3318,6 +3338,7 @@ function openSeededPostReaderModal(post) {
     inp.value = "";
     openSeededPostReaderModal(post);
     runAllBlogEnhancements();
+    sendBlogReplyToBackend(post.id, text, handle);
   };
 
   backdrop.classList.add("open");
@@ -3522,12 +3543,15 @@ function populateRichCommunityFeed() {
       upvoteBtn.onclick = (e) => {
         e.preventDefault();
         e.stopPropagation();
+        if (!checkBlogsLogin()) return;
+
         const latest = loadSeededFeedInteractions();
         latest[post.id] = latest[post.id] || {};
         latest[post.id].upvoted = !latest[post.id].upvoted;
         saveSeededFeedInteractions(latest);
         populateRichCommunityFeed();
         setupLiveChatterEnhancements();
+        syncActualBlogsSnapshotForHome();
       };
     }
 
@@ -3767,6 +3791,7 @@ function runAllBlogEnhancements() {
     setupLiveChatterEnhancements();
     syncLiveReaderStats();
     setupStickySidebarsAndNaturalScroll();
+    syncActualBlogsSnapshotForHome();
   } finally {
     isEnhancingBlogsDom = false;
   }
@@ -3807,7 +3832,6 @@ function syncActualBlogsSnapshotForHome() {
   const cards = getFeedPostCards();
   if (!cards.length) return;
 
-  // Gather any native blog posts stored in localStorage so we have their full body & replies
   const nativePostsByTitle = new Map();
   try {
     for (let i = 0; i < localStorage.length; i++) {
@@ -3996,13 +4020,23 @@ async function sendBlogReplyToBackend(postId, text, author) {
   } catch (_) {}
 }
 
-// Intercept post creation forms on blogs.html to mirror new posts to C# backend
 if (!window.__kabanataBackendBlogHooksBound) {
   window.__kabanataBackendBlogHooksBound = true;
+
+  const IGNORED_BACKEND_FORM_IDS = new Set([
+    "editReaderProfileForm",
+    "createReadingCircleForm",
+    "addBookshelfModalForm",
+    "seededPostReplyForm"
+  ]);
 
   document.addEventListener("submit", (e) => {
     const form = e.target;
     if (!(form instanceof HTMLFormElement)) return;
+    if (IGNORED_BACKEND_FORM_IDS.has(form.id)) return;
+
+    const letterboxRoot = findLetterboxModalRoot();
+    if (letterboxRoot && letterboxRoot.contains(form)) return;
 
     const titleInput = form.querySelector('input[type="text"]');
     const bodyInput = form.querySelector("textarea");
@@ -4029,16 +4063,19 @@ if (!window.__kabanataBackendBlogHooksBound) {
       return;
     }
 
-    // 2. Reply Form inside a Post Reader Modal (has single text input or textarea inside a modal)
+    // 2. Reply Form inside a Post Reader Modal
     const modal = form.closest('[role="dialog"], [class*="modal" i], [id*="modal" i]');
-    if (modal) {
+    if (modal && modal.id !== "seededPostReaderModalBackdrop") {
       const replyField = form.querySelector("input[type='text'], textarea");
       const replyText = replyField?.value.trim();
       if (!replyText) return;
 
       const modalTitleEl = modal.querySelector("h1, h2, h3");
       const modalTitle = modalTitleEl?.textContent.trim() || "";
-      const snapshot = JSON.parse(localStorage.getItem("kabanata_live_blogs_snapshot_v1") || "[]");
+      let snapshot = [];
+      try {
+        snapshot = JSON.parse(localStorage.getItem("kabanata_live_blogs_snapshot_v1") || "[]");
+      } catch (_) {}
       const matched = snapshot.find((p) => normalizeBlogKey(p.title) === normalizeBlogKey(modalTitle));
 
       if (matched?.id) {

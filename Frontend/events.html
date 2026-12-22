@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kabanata — Literary Gatherings & Events</title>
+  <title>Kabanata — Literary Gatherings &amp; Events</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Editorial, UI & Scrapbook Fonts (Includes Caveat & Courier Prime for Events Corkboard) -->
@@ -13,23 +13,28 @@
 <body>
   <!-- ==================== PERSISTENT HEADER ==================== -->
   <header class="navbar">
-    <a href="index.html" class="logo">📖 Kabanata</a>
-    <ul class="nav-links">
+     <a href="index.html" class="logo" onclick="if (typeof switchTab === 'function' && document.getElementById('view-home')?.classList.contains('hidden')) { switchTab('home'); return false; }">
+      <img src="assets/logo.png" alt="" class="logo-icon">
+      <img src="assets/site_name.png" alt="Kabanata" class="logo-name">
+    </a>
+      <ul class="nav-links">
       <li><a href="index.html" id="nav-home">Home</a></li>
       <li><a href="explore.html" id="nav-explore">Explore &amp; Shop</a></li>
       <li><a href="events.html" id="nav-events" class="active">Events</a></li>
       <li><a href="blogs.html" id="nav-blogs">Blogs</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
-        🔔<span class="notif-badge">3</span>
-      </button>
+          <button class="notif-btn" aria-label="Notifications" onclick="toggleNotificationDropdown(event)">
+            🔔<span class="notif-badge" style="display: none;"></span>
+          </button>
       <button class="shelf-btn" onclick="openShelfDrawer()">
-        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
+        🛍️ Shelf &amp; Cart<span id="shelfCount"></span>
       </button>
+
       <a href="blogs.html?view=my-blog" class="avatar" title="Kabanata Reader — Open My Personal Blog">KR</a>
     </div>
   </header>
+
   <!-- ==================== EVENTS CORKBOARD BULLETIN & MEETUP COORDINATOR ==================== -->
   <div id="view-events">
     <main class="events-page-container">
@@ -106,7 +111,7 @@
                 <div class="pushpin red" id="calendarPushpin"></div>
                 <div class="calendar-header-strip">
                   <button type="button" class="cal-nav-btn" onclick="changeEventCalendarMonth(-1)" aria-label="Previous Month">◀</button>
-                  <span class="cal-month-title" id="calendarMonthTitle">November 2026</span>
+                  <span class="cal-month-title" id="calendarMonthTitle">December 2026</span>
                   <button type="button" class="cal-nav-btn" onclick="changeEventCalendarMonth(1)" aria-label="Next Month">▶</button>
                 </div>
 
@@ -172,7 +177,6 @@
 
       <div id="meetupModalPolaroidsSection" class="meetup-polaroids-section" style="display: none;"></div>
 
-
       <div class="roll-call-section">
         <h4>
           <span>Reader Meetup Notes</span>
@@ -185,7 +189,7 @@
         <div class="paper-form-row">
           <div class="paper-form-group">
             <label for="readerHandleInput">Your Kabanata Handle</label>
-            <input type="text" id="readerHandleInput" maxlength="30" class="paper-input" placeholder="@romskii" required />
+            <input type="text" id="readerHandleInput" maxlength="30" class="paper-input" placeholder="@kabanata_reader" required />
           </div>
           <div class="paper-form-group">
             <label for="readerArrivalInput">Arrival / Meetup Tag</label>
@@ -218,14 +222,15 @@
       <span class="paper-modal-eyebrow">📌 Community Bulletin</span>
       <h3 class="paper-modal-title" id="pinModalHeading">Pin a Literary Gathering</h3>
 
-           <form id="pinEventForm" class="paper-form" onsubmit="submitNewPinnedEvent(event)">
+      <form id="pinEventForm" class="paper-form" onsubmit="submitNewPinnedEvent(event)">
         <div class="paper-form-group">
           <label for="newEventTitle">Event Title</label>
           <input
             type="text"
             id="newEventTitle"
             class="paper-input"
-            placeholder="e.g. Diliman Indie Komiks & Zine Tambayan"
+            placeholder="e.g. Diliman Indie Komiks &amp; Zine Tambayan"
+            oninput="updateNewEventBgPreview()"
             required
           />
         </div>
@@ -235,8 +240,8 @@
             <label for="newEventCategory">Gathering Category</label>
             <select id="newEventCategory" class="paper-select">
               <option value="Book Fairs">Book Fairs (MIBF / Swaps)</option>
-              <option value="Zine Conventions">Zine Conventions & Komiks</option>
-              <option value="Regional Fairs">Regional Fairs & Kapihan</option>
+              <option value="Zine Conventions">Zine Conventions &amp; Komiks</option>
+              <option value="Regional Fairs">Regional Fairs &amp; Kapihan</option>
             </select>
           </div>
 
@@ -391,7 +396,7 @@
         </div>
 
         <div class="paper-form-group">
-          <label for="newEventBgImageInput">Post-it Background Picture </label>
+          <label for="newEventBgImageInput">Post-it Background Picture</label>
           <input
             type="file"
             id="newEventBgImageInput"
@@ -402,7 +407,7 @@
           <small class="paper-field-hint">
             Sets a custom poster/cover backdrop behind this gathering card on the corkboard.
           </small>
-                    <div id="newEventBgImagePreviewRow" class="bg-image-preview-card" style="display: none;">
+          <div id="newEventBgImagePreviewRow" class="bg-image-preview-card" style="display: none;">
             <div id="newEventBgLivePreview" class="bg-live-mini-card is-dark-theme">
               <span class="bg-mini-badge">PREVIEW</span>
               <strong id="newEventBgPreviewTitle">Literary Gathering</strong>
@@ -443,7 +448,6 @@
               </div>
             </div>
           </div>
-
         </div>
 
         <div class="paper-form-group">
@@ -487,10 +491,10 @@
         <button type="button" class="live-tag-pill active" data-tag="All" aria-pressed="true" onclick="setLiveTagFilter('All', this)">All Updates</button>
         <button type="button" class="live-tag-pill" data-tag="Booth Stock" aria-pressed="false" onclick="setLiveTagFilter('Booth Stock', this)">Booth Stock</button>
         <button type="button" class="live-tag-pill" data-tag="Author Signing" aria-pressed="false" onclick="setLiveTagFilter('Author Signing', this)">Author Signing</button>
-        <button type="button" class="live-tag-pill" data-tag="Crowd & Queue" aria-pressed="false" onclick="setLiveTagFilter('Crowd & Queue', this)">Crowd &amp; Queue</button>
+        <button type="button" class="live-tag-pill" data-tag="Crowd &amp; Queue" aria-pressed="false" onclick="setLiveTagFilter('Crowd &amp; Queue', this)">Crowd &amp; Queue</button>
         <button type="button" class="live-tag-pill" data-tag="Meetup Spot" aria-pressed="false" onclick="setLiveTagFilter('Meetup Spot', this)">Meetup Spot</button>
       </div>
-      
+
       <div id="liveFloorModalPolaroidsSection" class="meetup-polaroids-section" style="display: none;"></div>
 
       <div class="live-dispatches-list" id="liveDispatchesList"></div>
@@ -502,7 +506,7 @@
             <select id="liveUpdateTagSelect" class="paper-select" required>
               <option value="Booth Stock">Booth Stock</option>
               <option value="Author Signing">Author Signing</option>
-              <option value="Crowd & Queue">Crowd &amp; Queue</option>
+              <option value="Crowd &amp; Queue">Crowd &amp; Queue</option>
               <option value="Meetup Spot">Meetup Spot</option>
             </select>
           </div>
@@ -514,7 +518,7 @@
 
         <div class="paper-form-group">
           <label for="liveUpdateMessageInput">Real-Time Floor Dispatch</label>
-          <textarea id="liveUpdateMessageInput" maxlength="280" class="paper-textarea" rows="2" placeholder="Share booth stock alerts, signing queues, or where readers are gathering..." required></textarea>
+          <textarea id="liveUpdateMessageInput" maxlength="280" class="paper-textarea" rows="2" placeholder="Share booth stock alerts, signing queues, or where readers are gathering..."></textarea>
         </div>
 
         <button type="submit" class="primary-wine-btn">
@@ -524,7 +528,7 @@
     </div>
   </div>
 
-    <!-- ==================== EVENTS MODAL 4: POST-EVENT POLAROID GALLERY ARCHIVE ==================== -->
+  <!-- ==================== EVENTS MODAL 4: POST-EVENT POLAROID GALLERY ARCHIVE ==================== -->
   <div class="events-modal-backdrop" id="polaroidGalleryModalBackdrop" onclick="handleEventBackdropClick(event, 'polaroidGalleryModalBackdrop')">
     <div class="paper-modal-box wide-gallery-modal" role="dialog" aria-modal="true" aria-labelledby="polaroidGalleryTitle">
       <button type="button" class="paper-modal-close-x" onclick="closeEventModal('polaroidGalleryModalBackdrop')" aria-label="Close modal">✕</button>
@@ -567,7 +571,7 @@
                     type="text"
                     id="customThemeNameInput"
                     class="paper-input"
-                    placeholder="e.g. Cosplay & Komiks Meetup"
+                    placeholder="e.g. Cosplay &amp; Komiks Meetup"
                     maxlength="34"
                     aria-label="Custom theme name"
                   />
@@ -650,7 +654,7 @@
     </div>
   </div>
 
-    <!-- ==================== EVENTS MODAL 5: BOOK-THEMED CONFIRMATION POPUP ==================== -->
+  <!-- ==================== EVENTS MODAL 5: BOOK-THEMED CONFIRMATION POPUP ==================== -->
   <div
     class="events-modal-backdrop book-confirm-backdrop"
     id="bookConfirmModalBackdrop"
@@ -697,9 +701,22 @@
     </div>
   </div>
 
+  <!-- ==================== SHELF & CART DRAWER ==================== -->
+  <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2 class="serif-heading">📚 My TBR Shelf &amp; Cart</h2>
+        <button class="drawer-close" onclick="forceCloseShelfDrawer()">×</button>
+      </div>
+      <div class="drawer-body" id="shelfDrawerBody">
+        <p class="drawer-empty-text">Your TBR shelf and shopping cart are currently empty.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="toast"></div>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="footer">
     <ul class="footer-links">
@@ -711,9 +728,9 @@
     </ul>
     <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
   </footer>
+
   <script src="multipage-bridge.js"></script>
   <script src="js/shared.js" defer></script>
   <script src="js/events.js" defer></script>
-  <script src="events-module.js"></script>
 </body>
 </html>

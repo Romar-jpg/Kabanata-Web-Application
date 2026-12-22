@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kabanata — Explore & Shop</title>
+  <title>Kabanata — Explore &amp; Shop</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Editorial, UI & Scrapbook Fonts (Includes Caveat & Courier Prime for Events Corkboard) -->
@@ -13,23 +13,29 @@
 <body>
   <!-- ==================== PERSISTENT HEADER ==================== -->
   <header class="navbar">
-    <a href="index.html" class="logo">📖 Kabanata</a>
-    <ul class="nav-links">
+ <a href="index.html" class="logo" onclick="if (typeof switchTab === 'function' && document.getElementById('view-home')?.classList.contains('hidden')) { switchTab('home'); return false; }">
+      <img src="assets/logo.png" alt="" class="logo-icon">
+      <img src="assets/site_name.png" alt="Kabanata" class="logo-name">
+    </a>
+      <ul class="nav-links">
       <li><a href="index.html" id="nav-home">Home</a></li>
       <li><a href="explore.html" id="nav-explore" class="active">Explore &amp; Shop</a></li>
       <li><a href="events.html" id="nav-events">Events</a></li>
       <li><a href="blogs.html" id="nav-blogs">Blogs</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
-        🔔<span class="notif-badge">3</span>
-      </button>
+          <button class="notif-btn" aria-label="Notifications" onclick="toggleNotificationDropdown(event)">
+            🔔<span class="notif-badge" style="display: none;"></span>
+          </button>
+
       <button class="shelf-btn" onclick="openShelfDrawer()">
-        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
+        🛍️ Shelf &amp; Cart<span id="shelfCount"></span>
       </button>
+
       <a href="blogs.html?view=my-blog" class="avatar" title="Romar Gallaza — Open My Personal Blog">RG</a>
     </div>
   </header>
+
   <!-- ==================== EXPLORE & SHOP CATALOG ==================== -->
   <div id="view-explore">
 
@@ -124,69 +130,62 @@
             <label><input type="checkbox" class="fmt-filter" value="Non-Fiction" onchange="filterBooks()"> Non-Fiction / Essays</label>
           </div>
         </div>
-        
-      <div class="filter-group">
-        <h4>Student Budget / Price</h4>
-        <label class="filter-option">
-          <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="under300">
-          <span>Under ₱300</span>
-        </label>
-        <label class="filter-option">
-          <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="300to500">
-          <span>₱300 – ₱500</span>
-        </label>
-        <label class="filter-option">
-          <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="above500">
-          <span>Above ₱500</span>
-        </label>
-        <label class="filter-option">
-          <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="free">
-          <span>Swap / Digital Only</span>
-        </label>
-      </div>
 
-      <div class="filter-group">
-        <h4>Book Condition</h4>
-        <label class="filter-option">
-          <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Brand New">
-          <span>Brand New</span>
-        </label>
-        <label class="filter-option">
-          <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Pre-Loved">
-          <span>Pre-Loved (Like New)</span>
-        </label>
-        <label class="filter-option">
-          <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Good">
-          <span>Annotated / Good</span>
-        </label>
-      </div>
+        <div class="filter-group">
+          <h4>Student Budget / Price</h4>
+          <label class="filter-option">
+            <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="under300">
+            <span>Under ₱300</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="300to500">
+            <span>₱300 – ₱500</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="above500">
+            <span>Above ₱500</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" class="price-filter filter-cb" data-filter="priceTier" value="free">
+            <span>Swap / Digital Only</span>
+          </label>
+        </div>
 
-      <div class="filter-group">
-        <h4>Minimum Rating</h4>
-        <label class="filter-option">
-          <input type="radio" class="filter-radio" name="minRating" value="0" checked>
-          <span>All Ratings</span>
-        </label>
-        <label class="filter-option">
-          <input type="radio" class="filter-radio" name="minRating" value="4.5">
-          <span>4.5★ &amp; up</span>
-        </label>
-        <label class="filter-option">
-          <input type="radio" class="filter-radio" name="minRating" value="4.0">
-          <span>4.0★ &amp; up</span>
-        </label>
-      </div>
+        <div class="filter-group">
+          <h4>Book Condition</h4>
+          <label class="filter-option">
+            <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Brand New">
+            <span>Brand New</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Pre-Loved">
+            <span>Pre-Loved (Like New)</span>
+          </label>
+          <label class="filter-option">
+            <input type="checkbox" class="condition-filter filter-cb" data-filter="condition" value="Good">
+            <span>Annotated / Good</span>
+          </label>
+        </div>
 
-      <div id="activeFilterChips" class="active-filter-chips"></div>
+        <div class="filter-group">
+          <h4>Minimum Rating</h4>
+          <label class="filter-option">
+            <input type="radio" class="filter-radio" name="minRating" value="0" checked>
+            <span>All Ratings</span>
+          </label>
+          <label class="filter-option">
+            <input type="radio" class="filter-radio" name="minRating" value="4.5">
+            <span>4.5★ &amp; up</span>
+          </label>
+          <label class="filter-option">
+            <input type="radio" class="filter-radio" name="minRating" value="4.0">
+            <span>4.0★ &amp; up</span>
+          </label>
+        </div>
 
-      <button type="button" class="reset-filters-btn" onclick="resetFilters()">
-        Reset All Filters
-      </button>
-
-        
-        
-
-        
+        <button type="button" class="reset-filters-btn" onclick="resetFilters()">
+          Reset All Filters
+        </button>
       </aside>
 
       <!-- Right Book Catalog & Shop -->
@@ -197,7 +196,7 @@
             <p class="catalog-subtitle">Glide over any cover for synopsis &amp; reviews, or shop/swap directly with local readers &amp; publishers.</p>
           </div>
           <div class="catalog-controls">
-            <span id="bookCount">Showing 9 books</span>
+            <span id="bookCount">Showing 8 books</span>
             <select class="sort-select" id="sortSelect" onchange="filterBooks()">
               <option value="trending">Sort by: Trending Now</option>
               <option value="rating">Sort by: Highest Rated</option>
@@ -210,11 +209,12 @@
         <div id="activeFilterChips" class="active-filter-chips"></div>
 
         <div id="exploreGrid" class="explore-grid">
-
-        <div class="book-grid" id="bookGrid"></div>
+          <div class="book-grid" id="bookGrid"></div>
+        </div>
       </section>
     </main>
   </div>
+
   <!-- ==================== GLIDE-IN FLOATING BOOK POPOVER ==================== -->
   <div id="book-hover-popover" class="book-popover" onmouseenter="cancelHidePopover()" onmouseleave="scheduleHidePopover()">
     <div class="pop-header">
@@ -285,6 +285,7 @@
       </div>
     </div>
   </div>
+
   <!-- ==================== SHELF & CART DRAWER ==================== -->
   <div class="drawer-overlay" id="shelfOverlay" onclick="closeShelfDrawer(event)">
     <div class="drawer-panel">
@@ -300,6 +301,7 @@
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="toast"></div>
+
   <!-- ==================== FOOTER ==================== -->
   <footer class="footer">
     <ul class="footer-links">
@@ -311,6 +313,7 @@
     </ul>
     <p class="copyright">© 2026 Kabanata: Read, Connect and Discover. All Rights Reserved.</p>
   </footer>
+
   <script src="multipage-bridge.js"></script>
   <script src="js/shared.js" defer></script>
   <script src="js/explore.js" defer></script>

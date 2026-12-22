@@ -4,23 +4,27 @@
            & Interactive Live Reading Community Full-Post Reader
    ========================================================================== */
 
-const KABANATA_BLOGS_ENDPOINT = "http://localhost:5109/api/blogs";
+const KABANATA_BLOGS_ENDPOINT =
+  typeof API_BASE_URL !== "undefined"
+    ? `${API_BASE_URL}/blogs`
+    : "http://localhost:5109/api/blogs";
 
+/* ==================== 1. TRENDING MARQUEE ==================== */
 function renderTrendingMarquee() {
   const track = document.getElementById("trendingTrack");
-  if (!track) return;
+  if (!track || typeof trendingBooksData === "undefined") return;
 
   const buildGroupHTML = (isDuplicate) => {
-    return `<ul class="group" ${isDuplicate ? 'aria-hidden="true"' : ''}>` +
+    return `<ul class="group" ${isDuplicate ? 'aria-hidden="true"' : ""}>` +
       trendingBooksData.map(b => `
         <li class="card-item">
-          <a href="#book-${b.id}" class="card-link" ${isDuplicate ? 'tabindex="-1"' : ''}
+          <a href="#book-${b.id}" class="card-link" ${isDuplicate ? 'tabindex="-1"' : ""}
              onmouseenter="showBookPopover(event, '${b.id}')"
              onmouseleave="scheduleHidePopover()"
              onclick="openBookModal('${b.id}'); return false;">
             <div class="cover-frame" style="background: ${b.fallbackBg};">
-              ${b.image ? `<img src="${b.image}" alt="${b.title} book cover" class="card-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-              <div class="cover-fallback" style="display: ${b.image ? 'none' : 'flex'};">
+              ${b.image ? `<img src="${b.image}" alt="${b.title} book cover" class="card-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ""}
+              <div class="cover-fallback" style="display: ${b.image ? "none" : "flex"};">
                 <span class="fallback-pub">${b.publisher}</span>
                 <span class="fallback-title">${b.title}</span>
               </div>
@@ -36,9 +40,10 @@ function renderTrendingMarquee() {
   track.innerHTML = buildGroupHTML(false) + buildGroupHTML(true);
 }
 
+/* ==================== 2. PINOY LIT SHOWCASE ==================== */
 function filterShowcase(category, btnEl) {
   const row = document.getElementById("showcaseRow");
-  if (!row) return;
+  if (!row || typeof pinoyLitShowcaseData === "undefined") return;
 
   if (btnEl) {
     document.querySelectorAll(".pub-pill").forEach(p => p.classList.remove("active"));
@@ -55,7 +60,7 @@ function filterShowcase(category, btnEl) {
          onmouseleave="scheduleHidePopover()"
          onclick="openBookModal('${book.id}')">
       <div class="showcase-cover-wrap">
-        <span class="showcase-badge">${book.badge}</span>
+        <span class="showcase-badge">${book.badge || "FEATURED"}</span>
         <img src="${book.image}" alt="${book.title}"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
         <div class="showcase-fallback" style="display:none; background:${book.fallbackBg};">
@@ -92,6 +97,7 @@ function updateShowcaseArrows() {
   nextBtn.classList.toggle("hidden", !canScroll || row.scrollLeft + row.clientWidth >= row.scrollWidth - 5);
 }
 
+/* ==================== 3. LIT TRIVIA & RELEASE COUNTDOWNS ==================== */
 const triviaFacts = [
   "Jose Rizal's original manuscript of Noli Me Tangere was printed in Berlin in 1887 with financial help from Dr. Maximo Viola.",
   "Doctrina Christiana (1593) was the earliest printed book in the Philippines, written in Spanish and Tagalog (both Latin script and Baybayin).",
@@ -135,7 +141,7 @@ function updateReleaseCountdowns() {
 }
 
 /* ==========================================================================
-   LIVE READING COMMUNITY & INTERACTIVE FULL-POST READER ON HOME PAGE
+   4. LIVE READING COMMUNITY & INTERACTIVE FULL-POST READER ON HOME PAGE
    ========================================================================== */
 const LIVE_BLOGS_SNAPSHOT_KEY = "kabanata_live_blogs_snapshot_v1";
 const HOME_POST_INTERACTIONS_KEY = "kabanata_home_post_interactions_v1";
@@ -146,7 +152,8 @@ function escapeHomeHtml(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function formatHomeInlineRichText(rawText) {
@@ -204,7 +211,9 @@ function getActualBlogPostsSnapshot() {
 
 async function hydrateSnapshotFromBlogsPageIfNeeded() {
   try {
-    const res = await fetch(KABANATA_BLOGS_ENDPOINT);
+    const res = await fetch(KABANATA_BLOGS_ENDPOINT, {
+      credentials: "include"
+    });
     if (res.ok) {
       const serverPosts = await res.json();
       if (Array.isArray(serverPosts) && serverPosts.length > 0) {
@@ -277,24 +286,38 @@ async function hydrateSnapshotFromBlogsPageIfNeeded() {
 
 async function toggleHomePostUpvote(event, postId) {
   event.stopPropagation();
+
+  if (typeof requireLogin === "function" && !requireLogin()) {
+    closeHomeFullPostModal();
+    return;
+  }
+
   const interactions = loadHomePostInteractions();
   interactions[postId] = interactions[postId] || {};
-  interactions[postId].upvoted = !interactions[postId].upvoted;
-  saveHomePostInteractions(interactions);
+  const nextUpvoted = !interactions[postId].upvoted;
+  interactions[postId].upvoted = nextUpvoted;
 
-  const delta = interactions[postId].upvoted ? 1 : -1;
+  const delta = nextUpvoted ? 1 : -1;
+  let syncedWithServer = false;
 
   try {
-    await fetch(`${KABANATA_BLOGS_ENDPOINT}/${encodeURIComponent(postId)}/upvote`, {
+    const res = await fetch(`${KABANATA_BLOGS_ENDPOINT}/${encodeURIComponent(postId)}/upvote`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ delta })
     });
+    syncedWithServer = res.ok;
   } catch (_) {}
 
+  interactions[postId].localUpvoteOffset = syncedWithServer
+    ? 0
+    : (interactions[postId].localUpvoteOffset || 0) + delta;
+
+  saveHomePostInteractions(interactions);
   await renderHomeCommunityPreview();
   if (typeof showToast === "function") {
-    showToast(interactions[postId].upvoted ? "▲ Upvoted post!" : "Removed upvote");
+    showToast(nextUpvoted ? "▲ Upvoted post!" : "Removed upvote");
   }
 }
 
@@ -394,6 +417,11 @@ function closeHomeFullPostModal() {
   if (!backdrop) return;
   backdrop.style.display = "none";
   backdrop.setAttribute("aria-hidden", "true");
+  if (typeof syncBodyScrollLock === "function") {
+    syncBodyScrollLock();
+  } else {
+    document.body.classList.remove("modal-open");
+  }
 }
 
 async function openHomeFullPostModal(postId) {
@@ -408,12 +436,12 @@ async function openHomeFullPostModal(postId) {
   const interactions = loadHomePostInteractions();
   const saved = interactions[post.id] || {};
   const isUpvoted = Boolean(saved.upvoted);
-  const totalUpvotes = post.upvotes;
+  const totalUpvotes = Math.max(0, post.upvotes + (saved.localUpvoteOffset || 0));
 
   const baseReplies = Array.isArray(post.replyItems) ? post.replyItems : [];
   const extraReplies = Array.isArray(saved.extraReplies) ? saved.extraReplies : [];
   const allReplies = [...baseReplies, ...extraReplies];
-  const replyCount = Math.max(post.replies, allReplies.length);
+  const replyCount = Math.max(post.replies + extraReplies.length, allReplies.length);
 
   document.getElementById("homeModalPostMeta").textContent =
     `${post.circle} • Posted by ${post.author} • ${post.timeAgo}`;
@@ -436,7 +464,9 @@ async function openHomeFullPostModal(postId) {
   upvoteBtn.style.color = isUpvoted ? "#FFFDF9" : "#4A2C1D";
   upvoteBtn.onclick = async (e) => {
     await toggleHomePostUpvote(e, post.id);
-    await openHomeFullPostModal(post.id);
+    if (backdrop.style.display !== "none") {
+      await openHomeFullPostModal(post.id);
+    }
   };
 
   document.getElementById("homeModalOpenCircleLink").href =
@@ -468,18 +498,27 @@ async function openHomeFullPostModal(postId) {
   const form = document.getElementById("homeModalReplyForm");
   form.onsubmit = async (e) => {
     e.preventDefault();
+
+    if (typeof requireLogin === "function" && !requireLogin()) {
+      closeHomeFullPostModal();
+      return;
+    }
+
     const inp = document.getElementById("homeModalReplyInput");
     const text = inp?.value.trim();
     if (!text) return;
 
-    const user = typeof getKabanataUser === "function" ? getKabanataUser() : null;
-    const handle = user?.handle || "@kabanata_reader";
+    const handle =
+      typeof getActiveReaderHandle === "function"
+        ? getActiveReaderHandle()
+        : "@kabanata_reader";
     inp.value = "";
 
     let savedToServer = false;
     try {
       const res = await fetch(`${KABANATA_BLOGS_ENDPOINT}/${encodeURIComponent(post.id)}/replies`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, author: handle })
       });
@@ -503,6 +542,7 @@ async function openHomeFullPostModal(postId) {
 
   backdrop.style.display = "flex";
   backdrop.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
 }
 
 async function renderHomeCommunityPreview() {
@@ -527,7 +567,7 @@ async function renderHomeCommunityPreview() {
     .map((post) => {
       const saved = interactions[post.id] || {};
       const isUpvoted = Boolean(saved.upvoted);
-      const totalUpvotes = post.upvotes;
+      const totalUpvotes = Math.max(0, post.upvotes + (saved.localUpvoteOffset || 0));
       const extraCount = Array.isArray(saved.extraReplies) ? saved.extraReplies.length : 0;
       const totalReplies = post.replies + extraCount;
 
@@ -537,11 +577,13 @@ async function renderHomeCommunityPreview() {
           ? "filter: blur(4px); opacity: 0.65; user-select: none; transition: filter 0.2s ease;"
           : "transition: filter 0.2s ease;";
 
+      const safePostId = escapeHomeHtml(post.id);
+
       return `
         <div
           class="thread-card"
           style="cursor:pointer; position:relative;"
-          onclick="openHomeFullPostModal('${escapeHomeHtml(post.id)}')"
+          onclick="openHomeFullPostModal('${safePostId}')"
         >
           <div class="thread-meta" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <span>
@@ -572,7 +614,7 @@ async function renderHomeCommunityPreview() {
             post.isSpoiler
               ? `<button
                   type="button"
-                  onclick="toggleHomeSpoilerPreview(event, '${escapeHomeHtml(post.id)}')"
+                  onclick="toggleHomeSpoilerPreview(event, '${safePostId}')"
                   style="margin-top:0.45rem; padding:3px 10px; font-size:0.73rem; font-weight:600; border-radius:999px; border:1px solid rgba(242,201,125,0.45); background:rgba(255,253,249,0.12); color:#F7D488; cursor:pointer;"
                 >
                   ${isRevealed ? "🙈 Hide spoiler" : "🙈 Spoiler Alert — Click to reveal"}
@@ -583,7 +625,7 @@ async function renderHomeCommunityPreview() {
           <div style="display:flex; align-items:center; gap:0.55rem; margin-top:0.65rem; flex-wrap:wrap;">
             <button
               type="button"
-              onclick="toggleHomePostUpvote(event, '${escapeHomeHtml(post.id)}')"
+              onclick="toggleHomePostUpvote(event, '${safePostId}')"
               style="padding:4px 11px; border-radius:999px; border:1px solid rgba(255,253,249,0.22); background:${isUpvoted ? "#A34808" : "rgba(255,253,249,0.1)"}; color:#FFFDF9; font-size:0.75rem; font-weight:700; cursor:pointer;"
             >
               ▲ ${totalUpvotes} Upvote${totalUpvotes === 1 ? "" : "s"}
@@ -591,7 +633,7 @@ async function renderHomeCommunityPreview() {
 
             <button
               type="button"
-              onclick="event.stopPropagation(); openHomeFullPostModal('${escapeHomeHtml(post.id)}')"
+              onclick="event.stopPropagation(); openHomeFullPostModal('${safePostId}')"
               style="padding:4px 11px; border-radius:999px; border:1px solid rgba(255,253,249,0.22); background:rgba(255,253,249,0.1); color:#FFFDF9; font-size:0.75rem; font-weight:600; cursor:pointer;"
             >
               💬 ${totalReplies} ${totalReplies === 1 ? "Reply" : "Replies"} &amp; Full Post
@@ -603,20 +645,25 @@ async function renderHomeCommunityPreview() {
     .join("");
 }
 
+/* ==================== 5. INITIALIZATION & LISTENERS ==================== */
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeHomeFullPostModal();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
   renderTrendingMarquee();
+
   const firstPubPill = document.querySelector(".pub-pill");
   if (firstPubPill) filterShowcase("All", firstPubPill);
+
   const showcaseRow = document.getElementById("showcaseRow");
   if (showcaseRow) {
     showcaseRow.addEventListener("scroll", updateShowcaseArrows);
   }
+
   updateReleaseCountdowns();
   renderHomeCommunityPreview();
 });
 
 window.addEventListener("storage", renderHomeCommunityPreview);
+window.addEventListener("kabanata:user-updated", renderHomeCommunityPreview);

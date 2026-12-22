@@ -21,6 +21,35 @@ let pendingNewEventBgTheme = "dark";
 let editingEventId = null;
 let pendingLiveFloorPhotos = [];
 
+function resolveEventsActiveHandle() {
+  return typeof getActiveReaderHandle === "function"
+    ? getActiveReaderHandle()
+    : "@kabanata_reader";
+}
+
+function checkEventsLogin() {
+  if (typeof requireLogin === "function" && !requireLogin()) {
+    return false;
+  }
+  return true;
+}
+
+function safeSyncScrollLock() {
+  if (typeof syncBodyScrollLock === "function") {
+    syncBodyScrollLock();
+  }
+}
+
+function handleEventBackdropClick(event, backdropId) {
+  if (event.target && event.target.id === backdropId) {
+    if (backdropId === "bookConfirmModalBackdrop") {
+      closeBookConfirmModal();
+    } else {
+      closeEventModal(backdropId);
+    }
+  }
+}
+
 function compressImageFileToDataUrl(file, maxDim = 900, quality = 0.82) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -69,6 +98,10 @@ function hexToRgba(hex, alpha = 0.78) {
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function sanitizeCssUrl(url) {
+  return String(url ?? "").replace(/'/g, "%27").replace(/"/g, "%22");
 }
 
 const CUSTOM_THEMES_STORAGE_KEY = "kabanata_custom_polaroid_themes_v1";
@@ -215,11 +248,10 @@ function renderLiveFloorTagPills(ev) {
 
   pillContainer.querySelectorAll(".live-tag-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setLiveTagFilter(btn.dataset.tag || "All", btn);
+      setLiveTagFilter(btn.dataset.tag || "All");
     });
   });
 }
-
 
 const DEFAULT_EVENTS = [
   {
@@ -538,7 +570,7 @@ let polaroidReactionsMap = {};
 let activeEventCategory = "All";
 let selectedEventIsoDate = null;
 let eventCalendarYear = 2026;
-let eventCalendarMonth = 10;
+let eventCalendarMonth = 11; // December 2026
 let showRedYarn = true;
 let activeEventModalId = null;
 let activeLiveTagFilter = "All";
@@ -664,11 +696,12 @@ function getPolaroidArtworkSvg(theme) {
 }
 
 function escapeEventHtml(str) {
-  return String(str)
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function renderPolaroidMediaMarkup(pol) {
@@ -688,7 +721,6 @@ function loadEventsBoardState() {
       const savedEv = storedMap.get(defEv.id);
       if (!savedEv) return structuredClone(defEv);
 
-      // 1. Sync default Polaroids while keeping user-added Polaroids & reaction counts
       const defaultPolIds = new Set((defEv.polaroids || []).map((p) => p.id));
       const userAddedPolaroids = (savedEv.polaroids || []).filter(
         (p) => !defaultPolIds.has(p.id)
@@ -701,7 +733,6 @@ function loadEventsBoardState() {
           : structuredClone(defPol);
       });
 
-      // 2. Sync default Floor Updates while keeping user-added updates & upvote counts
       const defaultFuIds = new Set((defEv.floorUpdates || []).map((u) => u.id));
       const userAddedFloorUpdates = (savedEv.floorUpdates || []).filter(
         (u) => !defaultFuIds.has(u.id)
@@ -714,7 +745,6 @@ function loadEventsBoardState() {
           : structuredClone(defFu);
       });
 
-      // 3. Sync default Meetup Notes while keeping user-appended notes
       const defNotes = structuredClone(defEv.notes || []);
       const extraUserNotes =
         Array.isArray(savedEv.notes) && savedEv.notes.length > defNotes.length
@@ -749,12 +779,19 @@ function loadEventsBoardState() {
 }
 
 function saveEventsBoardState() {
-  saveStoredData(EVENTS_STORAGE_KEY, {
-    eventsList,
-    rsvpMap,
-    upvotedUpdatesMap,
-    polaroidReactionsMap
-  });
+  try {
+    saveStoredData(EVENTS_STORAGE_KEY, {
+      eventsList,
+      rsvpMap,
+      upvotedUpdatesMap,
+      polaroidReactionsMap
+    });
+  } catch (err) {
+    console.error("Failed to save events board state:", err);
+    if (typeof showToast === "function") {
+      showToast("⚠️ Browser storage limit reached—some newer photos could not be saved locally.");
+    }
+  }
 }
 
 function formatEventDisplayDate(isoStr) {
@@ -1012,7 +1049,7 @@ function renderEventCalendarCard() {
           .replace(", 2026", "")
           .replace(", 2027", "");
         return `
-          <button type="button" class="date-jump-chip" onclick="jumpToEventDate('${ev.isoDate}')">
+          <button type="button" class="date-jump-chip" onclick="jumpToEventDate('${escapeEventHtml(ev.isoDate)}')">
             ${escapeEventHtml(rangeLabel)}
           </button>`;
       })
@@ -1063,9 +1100,8 @@ function openBookConfirmModal({
 
   backdrop.style.zIndex = "10050";
   backdrop.classList.add("open");
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
-
 
 function closeBookConfirmModal() {
   pendingBookConfirmAction = null;
@@ -1163,39 +1199,39 @@ function renderEventsBoard() {
         </button>
       </div>
     `;
-    renderCorkboardEphemera(); 
+    renderCorkboardEphemera();
     requestAnimationFrame(drawRedYarnConnections);
     return;
   }
 
   grid.innerHTML = visibleEvents
     .map((ev) => {
+      const safeId = escapeEventHtml(ev.id);
       const isLive = ev.status === "live";
       const isArchive = ev.status === "archive";
       const isGoing = Boolean(rsvpMap[ev.id]);
       const totalAttendees = ev.baseAttendees + (isGoing ? 1 : 0);
       const isHighlighted = isIsoDateInEventRange(selectedEventIsoDate, ev);
 
-            const isUserEvent = isUserAddedEvent(ev);
+      const isUserEvent = isUserAddedEvent(ev);
       const removeCardBtnHtml = isUserEvent
         ? `<div class="event-card-owner-btns">
             <button
               type="button"
               class="event-card-edit-btn"
-              onclick="event.stopPropagation(); openEditEventModal('${ev.id}')"
+              onclick="event.stopPropagation(); openEditEventModal('${safeId}')"
               title="Edit your posted gathering"
               aria-label="Edit your posted gathering"
             >✎</button>
             <button
               type="button"
               class="event-card-remove-btn"
-              onclick="removeUserEvent(event, '${ev.id}')"
+              onclick="removeUserEvent(event, '${safeId}')"
               title="Remove your posted gathering"
               aria-label="Remove your posted gathering"
             >✕</button>
           </div>`
         : "";
-
 
       const styleClassMap = {
         live: "card-style-live",
@@ -1235,10 +1271,10 @@ function renderEventsBoard() {
         return `
           <article
             class="event-scrap-card ${styleClass} ${customVisuals.classes} ${isHighlighted ? "highlighted-card" : ""}"
-            data-event-id="${ev.id}"
-            data-tilt="${ev.tilt || "slight-neg"}"
+            data-event-id="${safeId}"
+            data-tilt="${escapeEventHtml(ev.tilt || "slight-neg")}"
             ${customVisuals.styleAttr}
-            onclick="openLiveFloorModal('${ev.id}')"
+            onclick="openLiveFloorModal('${safeId}')"
           >
             <div class="pushpin red live-pulse" data-pin-anchor="true"></div>
 
@@ -1261,7 +1297,7 @@ function renderEventsBoard() {
               <span>${escapeEventHtml(ev.venue)}</span>
             </div>
 
-            <div class="live-ticker-strip" data-live-ticker-event="${ev.id}">
+            <div class="live-ticker-strip" data-live-ticker-event="${safeId}">
               <div class="live-ticker-header">
                 <span>📡 Live Floor Ticker • ${activeUpdate ? escapeEventHtml(activeUpdate.tag) : "Floor Update"}</span>
                 <span>${activeUpdate ? escapeEventHtml(activeUpdate.time) : "Just now"}</span>
@@ -1287,16 +1323,16 @@ function renderEventsBoard() {
                 <button
                   type="button"
                   class="rsvp-toggle-btn ${isGoing ? "is-going" : ""}"
-                  onclick="toggleEventRsvp('${ev.id}')"
+                  onclick="toggleEventRsvp('${safeId}')"
                 >
                   ${isGoing ? "✓ You're Going" : "Mark Attendance"}
                 </button>
                 <button
                   type="button"
                   class="live-feed-btn"
-                  onclick="openLiveFloorModal('${ev.id}')"
+                  onclick="openLiveFloorModal('${safeId}')"
                 >
-                  <span aria-hidden="true"></span> Live Floor Feed (${updates.length})
+                  Live Floor Feed (${updates.length})
                 </button>
               </div>
             </div>
@@ -1310,20 +1346,20 @@ function renderEventsBoard() {
         const cardBgStyle = customVisuals.styleAttr
           ? customVisuals.styleAttr
           : ev.themePoster
-          ? `style="--event-poster-bg: url('${escapeEventHtml(ev.themePoster)}');"`
+          ? `style="--event-poster-bg: url('${sanitizeCssUrl(ev.themePoster)}');"`
           : "";
         return `
           <article
             class="event-scrap-card ${styleClass} ${customVisuals.classes} ${isHighlighted ? "highlighted-card" : ""}"
-            data-event-id="${ev.id}"
-            data-tilt="${ev.tilt || "neg"}"
+            data-event-id="${safeId}"
+            data-tilt="${escapeEventHtml(ev.tilt || "neg")}"
             ${cardBgStyle}
-            onclick="openPolaroidGalleryModal('${ev.id}')"
+            onclick="openPolaroidGalleryModal('${safeId}')"
           >
-            <div class="pushpin ${ev.pinColor || "brass"}" data-pin-anchor="true"></div>
+            <div class="pushpin ${escapeEventHtml(ev.pinColor || "brass")}" data-pin-anchor="true"></div>
 
             <div class="card-meta-top">
-              <span class="memory-archive-stamp"><span aria-hidden="true"></span> Memory Archive</span>
+              <span class="memory-archive-stamp">Memory Archive</span>
               <div class="card-meta-right">
                 <span class="event-date-stamp">${escapeEventHtml(ev.displayDate)}</span>
                 ${removeCardBtnHtml}
@@ -1358,9 +1394,9 @@ function renderEventsBoard() {
               <button
                 type="button"
                 class="archive-gallery-btn"
-                onclick="openPolaroidGalleryModal('${ev.id}')"
+                onclick="openPolaroidGalleryModal('${safeId}')"
               >
-                <span aria-hidden="true"></span> Open Polaroid Gallery (${polaroids.length})
+                Open Polaroid Gallery (${polaroids.length})
               </button>
             </div>
           </article>
@@ -1376,12 +1412,12 @@ function renderEventsBoard() {
       return `
         <article
           class="event-scrap-card ${styleClass} ${customVisuals.classes} ${isHighlighted ? "highlighted-card" : ""}"
-          data-event-id="${ev.id}"
-          data-tilt="${ev.tilt || "neg"}"
+          data-event-id="${safeId}"
+          data-tilt="${escapeEventHtml(ev.tilt || "neg")}"
           ${customVisuals.styleAttr}
-          onclick="openMeetupModal('${ev.id}')"
+          onclick="openMeetupModal('${safeId}')"
         >
-          <div class="pushpin ${ev.pinColor || "red"}" data-pin-anchor="true"></div>
+          <div class="pushpin ${escapeEventHtml(ev.pinColor || "red")}" data-pin-anchor="true"></div>
           ${ev.style === "zine" || ev.pinStyle === "washi" ? '<div class="washi-tape-strip" aria-hidden="true"></div>' : ""}
 
           <div class="card-meta-top">
@@ -1409,7 +1445,7 @@ function renderEventsBoard() {
           </div>
 
           ${
-            latestNote
+            latestNote && latestNote.text
               ? `<div class="latest-note-preview">
                   “${escapeEventHtml(latestNote.text)}” — <strong>${escapeEventHtml(latestNote.handle)}</strong>
                 </div>`
@@ -1428,14 +1464,14 @@ function renderEventsBoard() {
               <button
                 type="button"
                 class="rsvp-toggle-btn ${isGoing ? "is-going" : ""}"
-                onclick="toggleEventRsvp('${ev.id}')"
+                onclick="toggleEventRsvp('${safeId}')"
               >
                 ${isGoing ? "✓ You're Going" : "Mark Attendance"}
               </button>
               <button
                 type="button"
                 class="coordinate-btn"
-                onclick="openMeetupModal('${ev.id}')"
+                onclick="openMeetupModal('${safeId}')"
               >
                 Coordinate Meetup
               </button>
@@ -1510,6 +1546,8 @@ function drawRedYarnConnections() {
 
 /* RSVP & Meetup Modal */
 function toggleEventRsvp(eventId) {
+  if (!checkEventsLogin()) return;
+
   const ev = eventsList.find((item) => item.id === eventId);
   if (!ev) return;
 
@@ -1526,7 +1564,7 @@ function toggleEventRsvp(eventId) {
 
   if (
     activeEventModalId === eventId &&
-    document.getElementById("meetupModalBackdrop").classList.contains("open")
+    document.getElementById("meetupModalBackdrop")?.classList.contains("open")
   ) {
     populateMeetupModal(eventId);
   }
@@ -1541,22 +1579,22 @@ function applyEventBackdropToModalSurface(modalSurface, ev) {
   if (!ev || !ev.customBackdrop) return;
 
   const custom = ev.customBackdrop;
-  const posterUrl = custom.imageUrl || null;
+  const posterUrl = custom.imageUrl ? sanitizeCssUrl(custom.imageUrl) : null;
 
   if (custom.mode === "none" && !posterUrl) {
     return;
   }
 
-  const mode = (custom && custom.mode) || (posterUrl ? "image" : "none");
+  const mode = custom.mode || (posterUrl ? "image" : "none");
   const useGrad = mode === "gradient" || mode === "both";
   const useImg = (mode === "image" || mode === "both") && Boolean(posterUrl);
 
   if (!useGrad && !useImg) return;
 
-  const isLightOverlay = Boolean(custom && (custom.overlayTheme === "light" || custom.inkMode === "dark"));
-  const startHex = (custom && custom.gradStart) || "#F7E58B";
-  const endHex = (custom && custom.gradEnd) || "#F3C677";
-  const angle = (custom && custom.gradAngle) || "135deg";
+  const isLightOverlay = Boolean(custom.overlayTheme === "light" || custom.inkMode === "dark");
+  const startHex = custom.gradStart || "#F7E58B";
+  const endHex = custom.gradEnd || "#F3C677";
+  const angle = custom.gradAngle || "135deg";
 
   let bgCss = "";
   if (useImg && useGrad) {
@@ -1569,7 +1607,7 @@ function applyEventBackdropToModalSurface(modalSurface, ev) {
     bgCss = `linear-gradient(${angle}, ${startHex}, ${endHex})`;
   }
 
-  const inkPref = (custom && custom.inkMode) || "auto";
+  const inkPref = custom.inkMode || "auto";
   const useLightInk =
     !isLightOverlay &&
     (inkPref === "light" ||
@@ -1638,7 +1676,7 @@ function renderInlineModalPolaroids(ev, containerId, headingText) {
     </h4>
     <div class="polaroid-cork-board meetup-polaroid-board">
       <div class="polaroid-gallery-grid inline-two-col-grid">
-            ${visiblePics.map((pol) => buildPolaroidCardHtml(ev, pol, { showReactions: false, allowRemove: true })).join("")}
+        ${visiblePics.map((pol) => buildPolaroidCardHtml(ev, pol, { showReactions: false, allowRemove: true })).join("")}
       </div>
       ${navHtml}
     </div>
@@ -1671,9 +1709,15 @@ function openMeetupModal(eventId) {
   activeEventModalId = eventId;
   inlineCorkboardEventId = eventId;
   inlineCorkboardPage = 0;
+
+  const handleInput = document.getElementById("readerHandleInput");
+  if (handleInput && (!handleInput.value || handleInput.value === "@kabanata_reader")) {
+    handleInput.value = resolveEventsActiveHandle();
+  }
+
   populateMeetupModal(eventId);
   document.getElementById("meetupModalBackdrop").classList.add("open");
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
 
 function populateMeetupModal(eventId) {
@@ -1733,12 +1777,12 @@ function toggleModalRsvp() {
 
 function submitMeetupNote(e) {
   e.preventDefault();
-  if (!activeEventModalId) return;
+  if (!checkEventsLogin() || !activeEventModalId) return;
 
   const ev = eventsList.find((item) => item.id === activeEventModalId);
   if (!ev) return;
 
-  let handle = document.getElementById("readerHandleInput").value.trim();
+  let handle = document.getElementById("readerHandleInput").value.trim() || resolveEventsActiveHandle();
   if (!handle.startsWith("@")) handle = `@${handle}`;
   const tag = document.getElementById("readerArrivalInput").value.trim() || "Meetup Roll Call";
   const text = document.getElementById("meetupNoteInput").value.trim();
@@ -1791,6 +1835,7 @@ function startLiveTickerRotation() {
     });
   }, 4200);
 }
+
 function getSelectedLiveFloorPinStyle() {
   return document.getElementById("liveFloorPinStyleSelect")?.value || "red";
 }
@@ -1801,7 +1846,6 @@ function ensureLiveFloorPhotoUploader() {
   const msgInput = document.getElementById("liveUpdateMessageInput");
   if (!msgInput) return;
 
-  // Allow broadcasting photos even without a separate text dispatch
   msgInput.removeAttribute("required");
 
   const fieldWrap =
@@ -1930,7 +1974,7 @@ function renderLiveFloorPhotosPreview() {
         <button
           type="button"
           class="staged-polaroid-remove"
-          onclick="removePendingLiveFloorPhoto('${item.id}')"
+          onclick="removePendingLiveFloorPhoto('${escapeEventHtml(item.id)}')"
           aria-label="Remove picture"
           title="Remove picture"
         >✕</button>
@@ -1945,7 +1989,7 @@ function renderLiveFloorPhotosPreview() {
           rows="2"
           placeholder="Write Polaroid caption..."
           maxlength="90"
-          oninput="updatePendingLiveFloorPhotoCaption('${item.id}', this.value); autoResizePolaroidCaption(this);"
+          oninput="updatePendingLiveFloorPhotoCaption('${escapeEventHtml(item.id)}', this.value); autoResizePolaroidCaption(this);"
         >${escapeEventHtml(item.caption)}</textarea>
       </div>
     `
@@ -1967,23 +2011,18 @@ function openLiveFloorModal(eventId) {
   ensureLiveFloorPhotoUploader();
   renderLiveFloorPhotosPreview();
 
-  document.querySelectorAll(".live-tag-pill").forEach((btn) => {
-    const isAll = btn.dataset.tag === "All";
-    btn.classList.toggle("active", isAll);
-    btn.setAttribute("aria-pressed", String(isAll));
-  });
+  const handleInput = document.getElementById("liveUpdateHandleInput");
+  if (handleInput && (!handleInput.value || handleInput.value === "@kabanata_reader")) {
+    handleInput.value = resolveEventsActiveHandle();
+  }
+
   populateLiveFloorModal(eventId);
   document.getElementById("liveFloorModalBackdrop").classList.add("open");
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
 
-function setLiveTagFilter(tag, btnEl) {
+function setLiveTagFilter(tag) {
   activeLiveTagFilter = tag;
-  document.querySelectorAll(".live-tag-pill").forEach((b) => {
-    const isMatch = b === btnEl;
-    b.classList.toggle("active", isMatch);
-    b.setAttribute("aria-pressed", String(isMatch));
-  });
   if (activeEventModalId) populateLiveFloorModal(activeEventModalId);
 }
 
@@ -2000,11 +2039,7 @@ function populateLiveFloorModal(eventId) {
 
   document.getElementById("liveFloorModalTitle").textContent = ev.title;
   syncModalRemoveEventButton("liveFloorModalTitle", ev);
-
-  document.getElementById("liveFloorModalTitle").textContent = ev.title;
-  syncModalRemoveEventButton("liveFloorModalTitle", ev);
   renderLiveFloorTagPills(ev);
-
 
   document.getElementById("liveTelemetryChips").innerHTML = `
     <span class="telemetry-chip live-alert">👥 Crowd Level: ${escapeEventHtml(telemetry.crowdLevel)}</span>
@@ -2013,7 +2048,6 @@ function populateLiveFloorModal(eventId) {
   `;
 
   renderInlineModalPolaroids(ev, "liveFloorModalPolaroidsSection", "📸 Pinned Floor Pictures");
-
 
   const allUpdates = ev.floorUpdates || [];
   const filteredUpdates =
@@ -2043,7 +2077,7 @@ function populateLiveFloorModal(eventId) {
           <button
             type="button"
             class="upvote-pill-btn ${isUpvoted ? "upvoted" : ""}"
-            onclick="toggleFloorUpdateUpvote('${ev.id}', '${upd.id}')"
+            onclick="toggleFloorUpdateUpvote('${escapeEventHtml(ev.id)}', '${escapeEventHtml(upd.id)}')"
             title="Confirm helpful floor update"
           >
             <span>▲</span>
@@ -2056,6 +2090,8 @@ function populateLiveFloorModal(eventId) {
 }
 
 function toggleFloorUpdateUpvote(eventId, updateId) {
+  if (!checkEventsLogin()) return;
+
   const ev = eventsList.find((item) => item.id === eventId);
   if (!ev || !ev.floorUpdates) return;
   const upd = ev.floorUpdates.find((u) => u.id === updateId);
@@ -2075,7 +2111,7 @@ function toggleFloorUpdateUpvote(eventId, updateId) {
 
 function submitLiveFloorUpdate(e) {
   e.preventDefault();
-  if (!activeEventModalId) return;
+  if (!checkEventsLogin() || !activeEventModalId) return;
 
   const ev = eventsList.find((item) => item.id === activeEventModalId);
   if (!ev) return;
@@ -2107,8 +2143,7 @@ function submitLiveFloorUpdate(e) {
     renderLiveUpdateCategoryOptions(tag);
   }
 
-  let handle = document.getElementById("liveUpdateHandleInput").value.trim();
-  if (!handle) handle = "@kabanata_reader";
+  let handle = document.getElementById("liveUpdateHandleInput").value.trim() || resolveEventsActiveHandle();
   if (!handle.startsWith("@")) handle = `@${handle}`;
 
   const text = document.getElementById("liveUpdateMessageInput").value.trim();
@@ -2183,7 +2218,6 @@ function submitLiveFloorUpdate(e) {
   }
 }
 
-
 function handleCustomThemeEmojiInput(inputEl) {
   const raw = inputEl.value;
   if (!raw.trim()) {
@@ -2222,6 +2256,7 @@ function finalizeCustomThemeEmojiInput(inputEl) {
 }
 
 function isUserAddedPolaroid(eventId, pol) {
+  if (!pol) return false;
   if (pol.isUserAdded) return true;
   const defEvent = DEFAULT_EVENTS.find((d) => d.id === eventId);
   if (!defEvent) return true;
@@ -2249,8 +2284,10 @@ function removeUserPolaroid(eventId, polaroidId) {
   showToast(`🗑️ Removed Polaroid from "${ev.title}".`);
 }
 
-
 function buildPolaroidCardHtml(ev, pol, { showReactions = true, allowRemove = false } = {}) {
+  const safeEvId = escapeEventHtml(ev.id);
+  const safePolId = escapeEventHtml(pol.id);
+
   const pinHtml =
     pol.pinStyle === "washi"
       ? `<div class="washi-tape-strip" style="right: auto; left: 50%; transform: translateX(-50%) rotate(-3deg);" aria-hidden="true"></div>`
@@ -2261,7 +2298,7 @@ function buildPolaroidCardHtml(ev, pol, { showReactions = true, allowRemove = fa
       ? `<button
           type="button"
           class="polaroid-remove-btn"
-          onclick="removeUserPolaroid('${ev.id}', '${pol.id}')"
+          onclick="removeUserPolaroid('${safeEvId}', '${safePolId}')"
           title="Remove your pinned Polaroid"
           aria-label="Remove your pinned Polaroid"
         >✕</button>`
@@ -2278,17 +2315,17 @@ function buildPolaroidCardHtml(ev, pol, { showReactions = true, allowRemove = fa
           <button
             type="button"
             class="reaction-chip-btn ${heartActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'heart')"
+            onclick="togglePolaroidReaction('${safeEvId}', '${safePolId}', 'heart')"
           >❤️ ${rx.heart}</button>
           <button
             type="button"
             class="reaction-chip-btn ${sparkleActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'sparkle')"
+            onclick="togglePolaroidReaction('${safeEvId}', '${safePolId}', 'sparkle')"
           >✨ ${rx.sparkle}</button>
           <button
             type="button"
             class="reaction-chip-btn ${bookActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'book')"
+            onclick="togglePolaroidReaction('${safeEvId}', '${safePolId}', 'book')"
           >📚 ${rx.book}</button>
         </div>`
       : "";
@@ -2310,6 +2347,25 @@ function buildPolaroidCardHtml(ev, pol, { showReactions = true, allowRemove = fa
   `;
 }
 
+function openPolaroidGalleryModal(eventId) {
+  activeEventModalId = eventId;
+  currentCorkboardEventId = eventId;
+  currentCorkboardPage = 0;
+
+  const backdrop = document.getElementById("polaroidGalleryModalBackdrop");
+  if (!backdrop) return;
+
+  const handleInput = document.getElementById("polaroidHandleInput");
+  if (handleInput) {
+    handleInput.value = resolveEventsActiveHandle();
+  }
+
+  populatePolaroidGalleryModal(eventId);
+  backdrop.classList.add("open");
+  backdrop.setAttribute("aria-hidden", "false");
+  safeSyncScrollLock();
+}
+
 function populatePolaroidGalleryModal(eventId) {
   const ev = eventsList.find((item) => item.id === eventId);
   if (!ev) return;
@@ -2327,16 +2383,22 @@ function populatePolaroidGalleryModal(eventId) {
     modalSurface.classList.toggle("pbf-theme", ev.id === "evt-pbf-archive-2026");
     modalSurface.classList.toggle("mibf-theme", ev.id === "evt-mibf-archive-2026");
     if (ev.themePoster) {
-      modalSurface.style.setProperty("--event-poster-bg", `url('${ev.themePoster}')`);
+      modalSurface.style.setProperty("--event-poster-bg", `url('${sanitizeCssUrl(ev.themePoster)}')`);
     } else {
       modalSurface.style.removeProperty("--event-poster-bg");
     }
   }
 
-  document.getElementById("polaroidGalleryMeta").textContent =
-    `📸 EXCLUSIVE MEMORY ARCHIVE • ${ev.displayDate.toUpperCase()} • ${ev.venue.toUpperCase()}`;
-  document.getElementById("polaroidGalleryTitle").textContent = ev.title;
-  syncModalRemoveEventButton("polaroidGalleryTitle", ev);
+  const metaEl = document.getElementById("polaroidGalleryMeta");
+  if (metaEl) {
+    metaEl.textContent = `📸 EXCLUSIVE MEMORY ARCHIVE • ${ev.displayDate.toUpperCase()} • ${ev.venue.toUpperCase()}`;
+  }
+
+  const titleEl = document.getElementById("polaroidGalleryTitle");
+  if (titleEl) {
+    titleEl.textContent = ev.title;
+    syncModalRemoveEventButton("polaroidGalleryTitle", ev);
+  }
 
   const polaroids = ev.polaroids || [];
   const totalPages = Math.max(1, Math.ceil(polaroids.length / POLAROIDS_PER_CORKBOARD));
@@ -2346,6 +2408,8 @@ function populatePolaroidGalleryModal(eventId) {
   const visiblePolaroids = polaroids.slice(startIndex, startIndex + POLAROIDS_PER_CORKBOARD);
 
   const grid = document.getElementById("polaroidGalleryGrid");
+  if (!grid) return;
+
   grid.innerHTML = visiblePolaroids
     .map((pol) => buildPolaroidCardHtml(ev, pol, { showReactions: true, allowRemove: true }))
     .join("");
@@ -2435,6 +2499,8 @@ document.addEventListener("keydown", (e) => {
 });
 
 function togglePolaroidReaction(eventId, polaroidId, reactionType) {
+  if (!checkEventsLogin()) return;
+
   const ev = eventsList.find((item) => item.id === eventId);
   if (!ev || !ev.polaroids) return;
   const pol = ev.polaroids.find((p) => p.id === polaroidId);
@@ -2451,7 +2517,9 @@ function togglePolaroidReaction(eventId, polaroidId, reactionType) {
   }
 
   saveEventsBoardState();
-  populatePolaroidGalleryModal(eventId);
+  if (document.getElementById("polaroidGalleryModalBackdrop")?.classList.contains("open")) {
+    populatePolaroidGalleryModal(eventId);
+  }
 }
 
 function loadCustomPolaroidThemes() {
@@ -2498,14 +2566,14 @@ function handlePolaroidThemeSelectChange(value) {
 
 async function submitNewPolaroid(e) {
   e.preventDefault();
-  if (!activeEventModalId) return;
+  if (!checkEventsLogin() || !activeEventModalId) return;
 
   const ev = eventsList.find((item) => item.id === activeEventModalId);
   if (!ev) return;
 
   let theme = document.getElementById("polaroidThemeSelect").value;
   const caption = document.getElementById("polaroidCaptionInput").value.trim();
-  let handle = document.getElementById("polaroidHandleInput").value.trim();
+  let handle = document.getElementById("polaroidHandleInput").value.trim() || resolveEventsActiveHandle();
   if (!handle.startsWith("@")) handle = `@${handle}`;
   const pinStyle = document.getElementById("polaroidPinStyleSelect").value;
   const fileInput = document.getElementById("polaroidFileInput");
@@ -2563,6 +2631,8 @@ async function submitNewPolaroid(e) {
   renderEventsBoard();
 
   document.getElementById("pinPolaroidForm").reset();
+  const handleInput = document.getElementById("polaroidHandleInput");
+  if (handleInput) handleInput.value = resolveEventsActiveHandle();
   const iconInput = document.getElementById("customThemeIconInput");
   if (iconInput) {
     iconInput.value = "📖";
@@ -2592,16 +2662,21 @@ function setPinEventModalMode(isEditing) {
     }
     submitBtn.textContent = isEditing
       ? "Save Gathering Changes"
-      : submitBtn.dataset.defaultText;
+      : submitBtn.textContent;
   }
 }
 
 function openPinEventModal() {
+  if (!checkEventsLogin()) return;
+
   editingEventId = null;
   setPinEventModalMode(false);
 
   const form = document.getElementById("pinEventForm");
   if (form) form.reset();
+
+  const hostInput = document.getElementById("newEventHost");
+  if (hostInput) hostInput.value = resolveEventsActiveHandle();
 
   pendingNewEventPhotos = [];
   clearNewEventBgImage();
@@ -2619,7 +2694,7 @@ function openPinEventModal() {
   handleNewEventTimeChange();
   renderNewEventPhotosPreview();
   document.getElementById("pinEventModalBackdrop").classList.add("open");
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
 
 function openEditEventModal(eventId) {
@@ -2671,10 +2746,12 @@ function openEditEventModal(eventId) {
     (ev.style && ev.style !== "live" && ev.style !== "archive" ? ev.style : "ticket");
   document.getElementById("newEventStyle").value = resolvedCardStyle;
 
-  const firstNote = ev.notes && ev.notes.length ? ev.notes[0] : null;
+  const organizerNote =
+    (ev.notes || []).find((n) => n.tag === "Event Organizer") || null;
   document.getElementById("newEventHost").value =
-    (firstNote && firstNote.handle) || "@kabanata_reader";
-  document.getElementById("newEventNote").value = (firstNote && firstNote.text) || "";
+    (organizerNote && organizerNote.handle) || resolveEventsActiveHandle();
+  document.getElementById("newEventNote").value =
+    (organizerNote && organizerNote.text) || "";
 
   const existingBgUrl = (ev.customBackdrop && ev.customBackdrop.imageUrl) || ev.themePoster || null;
   if (existingBgUrl) {
@@ -2701,9 +2778,8 @@ function openEditEventModal(eventId) {
   renderNewEventPhotosPreview();
 
   document.getElementById("pinEventModalBackdrop").classList.add("open");
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
-
 
 function getSelectedNewEventPinStyle() {
   return document.getElementById("newEventPinStyle")?.value || "red";
@@ -2777,7 +2853,7 @@ function renderNewEventPhotosPreview() {
         <button
           type="button"
           class="staged-polaroid-remove"
-          onclick="removePendingEventPhoto('${item.id}')"
+          onclick="removePendingEventPhoto('${escapeEventHtml(item.id)}')"
           aria-label="Remove picture"
           title="Remove picture"
         >✕</button>
@@ -2793,7 +2869,7 @@ function renderNewEventPhotosPreview() {
           rows="2"
           placeholder="Write Polaroid caption..."
           maxlength="90"
-          oninput="updatePendingEventPhotoCaption('${item.id}', this.value); autoResizePolaroidCaption(this);"
+          oninput="updatePendingEventPhotoCaption('${escapeEventHtml(item.id)}', this.value); autoResizePolaroidCaption(this);"
         >${escapeEventHtml(item.caption)}</textarea>
       </div>
     `
@@ -2802,7 +2878,6 @@ function renderNewEventPhotosPreview() {
 
   container.querySelectorAll(".staged-polaroid-caption").forEach(autoResizePolaroidCaption);
 }
-
 
 function setNewEventBgTheme(theme) {
   pendingNewEventBgTheme = theme === "light" ? "light" : "dark";
@@ -2836,9 +2911,10 @@ function updateNewEventBgPreview() {
     previewTitle.textContent = titleInput || "Literary Gathering";
   }
 
+  const safeBgUrl = sanitizeCssUrl(pendingNewEventBgImageUrl);
   previewBox.style.background = isLight
-    ? `linear-gradient(180deg, rgba(255, 250, 242, 0.72), rgba(246, 234, 216, 0.86)), url('${pendingNewEventBgImageUrl}') center / cover no-repeat`
-    : `linear-gradient(180deg, rgba(24, 12, 8, 0.48), rgba(24, 12, 8, 0.74)), url('${pendingNewEventBgImageUrl}') center / cover no-repeat`;
+    ? `linear-gradient(180deg, rgba(255, 250, 242, 0.72), rgba(246, 234, 216, 0.86)), url('${safeBgUrl}') center / cover no-repeat`
+    : `linear-gradient(180deg, rgba(24, 12, 8, 0.48), rgba(24, 12, 8, 0.74)), url('${safeBgUrl}') center / cover no-repeat`;
 }
 
 async function handleNewEventBgImageSelected(e) {
@@ -2967,6 +3043,7 @@ function handleNewEventTimeChange() {
 
 function submitNewPinnedEvent(e) {
   e.preventDefault();
+  if (!checkEventsLogin()) return;
 
   const title = document.getElementById("newEventTitle").value.trim();
   const category = document.getElementById("newEventCategory").value;
@@ -2978,7 +3055,7 @@ function submitNewPinnedEvent(e) {
   const meetupPoint = document.getElementById("newEventSpot").value.trim();
   const style = document.getElementById("newEventStyle").value;
   const chosenPinStyle = getSelectedNewEventPinStyle();
-  let hostHandle = document.getElementById("newEventHost").value.trim();
+  let hostHandle = document.getElementById("newEventHost").value.trim() || resolveEventsActiveHandle();
   if (!hostHandle.startsWith("@")) hostHandle = `@${hostHandle}`;
   const noteText = document.getElementById("newEventNote").value.trim();
 
@@ -3043,9 +3120,11 @@ function submitNewPinnedEvent(e) {
   const resolvedId = existingEv ? existingEv.id : `evt-custom-${Date.now()}`;
 
   const extraCommunityNotes =
-    existingEv && Array.isArray(existingEv.notes) ? existingEv.notes.slice(1) : [];
+    existingEv && Array.isArray(existingEv.notes)
+      ? existingEv.notes.filter((n) => n.tag !== "Event Organizer")
+      : [];
   const mergedNotes = [
-    { handle: hostHandle, tag: "Event Organizer", text: noteText },
+    ...(noteText ? [{ handle: hostHandle, tag: "Event Organizer", text: noteText }] : []),
     ...extraCommunityNotes
   ];
 
@@ -3057,7 +3136,7 @@ function submitNewPinnedEvent(e) {
           id: `pol-${Date.now()}`,
           isUserAdded: true,
           theme: "kapihan-meetup",
-          caption: noteText,
+          caption: noteText || `${title} archive memory`,
           handle: hostHandle,
           dateStamp: displayDate,
           pinStyle: chosenPinStyle,
@@ -3117,7 +3196,8 @@ function submitNewPinnedEvent(e) {
     updatedEvent.floorUpdates =
       existingEv?.floorUpdates && existingEv.floorUpdates.length
         ? existingEv.floorUpdates
-        : [
+        : noteText
+        ? [
             {
               id: `fu-${Date.now()}`,
               tag: "Meetup Spot",
@@ -3126,7 +3206,8 @@ function submitNewPinnedEvent(e) {
               text: noteText,
               upvotes: 1
             }
-          ];
+          ]
+        : [];
   } else {
     delete updatedEvent.telemetry;
     delete updatedEvent.floorUpdates;
@@ -3181,7 +3262,7 @@ function closeEventModal(backdropId) {
     editingEventId = null;
     setPinEventModalMode(false);
   }
-    if (backdropId === "liveFloorModalBackdrop") {
+  if (backdropId === "liveFloorModalBackdrop") {
     pendingLiveFloorPhotos = [];
     renderLiveFloorPhotosPreview();
   }
@@ -3192,14 +3273,14 @@ function closeEventModal(backdropId) {
   ) {
     activeEventModalId = null;
   }
-  syncBodyScrollLock();
+  safeSyncScrollLock();
 }
 
 function buildCustomPostitStyleData(ev) {
   if (!ev || !ev.customBackdrop) return { classes: "", styleAttr: "" };
 
   const custom = ev.customBackdrop;
-  const posterUrl = custom.imageUrl || null;
+  const posterUrl = custom.imageUrl ? sanitizeCssUrl(custom.imageUrl) : null;
 
   if (custom.mode === "none" && !posterUrl) {
     return { classes: "", styleAttr: "" };
@@ -3264,238 +3345,10 @@ function bindNativeTimePickerDropdowns() {
   });
 }
 
-function openPolaroidGalleryModal(eventId) {
-  activeEventModalId = eventId;
-  currentCorkboardEventId = eventId;
-  currentCorkboardPage = 0;
-
-  const backdrop = document.getElementById("polaroidGalleryModalBackdrop");
-  if (!backdrop) return;
-
-  populatePolaroidGalleryModal(eventId);
-  backdrop.classList.add("open");
-  backdrop.setAttribute("aria-hidden", "false");
-  syncBodyScrollLock();
-}
-
-function isUserAddedPolaroid(eventId, pol) {
-  if (!pol) return false;
-  if (pol.isUserAdded) return true;
-  const defEvent = DEFAULT_EVENTS.find((d) => d.id === eventId);
-  if (!defEvent) return true;
-  return !(defEvent.polaroids || []).some((dPol) => dPol.id === pol.id);
-}
-
-function buildPolaroidCardHtml(ev, pol, { showReactions = true, allowRemove = false } = {}) {
-  const pinHtml =
-    pol.pinStyle === "washi"
-      ? `<div class="washi-tape-strip" style="right: auto; left: 50%; transform: translateX(-50%) rotate(-3deg);" aria-hidden="true"></div>`
-      : `<div class="pushpin ${pol.pinStyle === "brass" ? "brass" : "red"}"></div>`;
-
-  const removeBtnHtml =
-    allowRemove && isUserAddedPolaroid(ev.id, pol)
-      ? `<button
-          type="button"
-          class="polaroid-remove-btn"
-          onclick="removeUserPolaroid('${ev.id}', '${pol.id}')"
-          title="Remove your pinned Polaroid"
-          aria-label="Remove your pinned Polaroid"
-        >✕</button>`
-      : "";
-
-  const rx = pol.reactions || { heart: 0, sparkle: 0, book: 0 };
-  const heartActive = Boolean(polaroidReactionsMap[`${pol.id}:heart`]);
-  const sparkleActive = Boolean(polaroidReactionsMap[`${pol.id}:sparkle`]);
-  const bookActive = Boolean(polaroidReactionsMap[`${pol.id}:book`]);
-
-  const reactionsHtml =
-    showReactions && !pol.hideReactions
-      ? `<div class="polaroid-reactions-bar">
-          <button
-            type="button"
-            class="reaction-chip-btn ${heartActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'heart')"
-          >❤️ ${rx.heart}</button>
-          <button
-            type="button"
-            class="reaction-chip-btn ${sparkleActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'sparkle')"
-          >✨ ${rx.sparkle}</button>
-          <button
-            type="button"
-            class="reaction-chip-btn ${bookActive ? "reacted" : ""}"
-            onclick="togglePolaroidReaction('${ev.id}', '${pol.id}', 'book')"
-          >📚 ${rx.book}</button>
-        </div>`
-      : "";
-
-  return `
-    <div class="gallery-polaroid-card">
-      ${pinHtml}
-      ${removeBtnHtml}
-      <div class="polaroid-photo-frame">
-        ${renderPolaroidMediaMarkup(pol)}
-      </div>
-      <p class="polaroid-caption-handwriting">“${escapeEventHtml(pol.caption)}”</p>
-      <div class="polaroid-credit-row">
-        <span>${escapeEventHtml(pol.handle)}</span>
-        <span>${escapeEventHtml(pol.dateStamp || ev.displayDate)}</span>
-      </div>
-      ${reactionsHtml}
-    </div>
-  `;
-}
-
-function populatePolaroidGalleryModal(eventId) {
-  const ev = eventsList.find((item) => item.id === eventId);
-  if (!ev) return;
-
-  if (currentCorkboardEventId !== eventId) {
-    currentCorkboardEventId = eventId;
-    currentCorkboardPage = 0;
-  }
-
-  const backdrop = document.getElementById("polaroidGalleryModalBackdrop");
-  const modalSurface = backdrop?.firstElementChild;
-  if (modalSurface) {
-    if (typeof applyEventBackdropToModalSurface === "function") {
-      applyEventBackdropToModalSurface(modalSurface, ev);
-    }
-    modalSurface.classList.add("nostalgia-archive-modal");
-    modalSurface.classList.toggle("pbf-theme", ev.id === "evt-pbf-archive-2026");
-    modalSurface.classList.toggle("mibf-theme", ev.id === "evt-mibf-archive-2026");
-    if (ev.themePoster) {
-      modalSurface.style.setProperty("--event-poster-bg", `url('${ev.themePoster}')`);
-    } else {
-      modalSurface.style.removeProperty("--event-poster-bg");
-    }
-  }
-
-  const metaEl = document.getElementById("polaroidGalleryMeta");
-  if (metaEl) {
-    metaEl.textContent = `📸 EXCLUSIVE MEMORY ARCHIVE • ${ev.displayDate.toUpperCase()} • ${ev.venue.toUpperCase()}`;
-  }
-
-  const titleEl = document.getElementById("polaroidGalleryTitle");
-  if (titleEl) {
-    titleEl.textContent = ev.title;
-    syncModalRemoveEventButton("polaroidGalleryTitle", ev);
-  }
-
-  const polaroids = ev.polaroids || [];
-  const totalPages = Math.max(1, Math.ceil(polaroids.length / POLAROIDS_PER_CORKBOARD));
-  currentCorkboardPage = Math.min(Math.max(0, currentCorkboardPage), totalPages - 1);
-
-  const startIndex = currentCorkboardPage * POLAROIDS_PER_CORKBOARD;
-  const visiblePolaroids = polaroids.slice(startIndex, startIndex + POLAROIDS_PER_CORKBOARD);
-
-  const grid = document.getElementById("polaroidGalleryGrid");
-  if (!grid) return;
-
-  grid.innerHTML = visiblePolaroids
-    .map((pol) => buildPolaroidCardHtml(ev, pol, { showReactions: true, allowRemove: true }))
-    .join("");
-
-  renderCorkboardPagination(grid, totalPages);
-}
-
-function renderCorkboardPagination(gridElement, totalPages) {
-  let navBar = document.getElementById("corkboardPaginationBar");
-  if (!navBar) {
-    navBar = document.createElement("div");
-    navBar.id = "corkboardPaginationBar";
-    navBar.className = "corkboard-pagination-bar";
-    gridElement.insertAdjacentElement("afterend", navBar);
-  }
-
-  if (totalPages <= 1) {
-    navBar.style.display = "none";
-    navBar.innerHTML = "";
-    return;
-  }
-
-  const dotsHtml = Array.from({ length: totalPages }, (_, idx) => `
-    <button
-      type="button"
-      class="corkboard-dot ${idx === currentCorkboardPage ? "active" : ""}"
-      onclick="goToCorkboardPage(${idx})"
-      aria-label="Go to corkboard ${idx + 1}"
-    ></button>
-  `).join("");
-
-  navBar.style.display = "flex";
-  navBar.innerHTML = `
-    <button
-      type="button"
-      class="corkboard-nav-btn"
-      onclick="changeCorkboardPage(-1)"
-      ${currentCorkboardPage === 0 ? "disabled" : ""}
-      aria-label="Previous corkboard"
-    >
-      &#8592; Previous Corkboard
-    </button>
-
-    <div class="corkboard-page-status">
-      <span>Corkboard <strong>${currentCorkboardPage + 1}</strong> of <strong>${totalPages}</strong></span>
-      <div class="corkboard-dots">${dotsHtml}</div>
-    </div>
-
-    <button
-      type="button"
-      class="corkboard-nav-btn"
-      onclick="changeCorkboardPage(1)"
-      ${currentCorkboardPage >= totalPages - 1 ? "disabled" : ""}
-      aria-label="Next corkboard"
-    >
-      Next Corkboard &#8594;
-    </button>
-  `;
-}
-
-function changeCorkboardPage(delta) {
-  if (!currentCorkboardEventId) return;
-  const ev = eventsList.find((item) => item.id === currentCorkboardEventId);
-  if (!ev) return;
-
-  const totalPages = Math.max(1, Math.ceil((ev.polaroids || []).length / POLAROIDS_PER_CORKBOARD));
-  const targetPage = currentCorkboardPage + delta;
-  if (targetPage < 0 || targetPage >= totalPages) return;
-
-  currentCorkboardPage = targetPage;
-  populatePolaroidGalleryModal(currentCorkboardEventId);
-}
-
-function goToCorkboardPage(pageIndex) {
-  if (!currentCorkboardEventId) return;
-  currentCorkboardPage = pageIndex;
-  populatePolaroidGalleryModal(currentCorkboardEventId);
-}
-
-function togglePolaroidReaction(eventId, polaroidId, reactionType) {
-  const ev = eventsList.find((item) => item.id === eventId);
-  if (!ev || !ev.polaroids) return;
-  const pol = ev.polaroids.find((p) => p.id === polaroidId);
-  if (!pol) return;
-  if (!pol.reactions) pol.reactions = { heart: 0, sparkle: 0, book: 0 };
-
-  const key = `${polaroidId}:${reactionType}`;
-  if (polaroidReactionsMap[key]) {
-    delete polaroidReactionsMap[key];
-    pol.reactions[reactionType] = Math.max(0, (pol.reactions[reactionType] || 0) - 1);
-  } else {
-    polaroidReactionsMap[key] = true;
-    pol.reactions[reactionType] = (pol.reactions[reactionType] || 0) + 1;
-  }
-
-  saveEventsBoardState();
-  populatePolaroidGalleryModal(eventId);
-}
-
 /* ==========================================================================
    SCRAPBOOK EPHEMERA & CUSTOM PNG STICKERS
    ========================================================================== */
 const CUSTOM_BOARD_PNG_STICKERS = [
-  // Example PNG slots — automatically appear once you save matching PNGs in Frontend/assets/stickers/
   {
     src: "assets/stickers/star.png",
     alt: "Glossy star sticker",
@@ -3515,120 +3368,117 @@ const CUSTOM_BOARD_PNG_STICKERS = [
     rotate: "9deg"
   },
   {
-  src: "assets/stickers/snoopy.png",
-  alt: "Snoopy sticker",
-  layer: "front",
-  top: "44%",
-  left: "63%",
-  width: "52px",
-  rotate: "14deg"
-}, 
-{
-  src: "assets/stickers/girl_reading.png",
-  alt: "Girl reading sticker",
-  layer: "front",
-  top: "63%",
-  right: "2%",
-  width: "80px",
-  rotate: "14deg"
-},  
-{
-  src: "assets/stickers/left_corner.png",
-  alt: "corner sticker",
-  layer: "back",
-  bottom: "0%",
-  left: "0%", 
-  width: "400px"
-}, 
-{
-  src: "assets/stickers/right_corner.png",
-  alt: "corner sticker",
-  layer: "back",
-  bottom: "0%",
-  right: "0%", 
-  width: "400px"
-}, 
-{
-  src: "assets/stickers/branch.png",
-  alt: "corner sticker",
-  layer: "back",
-  top: "40%", 
-  left: "0%", 
-  width: "300px"
-},  
-{
-  src: "assets/stickers/top_right.png",
-  alt: "corner sticker",
-  layer: "back",
-  top: "0%", 
-  right: "0%", 
-  width: "300px"
-}, 
-{
-  src: "assets/stickers/top_left.png",
-  alt: "corner sticker",
-  layer: "back",
-  top: "0%", 
-  left: "0%", 
-  width: "400px"
-}, 
-{
-  src: "assets/stickers/fairy.png",
-  alt: "fairy",
-  layer: "back",
-  hideOnCompact: true, 
-  bottom: "10%", 
-  left: "5%", 
-  width: "300px"
-}, 
-{
-  src: "assets/stickers/stars.png",
-  alt: "stars",
-  layer: "back",
-  bottom: "15%", 
-  left: "3%", 
-  width: "100px"
-}, 
-{
-  src: "assets/stickers/stars.png",
-  alt: "stars",
-  layer: "back",
-  bottom: "24%", 
-  left: "3%", 
-  width: "100px",
-  rotate: "14deg"
-}, 
-{
-  src: "assets/stickers/stars.png",
-  alt: "stars",
-  layer: "back",
-  bottom: "34%", 
-  left: "5%", 
-  width: "100px",
-  rotate: "19deg"
-}, 
-{
-  src: "assets/stickers/fae.png",
-  alt: "fae",
-  layer: "back",
-  bottom: "50%", 
-  left: "15%", 
-  width: "100px"
-}
+    src: "assets/stickers/snoopy.png",
+    alt: "Snoopy sticker",
+    layer: "front",
+    top: "44%",
+    left: "63%",
+    width: "52px",
+    rotate: "14deg"
+  },
+  {
+    src: "assets/stickers/girl_reading.png",
+    alt: "Girl reading sticker",
+    layer: "front",
+    top: "63%",
+    right: "2%",
+    width: "80px",
+    rotate: "14deg"
+  },
+  {
+    src: "assets/stickers/left_corner.png",
+    alt: "corner sticker",
+    layer: "back",
+    bottom: "0%",
+    left: "0%",
+    width: "400px"
+  },
+  {
+    src: "assets/stickers/right_corner.png",
+    alt: "corner sticker",
+    layer: "back",
+    bottom: "0%",
+    right: "0%",
+    width: "400px"
+  },
+  {
+    src: "assets/stickers/branch.png",
+    alt: "corner sticker",
+    layer: "back",
+    top: "40%",
+    left: "0%",
+    width: "300px"
+  },
+  {
+    src: "assets/stickers/top_right.png",
+    alt: "corner sticker",
+    layer: "back",
+    top: "0%",
+    right: "0%",
+    width: "300px"
+  },
+  {
+    src: "assets/stickers/top_left.png",
+    alt: "corner sticker",
+    layer: "back",
+    top: "0%",
+    left: "0%",
+    width: "400px"
+  },
+  {
+    src: "assets/stickers/fairy.png",
+    alt: "fairy",
+    layer: "back",
+    hideOnCompact: true,
+    bottom: "10%",
+    left: "5%",
+    width: "300px"
+  },
+  {
+    src: "assets/stickers/stars.png",
+    alt: "stars",
+    layer: "back",
+    bottom: "15%",
+    left: "3%",
+    width: "100px"
+  },
+  {
+    src: "assets/stickers/stars.png",
+    alt: "stars",
+    layer: "back",
+    bottom: "24%",
+    left: "3%",
+    width: "100px",
+    rotate: "14deg"
+  },
+  {
+    src: "assets/stickers/stars.png",
+    alt: "stars",
+    layer: "back",
+    bottom: "34%",
+    left: "5%",
+    width: "100px",
+    rotate: "19deg"
+  },
+  {
+    src: "assets/stickers/fae.png",
+    alt: "fae",
+    layer: "back",
+    bottom: "50%",
+    left: "15%",
+    width: "100px"
+  }
 ];
 
 function getBuiltInScrapbookEphemeraMarkup() {
   return {
     back: `
-      <!-- Kabanata Bookshop Receipt Slip (tucked behind bottom-left gap) -->
       <div
         class="scrapbook-ephemera-item ephemera-receipt-slip ephemera-hide-mobile"
         style="bottom: 18px; left: 18px; --ephemera-rot: -4deg;"
         aria-hidden="true"
-      >
-      </div>
+      ></div>
 
-      <!-- Vintage Admit-One Literary Ticket (bottom right) -->
       <div
         class="scrapbook-ephemera-item ephemera-hide-mobile"
         style="bottom: 16px; right: 20px; width: 146px; --ephemera-rot: 5deg;"
@@ -3646,7 +3496,6 @@ function getBuiltInScrapbookEphemeraMarkup() {
       </div>
     `,
     front: `
-      <!-- Glossy Puffy Star Button Charm (top-left edge) -->
       <div
         class="scrapbook-ephemera-item ephemera-glossy-charm"
         style="top: 10px; left: 12px; width: 52px; --ephemera-rot: -14deg;"
@@ -3667,7 +3516,6 @@ function getBuiltInScrapbookEphemeraMarkup() {
         </svg>
       </div>
 
-      <!-- Cherry Wax Seal (below star) -->
       <div
         class="scrapbook-ephemera-item ephemera-glossy-charm ephemera-hide-mobile"
         style="top: 66px; left: 8px; width: 42px; --ephemera-rot: 8deg;"
@@ -3680,8 +3528,6 @@ function getBuiltInScrapbookEphemeraMarkup() {
         </svg>
       </div>
 
-
-      <!-- Glossy Puffy Heart Button Charm (bottom-left edge) -->
       <div
         class="scrapbook-ephemera-item ephemera-glossy-charm"
         style="bottom: 14px; left: 10px; width: 46px; --ephemera-rot: -10deg;"
@@ -3759,7 +3605,6 @@ function renderCorkboardEphemera() {
   board.appendChild(frontLayer);
 }
 
-
 function initEventsCorkboardPage() {
   if (!document.getElementById("eventsCardsGrid")) return;
   loadEventsBoardState();
@@ -3779,10 +3624,10 @@ if (document.readyState === "loading") {
 }
 
 window.addEventListener("resize", () => {
+  const board = document.getElementById("corkboardSurface");
+  if (board) {
+    const visibleCount = getFilteredEvents().length;
+    board.classList.toggle("is-compact-corkboard", visibleCount <= 2 || board.offsetHeight < 780);
+  }
   requestAnimationFrame(drawRedYarnConnections);
 });
-
-
-
-
-

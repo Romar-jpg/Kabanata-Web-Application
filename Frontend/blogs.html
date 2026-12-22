@@ -199,20 +199,25 @@
 <body>
   <!-- ==================== PERSISTENT HEADER ==================== -->
   <header class="navbar">
-    <a href="index.html" class="logo">📖 Kabanata</a>
-    <ul class="nav-links">
+    <a href="index.html" class="logo" onclick="if (typeof switchTab === 'function' && document.getElementById('view-home')?.classList.contains('hidden')) { switchTab('home'); return false; }">
+      <img src="assets/logo.png" alt="" class="logo-icon">
+      <img src="assets/site_name.png" alt="Kabanata" class="logo-name">
+    </a>
+        <ul class="nav-links">
       <li><a href="index.html" id="nav-home">Home</a></li>
       <li><a href="explore.html" id="nav-explore">Explore &amp; Shop</a></li>
       <li><a href="events.html" id="nav-events">Events</a></li>
       <li><a href="blogs.html" id="nav-blogs" class="active">Blogs</a></li>
     </ul>
     <div class="nav-actions">
-      <button class="notif-btn" aria-label="Notifications" onclick="showToast('3 new community replies &amp; TBR updates!')">
-        🔔<span class="notif-badge">3</span>
-      </button>
+          <button class="notif-btn" aria-label="Notifications" onclick="toggleNotificationDropdown(event)">
+            🔔<span class="notif-badge" style="display: none;"></span>
+          </button>
+
       <button class="shelf-btn" onclick="openShelfDrawer()">
-        📚 Shelf &amp; Cart (<span id="shelfCount">0</span>)
+           🛍️ Shelf &amp; Cart<span id="shelfCount"></span>
       </button>
+
       <a href="blogs.html?view=my-blog" class="avatar" title="Romar Gallaza — Open My Personal Blog">RG</a>
     </div>
   </header>

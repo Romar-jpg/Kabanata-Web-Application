@@ -4,7 +4,8 @@
    ========================================================================== */
 
 let activeQuickTag = "All";
-let exploreSearchTimer;
+let exploreSearchTimer = null;
+let activeExploreFetchController = null;
 
 const tagSearchQueries = {
   "Mythology": "Philippine mythology folklore",
@@ -16,14 +17,28 @@ const tagSearchQueries = {
   "Poetry": "Philippine poetry anthology"
 };
 
+function escapeExploreHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 async function setQuickTag(tag, btn) {
   activeQuickTag = tag;
   document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
   if (btn) btn.classList.add("active");
 
   if (tag === "All") {
+    if (activeExploreFetchController) {
+      activeExploreFetchController.abort();
+      activeExploreFetchController = null;
+    }
     const searchEl = document.getElementById("searchInput");
     if (searchEl) searchEl.value = "";
+    searchedBooks = [];
     filterBooks();
     return;
   }
@@ -33,7 +48,7 @@ async function setQuickTag(tag, btn) {
 }
 
 function getCheckedValues(selector) {
-  return Array.from(document.querySelectorAll(selector + ":checked")).map(cb => cb.value);
+  return Array.from(document.querySelectorAll(`${selector}:checked`)).map(cb => cb.value);
 }
 
 function getBookPriceTier(book) {
@@ -41,6 +56,16 @@ function getBookPriceTier(book) {
   if (book.price < 300) return "under300";
   if (book.price <= 500) return "300to500";
   return "above500";
+}
+
+function proposeSwapByBookId(bookId) {
+  if (typeof requireLogin === "function" && !requireLogin()) return;
+
+  const book = typeof getBookById === "function" ? getBookById(bookId) : null;
+  const seller = book?.seller || "the seller";
+  if (typeof showToast === "function") {
+    showToast(`Swap proposal sent to ${seller}!`);
+  }
 }
 
 function handleExploreSearch(searchNow = false) {
@@ -55,6 +80,10 @@ function handleExploreSearch(searchNow = false) {
   clearTimeout(exploreSearchTimer);
 
   if (!query) {
+    if (activeExploreFetchController) {
+      activeExploreFetchController.abort();
+      activeExploreFetchController = null;
+    }
     searchedBooks = [];
     filterBooks();
     return;
@@ -72,45 +101,68 @@ function handleExploreSearch(searchNow = false) {
   }, 500);
 }
 
+function getDeduplicatedCatalog() {
+  const seenKeys = new Set();
+  const combined = [];
+
+  const allSources = [
+    ...(typeof booksData !== "undefined" ? booksData : []),
+    ...(typeof pinoyLitShowcaseData !== "undefined" ? pinoyLitShowcaseData : []),
+    ...(typeof trendingBooksData !== "undefined" ? trendingBooksData : []),
+    ...(typeof searchedBooks !== "undefined" ? searchedBooks : [])
+  ];
+
+  for (const b of allSources) {
+    if (!b) continue;
+    const dedupeKey = `${String(b.title || "").toLowerCase().trim()}::${String(b.author || "").toLowerCase().trim()}`;
+    if (seenKeys.has(b.id) || seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(b.id);
+    seenKeys.add(dedupeKey);
+    combined.push(b);
+  }
+  return combined;
+}
+
 function filterBooks() {
   const searchEl = document.getElementById("searchInput");
   const sortEl = document.getElementById("sortSelect");
   if (!searchEl || !sortEl) return;
 
   const query = searchEl.value.toLowerCase();
-  const markets = [
+  const markets = [...new Set([
     ...getCheckedValues(".market-filter"),
     ...getCheckedValues('.filter-cb[data-filter="marketType"]')
-  ];
-  const pubs = [
+  ])];
+  const pubs = [...new Set([
     ...getCheckedValues(".pub-filter"),
     ...getCheckedValues('.filter-cb[data-filter="publisher"]')
-  ];
-  const langs = [
+  ])];
+  const langs = [...new Set([
     ...getCheckedValues(".lang-filter"),
     ...getCheckedValues('.filter-cb[data-filter="language"]')
-  ];
-  const fmts = [
+  ])];
+  const fmts = [...new Set([
     ...getCheckedValues(".fmt-filter"),
     ...getCheckedValues('.filter-cb[data-filter="format"]')
-  ];
-  const priceTiers = [
+  ])];
+  const priceTiers = [...new Set([
     ...getCheckedValues(".price-filter"),
     ...getCheckedValues('.filter-cb[data-filter="priceTier"]')
-  ];
-  const conditions = [
+  ])];
+  const conditions = [...new Set([
     ...getCheckedValues(".condition-filter"),
     ...getCheckedValues('.filter-cb[data-filter="condition"]')
-  ];
+  ])];
   const minRating = Number(document.querySelector('input[name="minRating"]:checked')?.value || 0);
   const sort = sortEl.value;
 
-  let filtered = [...booksData, ...searchedBooks].filter(b => {
+  let filtered = getDeduplicatedCatalog().filter(b => {
     const matchesQuery =
       String(b.title || "").toLowerCase().includes(query) ||
       String(b.author || "").toLowerCase().includes(query) ||
       String(b.publisher || "").toLowerCase().includes(query) ||
-      String(b.trope || "").toLowerCase().includes(query);
+      String(b.trope || "").toLowerCase().includes(query) ||
+      String(b.themeCategory || "").toLowerCase().includes(query);
 
     const matchesMarket = markets.length === 0 || markets.includes(b.marketType);
     const matchesPub = pubs.length === 0 || pubs.includes(b.publisher);
@@ -128,6 +180,7 @@ function filterBooks() {
       activeQuickTag === "All" ||
       b.trope === activeQuickTag ||
       b.format === activeQuickTag ||
+      b.themeCategory === activeQuickTag ||
       b.matchedQuickTag === activeQuickTag;
 
     return (
@@ -143,10 +196,15 @@ function filterBooks() {
     );
   });
 
-  if (sort === "rating") filtered.sort((a, b) => b.rating - a.rating);
-  else if (sort === "title") filtered.sort((a, b) => a.title.localeCompare(b.title));
-  else if (sort === "price-low") filtered.sort((a, b) => (a.price || 9999) - (b.price || 9999));
-  else filtered.sort((a, b) => a.trending - b.trending);
+  if (sort === "rating") {
+    filtered.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  } else if (sort === "title") {
+    filtered.sort((a, b) => String(a.title || "").localeCompare(String(b.title || "")));
+  } else if (sort === "price-low") {
+    filtered.sort((a, b) => (a.price ?? 999999) - (b.price ?? 999999));
+  } else {
+    filtered.sort((a, b) => (a.trending ?? 999999) - (b.trending ?? 999999));
+  }
 
   renderActiveFilterChips({ markets, pubs, langs, fmts, priceTiers, conditions, minRating });
   renderExploreGrid(filtered);
@@ -163,8 +221,14 @@ function renderActiveFilterChips({ markets, pubs, langs, fmts, priceTiers, condi
     free: "Swap / Digital Only"
   };
 
+  const marketLabels = {
+    sale: "For Sale",
+    swap: "Open for Swap",
+    library: "Digital TBR / Library"
+  };
+
   const labels = [
-    ...markets,
+    ...markets.map(m => marketLabels[m] || m),
     ...pubs,
     ...langs,
     ...fmts,
@@ -174,7 +238,7 @@ function renderActiveFilterChips({ markets, pubs, langs, fmts, priceTiers, condi
   ];
 
   container.innerHTML = labels
-    .map(label => `<span class="filter-chip">${label}</span>`)
+    .map(label => `<span class="filter-chip">${escapeExploreHtml(label)}</span>`)
     .join("");
 }
 
@@ -185,48 +249,74 @@ function renderExploreGrid(list) {
 
   countEl.textContent = `Showing ${list.length} book${list.length === 1 ? "" : "s"}`;
 
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1.5rem; background: #FFFDF9; border: 1px dashed var(--border-soft); border-radius: 16px;">
+        <h3 class="serif-heading" style="margin-bottom: 0.4rem;">No matching books found</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Try clearing a few sidebar filters or searching by another Filipino author or title.</p>
+        <button type="button" class="reset-filters-btn" style="width:auto; padding: 0.55rem 1.25rem;" onclick="resetFilters()">Reset All Filters</button>
+      </div>
+    `;
+    return;
+  }
+
   grid.innerHTML = list.map(b => {
-    const isAdded = tbrSet.has(b.id);
+    const safeId = escapeExploreHtml(b.id);
+    const safeTitle = escapeExploreHtml(b.title);
+    const safeAuthor = escapeExploreHtml(b.author);
+    const safePublisher = escapeExploreHtml(b.publisher);
+    const safeLanguage = escapeExploreHtml(b.language);
+    const safeFormat = escapeExploreHtml(b.format);
+    const safeCondition = escapeExploreHtml(b.condition || "Pre-Loved");
+    const safeFallbackBg = escapeExploreHtml(b.fallbackBg || "linear-gradient(145deg, #5E2724, #23120B)");
+    const safeImage = b.image ? escapeExploreHtml(b.image) : "";
+    const isAdded = typeof tbrSet !== "undefined" && tbrSet.has(b.id);
+
     let marketBadge = "";
     let priceLine = "";
     let primaryBtn = "";
 
     if (b.marketType === "sale") {
+      const formattedPrice = Number(b.price || 0).toFixed(2);
       marketBadge = `<span class="market-badge sale">For Sale</span>`;
-      priceLine = `<div class="price-tag">₱ ${b.price}.00</div>`;
-      primaryBtn = `<button class="shop-action-btn" onclick="addToCart('${b.id}')">Add to Cart</button>`;
+      priceLine = `<div class="price-tag">₱ ${formattedPrice}</div>`;
+      primaryBtn = `<button type="button" class="shop-action-btn" onclick="addToCart('${safeId}')">Add to Cart</button>`;
     } else if (b.marketType === "swap") {
       marketBadge = `<span class="market-badge swap">Open for Swap</span>`;
-      priceLine = `<div class="swap-tag">🔄 ${b.condition}</div>`;
-      primaryBtn = `<button class="shop-action-btn swap" onclick="showToast('Swap proposal sent to ${b.seller}!')">Propose Swap</button>`;
+      priceLine = `<div class="swap-tag">🔄 ${safeCondition}</div>`;
+      primaryBtn = `<button type="button" class="shop-action-btn swap" onclick="proposeSwapByBookId('${safeId}')">Propose Swap</button>`;
     } else {
       marketBadge = `<span class="market-badge library">Library Archive</span>`;
       priceLine = `<div class="library-tag">Digital TBR Tracking</div>`;
     }
 
+    const starsMarkup = typeof renderStarRating === "function"
+      ? renderStarRating(b.rating)
+      : "★★★★★";
+
     return `
-      <article class="book-card" onclick="openBookModal('${b.id}')" onmouseenter="showBookPopover(event, '${b.id}')" onmouseleave="scheduleHidePopover()">
-        <div class="book-cover" style="background: ${b.fallbackBg}">
+      <article class="book-card" onclick="openBookModal('${safeId}')" onmouseenter="showBookPopover(event, '${safeId}')" onmouseleave="scheduleHidePopover()">
+        <div class="book-cover" style="background: ${safeFallbackBg};">
           <div class="cover-top-row">
-            <span class="cover-tag">${b.publisher}</span>
+            <span class="cover-tag">${safePublisher}</span>
             ${marketBadge}
           </div>
-          ${b.image ? `<img src="${b.image}" alt="${b.title}" class="grid-cover-img" onerror="this.style.display='none'">` : ''}
-          <div class="cover-title-art">${b.title}</div>
-          <span style="font-size:0.75rem; opacity:0.88; position:relative; z-index:2;">${b.author}</span>
+          ${safeImage ? `<img src="${safeImage}" alt="${safeTitle}" class="grid-cover-img" onerror="this.style.display='none'">` : ""}
+          <div class="cover-title-art">${safeTitle}</div>
+          <span style="font-size:0.75rem; opacity:0.88; position:relative; z-index:2;">${safeAuthor}</span>
         </div>
         ${priceLine}
-        <div class="stars">${renderStarRating(b.rating)} <span style="color:var(--text-muted); font-size:0.78rem;">(${b.rating})</span></div>
-        <div class="book-title">${b.title}</div>
-        <div class="book-author">by ${b.author}</div>
+        <div class="stars">${starsMarkup} <span style="color:var(--text-muted); font-size:0.78rem;">(${b.rating})</span></div>
+        <div class="book-title">${safeTitle}</div>
+        <div class="book-author">by ${safeAuthor}</div>
         <div class="book-meta">
-          <span class="meta-chip">${b.language}</span>
-          <span class="meta-chip">${b.format}</span>
+          <span class="meta-chip">${safeLanguage}</span>
+          <span class="meta-chip">${safeFormat}</span>
         </div>
         <div class="card-btn-row" onclick="event.stopPropagation()">
           ${primaryBtn}
-          <button class="tbr-btn ${isAdded ? 'added' : ''}" onclick="toggleTBR('${b.id}')">
-            ${isAdded ? '✓ On TBR' : '+ TBR'}
+          <button type="button" class="tbr-btn ${isAdded ? "added" : ""}" onclick="toggleTBR('${safeId}')">
+            ${isAdded ? "✓ On TBR" : "+ TBR"}
           </button>
         </div>
       </article>
@@ -235,6 +325,11 @@ function renderExploreGrid(list) {
 }
 
 function resetFilters() {
+  if (activeExploreFetchController) {
+    activeExploreFetchController.abort();
+    activeExploreFetchController = null;
+  }
+
   document.querySelectorAll('.filter-sidebar input[type="checkbox"], .filter-cb').forEach(cb => {
     cb.checked = false;
   });
@@ -245,6 +340,8 @@ function resetFilters() {
   if (searchEl) searchEl.value = "";
   searchedBooks = [];
   activeQuickTag = "All";
+
+  document.querySelectorAll(".pill.dynamic-pill").forEach(p => p.remove());
   document.querySelectorAll(".pill").forEach((p, idx) => p.classList.toggle("active", idx === 0));
   filterBooks();
 }
@@ -259,6 +356,8 @@ const fallbackGradients = [
 ];
 
 function mapOpenLibraryDocs(docs) {
+  const baseCount = typeof booksData !== "undefined" ? booksData.length : 0;
+
   return (docs || []).map((doc, index) => {
     const cleanId = (doc.key || `book_${index}`).replace("/works/", "ol_");
     const mappedLang = doc.language?.[0] === "tgl" ? "Tagalog" : "English";
@@ -279,6 +378,10 @@ function mapOpenLibraryDocs(docs) {
       : "Unknown Author";
     const matchedTag = activeQuickTag === "All" ? "" : activeQuickTag;
 
+    const defaultReviews = typeof generateLivelyReviews === "function"
+      ? generateLivelyReviews(title, author, parsedRating, matchedTag)
+      : [];
+
     return {
       id: cleanId,
       workKey: doc.key,
@@ -292,7 +395,7 @@ function mapOpenLibraryDocs(docs) {
       trope: "All",
       matchedQuickTag: matchedTag,
       rating: parsedRating,
-      trending: booksData.length + index + 1,
+      trending: baseCount + index + 1,
       marketType,
       price: marketType === "sale" ? 350 + index * 35 : undefined,
       condition: marketType === "swap" ? "Pre-Loved (Good)" : undefined,
@@ -301,27 +404,45 @@ function mapOpenLibraryDocs(docs) {
       image: coverUrl,
       fallbackBg: fallbackGradients[index % fallbackGradients.length],
       synopsis: "Loading full synopsis...",
-      reviews: generateLivelyReviews(title, author, parsedRating, matchedTag)
+      reviews: defaultReviews
     };
   });
 }
 
 async function fetchBooksFromAPI(searchTerm) {
+  if (activeExploreFetchController) {
+    activeExploreFetchController.abort();
+  }
+  const controller = new AbortController();
+  activeExploreFetchController = controller;
+
+  const countEl = document.getElementById("bookCount");
+  if (countEl) countEl.textContent = "Searching catalog...";
+
   try {
-    const url = `${API_BASE_URL}/books/search?q=${encodeURIComponent(searchTerm)}`;
-    const response = await fetch(url);
+    const baseApi = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://localhost:5109/api";
+    const url = `${baseApi}/books/search?q=${encodeURIComponent(searchTerm)}`;
+    const response = await fetch(url, {
+      credentials: "include",
+      signal: controller.signal
+    });
     if (!response.ok) throw new Error("Backend request failed");
 
     const data = await response.json();
+    if (controller.signal.aborted) return;
+
     const apiBooks = mapOpenLibraryDocs(data.docs || []);
-    apiBooks.forEach(applySavedReviews);
+    if (typeof applySavedReviews === "function") {
+      apiBooks.forEach(applySavedReviews);
+    }
 
     searchedBooks = apiBooks;
     appendDynamicTags(data.docs || []);
     filterBooks();
   } catch (error) {
+    if (error.name === "AbortError") return;
     console.error("Backend API error:", error);
-    await fetchFromOpenLibraryFallback(searchTerm);
+    await fetchFromOpenLibraryFallback(searchTerm, controller);
   }
 }
 
@@ -333,7 +454,7 @@ function appendDynamicTags(docs) {
   docs.forEach(doc => {
     const subjects = doc.subject || [];
     subjects.slice(0, 3).forEach(rawSubject => {
-      const cleanTag = rawSubject.split("/")[0].trim();
+      const cleanTag = String(rawSubject || "").split("/")[0].trim();
       if (cleanTag && cleanTag.length <= 22) {
         discoveredSubjects.add(cleanTag);
       }
@@ -346,7 +467,8 @@ function appendDynamicTags(docs) {
 
     if (!alreadyExists && pillContainer.querySelectorAll(".pill").length < 20) {
       const newPill = document.createElement("button");
-      newPill.className = "pill";
+      newPill.type = "button";
+      newPill.className = "pill dynamic-pill";
       newPill.textContent = tag;
       newPill.onclick = function () {
         setQuickTag(tag, this);
@@ -356,20 +478,25 @@ function appendDynamicTags(docs) {
   });
 }
 
-async function fetchFromOpenLibraryFallback(searchTerm) {
+async function fetchFromOpenLibraryFallback(searchTerm, controller = null) {
   try {
     const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(searchTerm)}&limit=12&fields=key,title,author_name,publisher,language,cover_i,ratings_average,subject`;
-    const response = await fetch(url);
+    const response = await fetch(url, controller ? { signal: controller.signal } : {});
     if (!response.ok) throw new Error(`Open Library HTTP ${response.status}`);
 
     const data = await response.json();
+    if (controller?.signal.aborted) return;
+
     const apiBooks = mapOpenLibraryDocs(data.docs || []);
-    apiBooks.forEach(applySavedReviews);
+    if (typeof applySavedReviews === "function") {
+      apiBooks.forEach(applySavedReviews);
+    }
 
     searchedBooks = apiBooks;
     appendDynamicTags(data.docs || []);
     filterBooks();
   } catch (fallbackErr) {
+    if (fallbackErr.name === "AbortError") return;
     console.error("Open Library fallback failed:", fallbackErr);
     filterBooks();
   }
@@ -382,10 +509,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const params = new URLSearchParams(window.location.search);
   const presetQuery = params.get("author") || params.get("q");
+  const presetTag = params.get("tag") || params.get("trope");
   const searchInput = document.getElementById("searchInput");
+
   if (presetQuery && searchInput) {
     searchInput.value = presetQuery;
     handleExploreSearch(true);
+  } else if (presetTag) {
+    const matchingPill = Array.from(document.querySelectorAll(".pill")).find(
+      p => p.textContent.trim().toLowerCase() === presetTag.toLowerCase()
+    );
+    setQuickTag(presetTag, matchingPill || null);
   } else {
     filterBooks();
   }

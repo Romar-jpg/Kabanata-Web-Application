@@ -40,14 +40,14 @@ html {
 }
 
 body {
-  font-family: 'Inter', 'Poppins', 'Segoe UI', sans-serif;
+  font-family: "Inter", "Poppins", "Segoe UI", sans-serif;
   background-color: var(--cream);
   color: var(--text-dark);
   line-height: 1.6;
 }
 
 h1, h2, h3, .serif-heading {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
 }
 
 .hidden {
@@ -71,7 +71,7 @@ h1, h2, h3, .serif-heading {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--primary);
@@ -163,11 +163,82 @@ h1, h2, h3, .serif-heading {
   border: 2px solid var(--primary);
 }
 
+/* ==================== PROFILE DROPDOWN ==================== */
+.profile-menu-container {
+  position: relative;
+}
+
+.avatar {
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 180px;
+  padding: 8px;
+  background: var(--cream-light);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 1100;
+}
+
+.profile-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dark);
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.profile-dropdown button:hover {
+  background: var(--background);
+}
+
+.profile-dropdown hr {
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 6px 0;
+}
+
+.profile-dropdown .delete-account-option {
+  color: var(--spiced-wine);
+}
+
+/* PROFILE ACCOUNT INFORMATION */
+.profile-account-info {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-account-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+}
+
+.profile-account-username {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 /* ==================== TAB 1: HERO BANNER ==================== */
 .hero-banner {
   background: linear-gradient(90deg, rgba(35, 18, 11, 0.88) 0%, rgba(107, 44, 44, 0.72) 100%),
-              url('assets/bg-img1.png') center/cover no-repeat,
-              url('https://images.unsplash.com/photo-1507842229356-51c61504d3ab?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+              url("assets/bg-img1.png") center/cover no-repeat,
+              url("https://images.unsplash.com/photo-1507842229356-51c61504d3ab?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
   color: var(--cream-light);
   padding: 5.5rem 6%;
 }
@@ -186,7 +257,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .hero-tagline {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.15rem;
   color: var(--background);
   margin-bottom: 2rem;
@@ -203,7 +274,7 @@ h1, h2, h3, .serif-heading {
   display: inline-block;
   background-color: var(--secondary);
   color: var(--dark-chocolate);
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-style: italic;
   font-weight: 700;
   font-size: 1.05rem;
@@ -255,7 +326,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .band-title {
-  font-family: 'Playwrite US Trad', 'Playfair Display', serif;
+  font-family: "Playwrite US Trad", "Playfair Display", serif;
   font-size: 2rem;
   font-weight: 700;
   color: var(--background);
@@ -361,14 +432,14 @@ h1, h2, h3, .serif-heading {
 }
 
 .fallback-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .carousel .book-title {
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 700;
   font-size: 1rem;
   text-align: center;
@@ -436,14 +507,13 @@ h1, h2, h3, .serif-heading {
 }
 
 .author-name {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.85rem;
   font-weight: 800;
   line-height: 1.15;
   color: var(--dark-chocolate);
   margin-bottom: 1.1rem;
 }
-
 
 .author-photo {
   width: 112px;
@@ -472,7 +542,7 @@ h1, h2, h3, .serif-heading {
   border-radius: 0 10px 10px 0;
   padding: 0.85rem 1rem;
   margin-bottom: 1rem;
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-style: italic;
   font-size: 0.88rem;
   line-height: 1.45;
@@ -483,7 +553,7 @@ h1, h2, h3, .serif-heading {
 .author-quote span {
   display: block;
   margin-top: 0.35rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-style: normal;
   font-size: 0.74rem;
   font-weight: 700;
@@ -537,7 +607,6 @@ h1, h2, h3, .serif-heading {
   text-decoration: underline;
 }
 
-
 .sub-heading {
   font-size: 0.95rem;
   font-weight: 800;
@@ -555,7 +624,6 @@ h1, h2, h3, .serif-heading {
   gap: 0.85rem;
 }
 
-
 .mini-work {
   aspect-ratio: 2 / 3;
   height: auto;
@@ -565,7 +633,7 @@ h1, h2, h3, .serif-heading {
   background-position: center;
   color: var(--cream-light);
   padding: 0.55rem;
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1.2;
@@ -586,19 +654,17 @@ h1, h2, h3, .serif-heading {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
-
 .mini-work:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-md);
 }
-
 
 .mini-release-badge {
   position: relative;
   z-index: 2;
   background-color: var(--olive-harvest);
   color: var(--dark-chocolate);
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.66rem;
   font-weight: 700;
   padding: 0.2rem 0.5rem;
@@ -735,7 +801,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .upcoming-book-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.25rem;
 }
 
@@ -761,7 +827,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .featured-upcoming .upcoming-book-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.18rem;
   font-weight: 800;
   line-height: 1.2;
@@ -824,7 +890,6 @@ h1, h2, h3, .serif-heading {
   background-color: var(--olive-harvest);
   border-color: var(--olive-harvest);
 }
-
 
 .showcase-carousel-wrapper {
   position: relative;
@@ -892,19 +957,22 @@ h1, h2, h3, .serif-heading {
 }
 
 .showcase-nav-btn.prev { left: -16px; }
+
 .showcase-nav-btn.next { right: -16px; }
+
 .showcase-nav-btn.hidden { opacity: 0; pointer-events: none; }
 
 @media (max-width: 900px) {
-  .showcase-card { flex: 0 0 calc((100% - 1.25rem) / 2); }
+.showcase-card { flex: 0 0 calc((100% - 1.25rem) / 2); }
 }
 
 @media (max-width: 540px) {
-  .showcase-card { flex: 0 0 85%; }
-  .showcase-nav-btn.prev { left: -6px; }
-  .showcase-nav-btn.next { right: -6px; }
-}
+.showcase-card { flex: 0 0 85%; }
 
+.showcase-nav-btn.prev { left: -6px; }
+
+.showcase-nav-btn.next { right: -6px; }
+}
 
 .showcase-cover {
   height: 155px;
@@ -915,7 +983,7 @@ h1, h2, h3, .serif-heading {
   justify-content: center;
   padding: 0.65rem;
   color: var(--cream-light);
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-weight: 700;
   font-size: 0.92rem;
   position: relative;
@@ -1010,7 +1078,6 @@ h1, h2, h3, .serif-heading {
   text-align: left;
 }
 
-
 .showcase-img {
   position: absolute;
   inset: 0;
@@ -1051,13 +1118,13 @@ h1, h2, h3, .serif-heading {
 
 .about-banner {
   background: linear-gradient(90deg, rgba(35, 18, 11, 0.92) 0%, rgba(35, 18, 11, 0.76) 100%),
-              url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+              url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
   color: var(--cream-light);
   padding: 4.5rem 6%;
 }
 
 .about-banner h2 {
-  font-family: 'Playwrite US Trad', 'Playfair Display', serif;
+  font-family: "Playwrite US Trad", "Playfair Display", serif;
   font-size: 2.5rem;
   margin-bottom: 1rem;
 }
@@ -1343,7 +1410,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .cover-title-art {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.25rem;
   font-weight: 700;
   line-height: 1.2;
@@ -1354,7 +1421,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .price-tag {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--spiced-wine-dark);
@@ -1401,7 +1468,6 @@ h1, h2, h3, .serif-heading {
   font-weight: 600;
   opacity: 1;
 }
-
 
 .book-meta {
   display: flex;
@@ -1457,6 +1523,26 @@ h1, h2, h3, .serif-heading {
   background-color: var(--olive-harvest);
   border-color: var(--olive-harvest);
   color: var(--dark-chocolate);
+}
+
+.checkout-btn {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  border: none;
+  border-radius: 8px;
+  margin-top: 1rem;
+  cursor: pointer;
+  background-color: var(--spiced-wine-dark);
+  color: var(--cream);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.checkout-btn:hover {
+  background-color: var(--dark-chocolate);
+  transform: translateY(-1px);
 }
 
 /* ==================== GLIDE-IN FLOATING BOOK POPOVER ==================== */
@@ -1515,7 +1601,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .pop-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.22rem;
   font-weight: 700;
   line-height: 1.2;
@@ -1794,7 +1880,9 @@ h1, h2, h3, .serif-heading {
 }
 
 .carousel-nav-btn.prev { left: 8px; }
+
 .carousel-nav-btn.next { right: 8px; }
+
 .carousel-nav-btn.hidden { display: none; }
 
 .modal-carousel-dots {
@@ -1826,7 +1914,6 @@ h1, h2, h3, .serif-heading {
 }
 
 /* Modal Info, Synopsis & Reviews */
-
 .empty-synopsis {
   color: var(--text-muted);
   font-style: italic;
@@ -1867,7 +1954,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .modal-section-label {
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1968,10 +2055,11 @@ h1, h2, h3, .serif-heading {
 }
 
 @media (max-width: 760px) {
-  .modal-body-grid {
+.modal-body-grid {
     grid-template-columns: 1fr;
   }
-  .modal-media-col {
+
+.modal-media-col {
     position: static;
     max-width: 220px;
     margin: 0 auto;
@@ -2030,9 +2118,6 @@ h1, h2, h3, .serif-heading {
   opacity: 0.68;
 }
 
-
-
-
 /* ==========================================================================
    EVENTS VIEW WRAPPER & EDITORIAL INTRO HEADER
    ========================================================================== */
@@ -2069,7 +2154,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .events-hero-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: clamp(1.75rem, 3vw, 2.35rem);
   font-weight: 800;
   color: var(--dark-chocolate);
@@ -2129,7 +2214,7 @@ h1, h2, h3, .serif-heading {
   color: var(--dark-chocolate);
   border-radius: 999px;
   padding: 0.28rem 0.75rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -2141,7 +2226,6 @@ h1, h2, h3, .serif-heading {
   color: var(--cream-light);
   border-color: var(--spiced-wine-dark);
 }
-
 
 /* ==========================================================================
    TOP FILTER BAR (WOODEN / PAPER TABS + STICKY NOTE CTA)
@@ -2170,7 +2254,7 @@ h1, h2, h3, .serif-heading {
   border-bottom: 3px solid var(--walnut-wood);
   border-radius: 10px 10px 6px 6px;
   padding: 0.55rem 1rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.83rem;
   font-weight: 700;
   cursor: pointer;
@@ -2215,7 +2299,7 @@ h1, h2, h3, .serif-heading {
   border: none;
   border-radius: 4px 4px 14px 4px;
   padding: 0.65rem 1.2rem 0.65rem 1.35rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.85rem;
   font-weight: 800;
   cursor: pointer;
@@ -2358,8 +2442,19 @@ h1, h2, h3, .serif-heading {
 }
 
 @media (max-width: 980px) {
-  .corkboard-layout {
+.corkboard-layout {
     grid-template-columns: 1fr;
+  }
+
+.tri-column-section,
+  .merged-showcase-section,
+  .discovery-hero,
+  .explore-wrapper {
+    grid-template-columns: 1fr;
+  }
+
+.nav-links {
+    display: none;
   }
 }
 
@@ -2438,7 +2533,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .cal-month-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -2526,7 +2621,7 @@ h1, h2, h3, .serif-heading {
   margin-top: 0.85rem;
   padding-top: 0.65rem;
   border-top: 1px dashed rgba(35, 18, 11, 0.2);
-  font-family: 'Caveat', cursive;
+  font-family: "Caveat", cursive;
   font-size: 1.05rem;
   color: var(--spiced-wine);
   text-align: center;
@@ -2545,7 +2640,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .cork-memo-note h3 {
-  font-family: 'Caveat', cursive;
+  font-family: "Caveat", cursive;
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--spiced-wine-dark);
@@ -2607,12 +2702,15 @@ h1, h2, h3, .serif-heading {
 .event-scrap-card[data-tilt="neg"] {
   transform: rotate(-1.35deg);
 }
+
 .event-scrap-card[data-tilt="pos"] {
   transform: rotate(1.35deg);
 }
+
 .event-scrap-card[data-tilt="slight-neg"] {
   transform: rotate(-0.75deg);
 }
+
 .event-scrap-card[data-tilt="slight-pos"] {
   transform: rotate(0.9deg);
 }
@@ -2644,8 +2742,6 @@ h1, h2, h3, .serif-heading {
     radial-gradient(circle 9px at 100% 52%, transparent 9px, #000 10px);
   mask-composite: intersect;
 }
-
-
 
 /* STYLE B: Washi-Taped Indie Zine Flyer */
 .card-style-zine {
@@ -2688,7 +2784,6 @@ h1, h2, h3, .serif-heading {
   overflow: hidden;
 }
 
-
 /* STYLE D: Lined Notebook Paper Sheet */
 .card-style-notebook {
   background-color: #FFFDF5;
@@ -2723,7 +2818,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .event-date-stamp {
-  font-family: 'Courier Prime', monospace;
+  font-family: "Courier Prime", monospace;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--spiced-wine-dark);
@@ -2740,7 +2835,7 @@ h1, h2, h3, .serif-heading {
   background-color: rgba(154, 155, 115, 0.24);
   color: #364224;
   border: 2px solid #59693D;
-  font-family: 'Courier Prime', monospace;
+  font-family: "Courier Prime", monospace;
   font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -2757,7 +2852,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .event-card-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.2rem;
   font-weight: 800;
   line-height: 1.25;
@@ -2798,7 +2893,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .latest-note-preview {
-  font-family: 'Caveat', cursive;
+  font-family: "Caveat", cursive;
   font-size: 1.05rem;
   color: var(--spiced-wine-dark);
   background: rgba(255, 255, 255, 0.65);
@@ -2841,7 +2936,7 @@ h1, h2, h3, .serif-heading {
   border: none;
   border-radius: 8px;
   padding: 0.55rem 0.65rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2866,7 +2961,7 @@ h1, h2, h3, .serif-heading {
   border: 1.5px solid rgba(35, 18, 11, 0.25);
   border-radius: 8px;
   padding: 0.55rem 0.65rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
@@ -2968,7 +3063,7 @@ h1, h2, h3, .serif-heading {
   border: none;
   border-radius: 8px;
   padding: 0.55rem 0.65rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
@@ -2999,7 +3094,7 @@ h1, h2, h3, .serif-heading {
   background-color: rgba(154, 155, 115, 0.28);
   color: #364224;
   border: 1.5px solid var(--olive-dark);
-  font-family: 'Courier Prime', monospace;
+  font-family: "Courier Prime", monospace;
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -3025,7 +3120,9 @@ h1, h2, h3, .serif-heading {
 }
 
 .mini-polaroid-thumb:nth-child(1) { transform: rotate(-3deg); }
+
 .mini-polaroid-thumb:nth-child(2) { transform: rotate(2deg); }
+
 .mini-polaroid-thumb:nth-child(3) { transform: rotate(-1.5deg); }
 
 .event-scrap-card:hover .mini-polaroid-thumb {
@@ -3055,7 +3152,7 @@ h1, h2, h3, .serif-heading {
   border: none;
   border-radius: 8px;
   padding: 0.6rem 0.85rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
@@ -3084,7 +3181,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .empty-board-state h3 {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.35rem;
   color: var(--dark-chocolate);
   margin-bottom: 0.4rem;
@@ -3163,7 +3260,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .paper-modal-title {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.55rem;
   font-weight: 800;
   line-height: 1.2;
@@ -3206,7 +3303,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .roll-call-section h4 {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.1rem;
   font-weight: 700;
   margin-bottom: 0.65rem;
@@ -3276,7 +3373,7 @@ h1, h2, h3, .serif-heading {
   border: 1.5px solid rgba(35, 18, 11, 0.22);
   border-radius: 8px;
   padding: 0.6rem 0.8rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.85rem;
   color: var(--dark-chocolate);
   transition: border-color 0.15s ease;
@@ -3325,7 +3422,7 @@ h1, h2, h3, .serif-heading {
   border: none;
   border-radius: 10px;
   padding: 0.75rem 1.2rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
@@ -3439,7 +3536,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .dispatch-time {
-  font-family: 'Courier Prime', monospace;
+  font-family: "Courier Prime", monospace;
   color: var(--text-muted);
   font-size: 0.73rem;
 }
@@ -3457,7 +3554,7 @@ h1, h2, h3, .serif-heading {
   color: var(--dark-chocolate);
   border-radius: 10px;
   padding: 0.35rem 0.6rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
@@ -3507,6 +3604,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .gallery-polaroid-card:nth-child(odd) { transform: rotate(-1.5deg); }
+
 .gallery-polaroid-card:nth-child(even) { transform: rotate(1.4deg); }
 
 .gallery-polaroid-card:hover {
@@ -3533,7 +3631,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .polaroid-caption-handwriting {
-  font-family: 'Caveat', cursive;
+  font-family: "Caveat", cursive;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--dark-chocolate);
@@ -3586,7 +3684,7 @@ h1, h2, h3, .serif-heading {
 }
 
 .pin-memory-form-box h4 {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 1.1rem;
   font-weight: 800;
   margin-bottom: 0.75rem;
@@ -3769,7 +3867,7 @@ body.modal-open {
 /* Hero Banner Typography (keeps existing HTML text untouched) */
 .hero-banner h1,
 .hero-content h1 {
-  font-family: 'Fraunces', 'Playfair Display', Georgia, serif;
+  font-family: "Fraunces", "Playfair Display", Georgia, serif;
   font-weight: 700;
   font-size: clamp(2.1rem, 4vw, 3.15rem);
   line-height: 1.15;
@@ -3779,7 +3877,7 @@ body.modal-open {
 
 .hero-banner p,
 .hero-content p {
-  font-family: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
   font-weight: 400;
   font-size: 1rem;
   line-height: 1.65;
@@ -3886,7 +3984,6 @@ body.modal-open {
 /* ==========================================================================
    PHILIPPINE BOOK FESTIVAL 2026 — NOSTALGIC ARCHIVE MODAL & PALETTE
    ========================================================================== */
-
 .nostalgia-archive-modal.pbf-theme {
   position: relative;
   overflow-x: hidden;
@@ -4038,7 +4135,6 @@ body.modal-open {
 /* ==========================================================================
    PHILIPPINE BOOK FESTIVAL 2026 — COMPLETE CORKBOARD CARD OVERRIDES
    ========================================================================== */
-
 .event-scrap-card.card-style-archive[data-event-id="evt-pbf-archive-2026"] {
   position: relative;
   background-color: #3A0E36;
@@ -4380,7 +4476,6 @@ body.modal-open {
 /* ==========================================================================
    MULTI-CORKBOARD PAGINATION CONTROLS (MAX 6 POLAROIDS PER BOARD)
    ========================================================================== */
-
 .corkboard-pagination-bar {
   display: flex;
   align-items: center;
@@ -4637,7 +4732,6 @@ body.modal-open {
 /* ==========================================================================
    NATIVE EMOJI PICKER SLOT & USER POLAROID REMOVE BUTTON
    ========================================================================== */
-
 #pinPolaroidForm input.custom-theme-icon-input,
 .custom-theme-icon-input {
   flex: 0 0 44px !important;
@@ -4702,7 +4796,6 @@ body.modal-open {
 /* ==========================================================================
    REMOVE USER-POSTED COMMUNITY EVENT BUTTONS (CARD & MODAL)
    ========================================================================== */
-
 .card-meta-right {
   display: inline-flex;
   align-items: center;
@@ -4760,7 +4853,6 @@ body.modal-open {
 /* ==========================================================================
    CUTE BOOK-THEMED CONFIRMATION POPUP
    ========================================================================== */
-
 .book-confirm-backdrop {
   z-index: 1300;
 }
@@ -4859,7 +4951,6 @@ body.modal-open {
 /* ==========================================================================
    COMPACT POLAROID PREVIEWS & CUSTOM POST-IT GRADIENT / BACKGROUND IMAGE
    ========================================================================== */
-
 .postit-bg-mode-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -5329,7 +5420,6 @@ body.modal-open {
 .event-scrap-card.has-custom-postit-bg.postit-light-ink .polaroid-banner-frame {
   background: rgba(22, 11, 7, 0.68) !important;
 }
-
 
 /* Portrait Polaroid Previews inside Pin Event Modal */
 .staged-polaroids-grid {
@@ -7112,5 +7202,1079 @@ footer,
 .empty-shelf-add-btn:hover {
   background: #5E2724;
   color: #FFFDF9;
+}
+
+/* ==================== LOGIN & SIGN UP PAGE ==================== */
+.auth-page {
+  min-height: calc(100vh - 64px - 122px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+
+  background:
+    linear-gradient(rgba(35, 18, 11, 0.65), rgba(35, 18, 11, 0.65)),
+    url("assets/bg-img1.png") center/cover no-repeat;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 850px;
+  min-height: 430px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  background: var(--background);
+  border: 7px solid var(--dark-chocolate);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+.auth-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+
+  border-right: 2px solid var(--dark-chocolate);
+}
+
+.auth-welcome h2,
+.auth-welcome h1,
+.auth-form-panel h2 {
+  font-family: "Playwrite US Trad", "Playfair Display", cursive;
+  font-size: 2.4rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.auth-welcome p {
+  font-size: 0.8rem;
+  font-family: "Playpen Sans", serif;
+}
+
+.auth-form-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2.5rem;
+  font-family: "Playpen Sans", sans-serif;
+}
+
+.auth-form-panel h2 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.auth-form-panel label {
+  font-size: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.auth-subtitle{
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.auth-form-panel input {
+  width: 100%;
+  padding: 0.65rem;
+  margin-bottom: 0.8rem;
+
+  background: #D9C4A9;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  outline: none;
+  box-shadow: inset 0 4px 7.4px -4px #342113;
+}
+
+.auth-form-panel input::placeholder {
+  font-family: "Playpen Sans", sans-serif;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  padding: 0.5rem;
+
+  background: var(--olive-harvest);
+  color: white;
+  border: 3px solid #675E3F;
+  border-radius: 7px;
+
+  font-weight: 600;
+  cursor: pointer;
+  font-family: "Playpen Sans", sans-serif;
+  font-size: 18px;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-submit-btn:hover {
+  background: #675E3F;
+  color: var(--cream-light);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.auth-submit-btn:active {
+  background: #443e27;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 0.7rem;
+  margin-top: 0.8rem;
+}
+
+.auth-switch a {
+  display: inline-block;
+  color: var(--dark-chocolate);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.auth-switch a:hover {
+  color: #775033;
+  transform: translateY(-1px);
+}
+
+/* =====================================================
+   ABOUT US — BEHIND THE SHELF
+===================================================== */
+#view-team {
+  min-height: 100vh;
+  padding: 5rem 5%;
+  background:
+    linear-gradient(rgba(35, 18, 11, 0.72), rgba(35, 18, 11, 0.82)),
+    url("assets/bg-img1.png") center / cover fixed;
+  color: var(--cream);
+}
+
+/* TEAM INTRODUCTION */
+.team-introduction {
+  text-align: center;
+  max-width: 750px;
+  margin: 0 auto 4rem;
+}
+
+.team-introduction p:first-child {
+  color: var(--olive-harvest);
+  letter-spacing: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.team-introduction h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  margin: 0.8rem 0;
+  color: var(--cream);
+}
+
+.team-introduction p:last-child {
+  line-height: 1.8;
+  color: #E8D6C2;
+}
+
+/* FIVE MEMBER BOOK COVERS */
+#teamBookCollection {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.team-member-book {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  text-align: center;
+  color: inherit;
+  transition: transform 0.3s ease;
+}
+
+.team-member-book:hover {
+  transform: translateY(-10px);
+}
+
+.team-book-cover {
+  min-height: 350px;
+  padding: 1rem;
+  background: var(--dark-chocolate);
+  border: 1px solid rgba(245, 230, 211, 0.25);
+  border-radius: 5px 12px 12px 5px;
+  box-shadow: 5px 8px 15px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.team-book-cover img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.team-book-cover h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.15rem;
+  margin: 0.3rem 0;
+}
+
+.team-book-cover p {
+  font-size: 0.8rem;
+  color: var(--olive-harvest);
+  margin: 0;
+}
+
+/* MEMBER NAVIGATION */
+#teamBookNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 2rem;
+  color: var(--cream);
+}
+
+#teamBookNavigation button {
+  border: 1px solid var(--cream);
+  background: transparent;
+  color: var(--cream);
+  padding: 0.7rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#teamBookNavigation button:hover,
+#teamOpenBook > button:hover {
+  background: var(--olive-harvest);
+  color: var(--dark-chocolate);
+}
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 1000px) {
+  #teamBookCollection {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  #teamBookCollection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==================== BEHIND THE SHELF: BOOK SLIP ANIMATION ==================== */
+
+
+
+/* ==================== BEHIND THE SHELF: TURN.JS FLIPBOOK ==================== */
+#teamOpenBook {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+#teamOpenBook > button {
+  border: 1px solid var(--cream);
+  background: transparent;
+  color: var(--cream);
+  padding: 0.7rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-bottom: 1.5rem;
+}
+
+/* Flipbook container */
+#teamFlipbook {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  transition: opacity 0.2s ease;
+}
+
+#teamFlipbook.team-flipbook-resetting {
+  opacity: 0;
+}
+
+/* Individual pages */
+#teamFlipbook .team-flip-page {
+  background: var(--cream);
+  color: var(--dark-chocolate);
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid rgba(52, 33, 19, 0.15);
+}
+
+/* Front and back covers */
+#teamFlipbook .team-front-cover,
+#teamFlipbook .team-back-cover {
+  background: var(--dark-chocolate);
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0;
+}
+
+.team-cover-content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2rem;
+}
+
+.team-cover-content p {
+  color: var(--olive-harvest);
+  letter-spacing: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.team-cover-content h1,
+.team-cover-content h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 2.2rem;
+  margin: 1rem 0;
+}
+
+.team-cover-content span {
+  color: #E8D6C2;
+  font-size: 0.9rem;
+}
+
+/* Member profile pages */
+.team-profile-page,
+.team-bio-page {
+  padding: 0;
+}
+
+.team-profile-content,
+.team-bio-content {
+  box-sizing: border-box;
+  padding: 2rem;
+}
+
+.team-profile-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.team-page-label {
+  color: var(--spiced-wine-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+}
+
+.team-profile-content img {
+  width: 75%;
+  max-width: 250px;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 5px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.team-profile-content h2,
+.team-bio-content h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 1.7rem;
+  margin: 1rem 0 0.1rem;
+  text-align: center;
+}
+
+.team-profile-role,
+.team-bio-role {
+  color: var(--spiced-wine-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0.3rem 0 1.2rem;
+}
+
+.team-book-role {
+  padding: 0.2rem 0.2rem !important;
+  margin-bottom: 0.5rem !important;
+
+  color: var(--olive, #9A9B73);
+  font-size: 0.55rem !important;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Biography pages */
+.team-bio-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 2rem 2rem 2rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.team-page-number {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--spiced-wine-dark);
+}
+
+.team-bio-content .team-page-label {
+  text-align: center;
+  margin: 0 0 0.8rem;
+}
+
+.team-bio-content h2 {
+  text-align: center;
+  margin: 0;
+}
+
+.team-bio-role {
+  text-align: center;
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+}
+
+.team-bio-divider {
+  width: 55px;
+  height: 3px;
+  background: var(--olive-harvest);
+  margin: 0.8rem auto;
+}
+
+.team-member-bio {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-align: justify;
+  margin: 0.3rem 0 0;
+}
+
+.team-member-favorite {
+  margin-top: 1.2rem;
+  padding: 1rem;
+  border: 1px solid var(--olive-harvest);
+  text-align: center;
+  position: relative;
+  background: rgba(154, 155, 115, 0.06);
+}
+
+.team-member-favorite strong {
+  display: block;
+  color: var(--spiced-wine-dark);
+  font-family: "Libre Baskerville", serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.team-member-favorite strong::before {
+  content: "✦ ";
+}
+
+.team-member-favorite strong::after {
+  content: " ✦";
+}
+
+.team-member-favorite p {
+  margin: 0;
+  color: var(--dark-chocolate);
+  font-family: "Libre Baskerville", serif;
+  font-size: 1rem;
+  font-style: italic;
+}
+
+.team-member-contact {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  font-size: 0.85rem;
+}
+
+.team-member-contact strong {
+  color: var(--spiced-wine-dark);
+}
+
+/* ==================== OPENING & CLOSING ANIMATIONS ==================== */
+#teamLanding.team-shelf-exit {
+  animation: shelfSlideBack 0.30s ease forwards;
+}
+
+#teamOpenBook.team-book-enter {
+  animation: bookSlideForward 0.45s ease-in-out both;
+}
+
+#teamOpenBook.team-book-exit {
+  animation: bookSlideBack 0.45s ease forwards;
+  pointer-events: none;
+}
+
+#teamLanding.team-shelf-return {
+  animation: shelfSlideIn 0.45s ease both;
+}
+
+@keyframes shelfSlideBack {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(35px) scale(0.94);
+  }
+}
+
+@keyframes bookSlideForward {
+  from {
+    opacity: 0;
+    translate: 0 45px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes bookSlideBack {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0) scale(0.92);
+  }
+}
+
+@keyframes shelfSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive flipbook */
+@media (max-width: 650px) {
+  .team-profile-content,
+  .team-bio-content {
+    padding: 1rem;
+  }
+  .team-profile-content img {
+    width: 90%;
+    height: 190px;
+  }
+
+  .team-profile-content h2,
+  .team-bio-content h2 {
+    font-size: 1.3rem;
+  }
+
+  .team-member-bio {
+    font-size: 0.8rem;
+  }
+
+  #teamBookNavigation {
+    gap: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #teamLanding.team-shelf-exit,
+  #teamOpenBook.team-book-enter,
+  #teamOpenBook.team-book-exit,
+  #teamLanding.team-shelf-return {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-page {
+    padding: 2rem 1rem;
+  }
+
+  .auth-card {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+  }
+
+  .auth-welcome {
+    border-right: none;
+    border-bottom: 2px solid var(--dark-chocolate);
+    padding: 1.2rem;
+  }
+
+  .auth-welcome h2,
+  .auth-form-panel h2 {
+    font-size: 2rem;
+  }
+
+  .auth-form-panel {
+    padding: 1.5rem;
+  }
+}
+
+/* Turn.js page alignment fix */
+#teamFlipbook {
+  margin: 0 auto !important;
+}
+
+#teamFlipbook .team-flip-page {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+#view-help,
+#view-privacy {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background-color: var(--cream-light);
+  border: 1.5px solid var(--border-soft);
+  color: var(--primary);
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1.1rem;
+  transition: all 0.2s ease;
+}
+
+.back-link:hover {
+  background-color: var(--spiced-wine-dark);
+  border-color: var(--spiced-wine-dark);
+  color: var(--cream-light);
+}
+
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.help-card {
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.help-card details + details {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
+}
+
+.help-card summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* HELP & SUPPORT PAGE */
+body:has(#view-help:not(.hidden)) {
+  background:
+    linear-gradient(
+      rgba(35, 18, 11, 0.72),
+      rgba(35, 18, 11, 0.82)
+    ),
+    url("assets/bg-img1.png") center / cover fixed no-repeat;
+}
+
+#view-help .help-grid {
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+#view-help .help-card {
+  background: var(--cream, #F5E6D3);
+  border: 1px solid rgba(52, 33, 19, 0.15);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+#view-help .help-card h3 {
+  color: var(--spiced-wine-dark, #6B2C2C);
+  font-family: "Playfair Display", serif;
+  margin-bottom: 0.75rem;
+}
+
+#view-help .help-card p {
+  color: var(--dark-chocolate, #342113);
+  line-height: 1.7;
+}
+
+/* HELP & SUPPORT FAQ */
+#view-help .help-header h1,
+#view-help .help-header p {
+  color: var(--cream-light);
+}
+
+#view-help .faq-section {
+  margin-top: 3.5rem;
+}
+
+#view-help .faq-section > h2 {
+  font-family: "Playfair Display", serif;
+  color: var(--cream-light);
+  font-size: 1.8rem;
+  margin-bottom: 2rem;
+}
+
+#view-help .faq-group h3 {
+  font-family: "Playfair Display", serif;
+  color: var(--cream-light);
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+#view-help .faq-group {
+  margin-bottom: 2rem;
+}
+
+#view-help .faq-group details {
+  background: var(--cream, #F5E6D3);
+  border: 1px solid rgba(52, 33, 19, 0.12);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 0.75rem;
+  box-shadow: inset 0 1px 4px rgba(35, 18, 11, 0.08);
+}
+
+#view-help .faq-group summary {
+  color: var(--dark-chocolate, #342113);
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.5;
+
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  list-style: none;
+}
+
+/* Custom dropdown arrow */
+#view-help .faq-group summary::-webkit-details-marker {
+  display: none;
+}
+
+#view-help .faq-group summary::after {
+  content: "▶";
+  font-size: 0.7rem;
+  color: var(--spiced-wine-dark, #6B2C2C);
+  transition: transform 0.25s ease;
+}
+
+#view-help .faq-group details[open] summary::after {
+  transform: rotate(90deg);
+}
+
+/* FAQ INTERACTIONS */
+#view-help .faq-group details {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  box-shadow:
+    inset 0 2px 5px rgba(35, 18, 11, 0.12),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.35);
+}
+
+#view-help .faq-group details:hover {
+  transform: translateY(-3px);
+  border-color: rgba(107, 44, 44, 0.4);
+
+  box-shadow:
+    inset 0 2px 5px rgba(35, 18, 11, 0.12),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.35),
+    0 5px 14px rgba(35, 18, 11, 0.12);
+}
+
+/* PRIVACY PAGE CARD INTERACTIONS */
+#view-privacy .help-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  box-shadow:
+    inset 0 2px 5px rgba(35, 18, 11, 0.12),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.35);
+}
+
+/* Open / active effect */
+#view-help .faq-group details[open] {
+  border-color: rgba(107, 44, 44, 0.4);
+  background: #F8EBDD;
+}
+
+/* FAQ ANSWER SPACING */
+#view-help .faq-group details p {
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  line-height: 1.7;
+}
+
+/* PRIVACY PAGE LAYOUT */
+#view-privacy .help-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+/* INDIVIDUAL PRIVACY SECTIONS */
+#view-privacy .help-card {
+  width: 100%;
+  background: var(--cream, #F5E6D3);
+  border: 1px solid rgba(52, 33, 19, 0.15);
+  border-radius: 12px;
+  padding: 2rem 2.25rem;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+
+  box-shadow:
+    inset 0 2px 5px rgba(35, 18, 11, 0.12),
+    inset 0 -1px 3px rgba(255, 255, 255, 0.35);
+}
+
+/* SECTION HEADINGS */
+#view-privacy .help-card h3 {
+  color: var(--spiced-wine-dark, #6B2C2C);
+  font-family: "Playfair Display", serif;
+  margin-bottom: 1rem;
+}
+
+/* SECTION CONTENT */
+#view-privacy .help-card p {
+  color: var(--dark-chocolate, #342113);
+  line-height: 1.8;
+}
+
+/* PRIVACY PAGE BACKGROUND */
+body:has(#view-privacy:not(.hidden)) {
+  background:
+    linear-gradient(
+      rgba(35, 18, 11, 0.72),
+      rgba(35, 18, 11, 0.82)
+    ),
+    url("assets/bg-img1.png") center / cover fixed no-repeat;
+}
+
+/* PRIVACY PAGE HEADER */
+#view-privacy .help-header h1,
+#view-privacy .help-header p {
+  color: var(--cream-light);
+}
+
+/* ==================== NOTIFICATION BELL POPOVER ==================== */
+.notif-popover {
+  position: fixed;
+  z-index: 1200;
+  background: #FFFDF9;
+  color: #2D1A12;
+  border: 1px solid #E2CCA9;
+  border-radius: 14px;
+  box-shadow: 0 18px 38px rgba(35, 18, 11, 0.22);
+  overflow: hidden;
+  animation: notifFadeIn 0.16s ease-out;
+}
+
+.notif-popover.hidden {
+  display: none !important;
+}
+
+@keyframes notifFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.notif-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  background: #F7EFE2;
+  border-bottom: 1px solid #E6D5BE;
+  font-size: 0.92rem;
+}
+
+.notif-unread-pill {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: #5E2724;
+  color: #FFFDF9;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.notif-header-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.notif-text-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5E2724;
+  cursor: pointer;
+}
+
+.notif-text-btn.muted {
+  color: #7A6252;
+}
+
+.notif-text-btn:hover {
+  text-decoration: underline;
+}
+
+.notif-popover-list {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #F0E5D5;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.notif-item:hover {
+  background: #FAF3E8;
+}
+
+.notif-item.unread {
+  background: #FDF7EC;
+}
+
+.notif-item-icon {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  margin-top: 0.1rem;
+}
+
+.notif-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.notif-item-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.notif-item-title {
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: #2D1A12;
+}
+
+.notif-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #B83A2D;
+  flex-shrink: 0;
+}
+
+.notif-item-msg {
+  margin: 0.2rem 0 0.3rem;
+  font-size: 0.79rem;
+  line-height: 1.4;
+  color: #5C4638;
+}
+
+.notif-item-time {
+  font-size: 0.72rem;
+  color: #8C7362;
+}
+
+.notif-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #7A6252;
+}
+
+.navbar .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: auto;
+  max-width: none;
+  overflow: visible;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.navbar .logo img.logo-icon {
+  height: 58px;
+  width: auto;
+  margin-left: -6px;
+  display: block;
+  object-fit: contain;
+}
+
+
+.navbar .logo img.logo-wordmark {
+  height: 23px;
+  width: auto;
+  max-width: none;
+  display: block;
+  object-fit: contain;
+  transform: translateY(-1px);
 }
 
