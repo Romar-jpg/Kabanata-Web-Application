@@ -1,0 +1,45 @@
+{
+  "blogPosts": [
+    {
+      "id": "seed-ella-janus",
+      "circle": "r/PinoyMythology",
+      "author": "@juan_reads",
+      "timeAgo": "2h ago",
+      "category": "Discussion",
+      "title": "[SPOILER] Ella Arcangel \u0026 Janus S\u00EDlang Lore Connections",
+      "body": "Anyone else notice how modern Pinoy urban fantasy blends Visayan and Tagalog folklore creatures in Metro Manila settings?\n\nBetween Ella Arcangel\u0027s mambabarang roots in Barangay Masikap and Janus S\u00EDlang\u0027s encounters with the Tiyanak ng T\u00E1bon and Bagobo lore, both series treat Philippine mythology not as museum relics, but as living forces woven into modern jeepney routes and city barangays.",
+      "taggedBook": "Ella Arcangel: Lupa at Dugo",
+      "isSpoiler": true,
+      "upvotes": 34,
+      "replies": [
+        {
+          "id": "rep-1",
+          "author": "@sinta_bookworm",
+          "timeAgo": "1h ago",
+          "text": "Yes! Both Julius Villanueva and Edgar Calabia Samar make Metro Manila feel genuinely enchanted and eerie."
+        }
+      ]
+    },
+    {
+      "id": "seed-sept-wrapup",
+      "circle": "r/MIBFBookClub",
+      "author": "@sinta_bookworm",
+      "timeAgo": "5h ago",
+      "category": "Reading Wrap-Up",
+      "title": "September Reading Wrap-Up: Top Indie Komiks \u0026 Non-Fiction Hauls!",
+      "body": "Just finished Atom Araullo\u0027s A View from the Ground and Bob Ong\u0027s Mama Susan. Drop your TBR lists below!",
+      "taggedBook": "A View from the Ground",
+      "isSpoiler": false,
+      "upvotes": 29,
+      "replies": []
+    }
+  ],
+  "pinnedEvents": [],
+  "shelfByUser": {
+    "@kabanata_reader": [
+      "ella",
+      "mamasusan"
+    ]
+  },
+  "bookReviews": {}
+}
