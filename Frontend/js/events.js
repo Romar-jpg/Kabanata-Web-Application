@@ -260,7 +260,7 @@ const DEFAULT_EVENTS = [
     category: "Book Fairs",
     status: "archive",
     isoDate: "2026-09-14",
-    displayDate: "Sept 9-13, 2026",
+    displayDate: "Sept 9-14, 2026",
     venue: "SMX Convention Center, Pasay",
     meetupPoint: "Hall 2 Anvil & Adarna Pavilion",
     baseAttendees: 42,
