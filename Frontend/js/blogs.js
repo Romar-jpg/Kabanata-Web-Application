@@ -1183,8 +1183,142 @@ function setupDigitalBookshelvesEnhancements() {
 /* ==========================================================================
    4. READING CIRCLES FILTERING & START A READING CIRCLE MODAL
    ========================================================================== */
+function findReadingCirclesCard() {
+  const byKnownSelector = document.querySelector(
+    ".reading-circles-card, #readingCirclesCard, [data-reading-circles]"
+  );
+  if (byKnownSelector) return byKnownSelector;
+
+  const knownCircleLeaf = Array.from(document.querySelectorAll("*")).find(
+    (el) => el.children.length === 0 && /^r\/PinoyMythology$/i.test(el.textContent.trim())
+  );
+  if (knownCircleLeaf) {
+    let curr = knownCircleLeaf.parentElement;
+    while (curr && curr !== document.body) {
+      if (
+        /Reading Circles/i.test(curr.textContent) &&
+        curr.textContent.length < 2500
+      ) {
+        return curr;
+      }
+      curr = curr.parentElement;
+    }
+  }
+  return findSectionCardByHeading("Reading Circles");
+}
+
+function syncCustomCirclesIntoPostSelects(customMeta) {
+  const entries = Object.values(customMeta || {});
+  if (!entries.length) return;
+
+  document.querySelectorAll("form select").forEach((sel) => {
+    if (
+      sel.id === "editProfileTitleSelect" ||
+      sel.id === "shelfTargetSelect" ||
+      sel.id === "enhancePostBookTagSelect" ||
+      sel.id === "newCircleGenreSelect"
+    ) {
+      return;
+    }
+    const hasCircleOpts = Array.from(sel.options).some(
+      (o) => /^r\//i.test(o.value) || /^r\//i.test(o.textContent)
+    );
+    if (!hasCircleOpts) return;
+
+    entries.forEach((meta) => {
+      const handle = meta?.handle || formatReadingCircleHandle(meta?.name || "");
+      if (!handle) return;
+      const alreadyInSelect = Array.from(sel.options).some(
+        (o) =>
+          o.value.toLowerCase() === handle.toLowerCase() ||
+          o.textContent.trim().toLowerCase() === handle.toLowerCase()
+      );
+      if (!alreadyInSelect) {
+        const opt = document.createElement("option");
+        opt.value = handle;
+        opt.textContent = handle;
+        sel.appendChild(opt);
+      }
+    });
+  });
+}
+
+function renderSavedCustomReadingCircles() {
+  const circlesCard = findReadingCirclesCard();
+  if (!circlesCard) return;
+
+  const customMeta = loadCustomCirclesMeta();
+  syncCustomCirclesIntoPostSelects(customMeta);
+
+  const entries = Object.entries(customMeta);
+  if (!entries.length) return;
+
+  const templateLabel = Array.from(circlesCard.querySelectorAll("*")).find(
+    (el) => el.children.length === 0 && /^r\/[A-Za-z0-9_]+$/.test(el.textContent.trim())
+  );
+  const templateRow =
+    templateLabel?.closest("li, .circle-item, .community-item, .reading-circle-row") ||
+    templateLabel?.parentElement?.parentElement ||
+    templateLabel?.parentElement;
+
+  if (!templateRow || !templateRow.parentElement) return;
+  const listParent = templateRow.parentElement;
+
+  entries.forEach(([storedKey, meta]) => {
+    const handle = meta?.handle || formatReadingCircleHandle(storedKey);
+    if (!handle) return;
+
+    const alreadyExists = Array.from(listParent.querySelectorAll("*")).some(
+      (el) =>
+        el.children.length === 0 &&
+        el.textContent.trim().toLowerCase() === handle.toLowerCase()
+    );
+    if (alreadyExists) return;
+
+    const newRow = templateRow.cloneNode(true);
+    delete newRow.dataset.circleFilterBound;
+    newRow.dataset.customCircleRow = handle;
+
+    const labelLeaf = Array.from(newRow.querySelectorAll("*")).find(
+      (el) => el.children.length === 0 && /^r\/[A-Za-z0-9_]+$/.test(el.textContent.trim())
+    );
+    if (labelLeaf) labelLeaf.textContent = handle;
+
+    const subLeaf = Array.from(newRow.querySelectorAll("*")).find(
+      (el) => el.children.length === 0 && /\breaders?\b/i.test(el.textContent)
+    );
+    const isJoined = meta.joined !== false;
+    if (subLeaf) subLeaf.textContent = isJoined ? "1 reader" : "0 readers";
+
+    const joinBtn = newRow.querySelector("button");
+    if (joinBtn) {
+      joinBtn.textContent = isJoined ? "✓ Joined" : "+ Join";
+      joinBtn.classList.toggle("joined", isJoined);
+      joinBtn.classList.toggle("active", isJoined);
+      joinBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const latest = loadCustomCirclesMeta();
+        const key = handle.toLowerCase();
+        const nextJoined = !(latest[key]?.joined !== false);
+        saveCustomCircleMeta(handle, { ...latest[key], handle, joined: nextJoined });
+        joinBtn.textContent = nextJoined ? "✓ Joined" : "+ Join";
+        joinBtn.classList.toggle("joined", nextJoined);
+        joinBtn.classList.toggle("active", nextJoined);
+        if (subLeaf) subLeaf.textContent = nextJoined ? "1 reader" : "0 readers";
+        syncLiveReaderStats();
+        updatePinnedSidebarsGeometry();
+      };
+    }
+
+    listParent.appendChild(newRow);
+  });
+}
+
 function bindReadingCircleFilters() {
-  const circlesCard = findSectionCardByHeading("Reading Circles");
+  renderSavedCustomReadingCircles();
+
+  const circlesCard = findReadingCirclesCard();
   if (!circlesCard) return;
 
   const circleLabels = Array.from(circlesCard.querySelectorAll("*")).filter(
@@ -1384,7 +1518,7 @@ function ensureCreateReadingCircleModal() {
 }
 
 function bindReadingCircleNewButton() {
-  const circlesCard = findSectionCardByHeading("Reading Circles");
+  const circlesCard = findReadingCirclesCard();
   if (!circlesCard) return;
 
   const newBtn = Array.from(circlesCard.querySelectorAll("button, a, span")).find((btn) =>
@@ -1393,13 +1527,13 @@ function bindReadingCircleNewButton() {
   if (!newBtn) return;
 
   readingCirclesNewBtnRef = newBtn;
+  newBtn.setAttribute("data-open-circle-modal", "true");
   if (newBtn.dataset.circleModalBound === "true") return;
   newBtn.dataset.circleModalBound = "true";
 
   newBtn.addEventListener(
     "click",
     (e) => {
-      if (newBtn.dataset.bypassCustomModal === "true") return;
       e.preventDefault();
       e.stopImmediatePropagation();
       openCreateReadingCircleModal();
@@ -1479,11 +1613,15 @@ function submitCreateReadingCircleModal(e) {
     document.getElementById("newCircleGenreSelect")?.value || "🎨 Indie Komiks & Zines";
   const description = document.getElementById("newCircleDescInput")?.value.trim() || "";
 
-  const existingLabel = Array.from(document.querySelectorAll("*")).find(
-    (el) =>
-      el.children.length === 0 &&
-      el.textContent.trim().toLowerCase() === circleHandle.toLowerCase()
-  );
+  const circlesCard = findReadingCirclesCard();
+  const existingLabel = circlesCard
+    ? Array.from(circlesCard.querySelectorAll("*")).find(
+        (el) =>
+          el.children.length === 0 &&
+          el.textContent.trim().toLowerCase() === circleHandle.toLowerCase()
+      )
+    : null;
+
   if (existingLabel) {
     closeCreateReadingCircleModal();
     activeCircleFilter = existingLabel.textContent.trim();
@@ -1494,19 +1632,12 @@ function submitCreateReadingCircleModal(e) {
     return;
   }
 
-  saveCustomCircleMeta(circleHandle, { genre, description });
-
-  if (readingCirclesNewBtnRef) {
-    const nativePrompt = window.prompt;
-    window.prompt = () => circleHandle;
-    try {
-      readingCirclesNewBtnRef.dataset.bypassCustomModal = "true";
-      readingCirclesNewBtnRef.click();
-    } finally {
-      delete readingCirclesNewBtnRef.dataset.bypassCustomModal;
-      window.prompt = nativePrompt;
-    }
-  }
+  saveCustomCircleMeta(circleHandle, {
+    handle: circleHandle,
+    genre,
+    description,
+    joined: true
+  });
 
   closeCreateReadingCircleModal();
   runAllBlogEnhancements();
@@ -1668,6 +1799,7 @@ function setupWritePostEnhancements() {
   if (!postForm) return;
 
   attachRichTextToolbarToComposer(postForm);
+  syncCustomCirclesIntoPostSelects(loadCustomCirclesMeta());
 
   let controlsWrap = document.getElementById("kabanataWritePostExtras");
   if (!controlsWrap) {
@@ -3719,7 +3851,7 @@ function setupStickySidebarsAndNaturalScroll() {
     Array.from(document.querySelectorAll("button")).find((b) =>
       /Write Post/i.test(b.textContent)
     );
-  const rightAnchor = findSectionCardByHeading("Reading Circles");
+  const rightAnchor = findReadingCirclesCard();
 
   if (!leftAnchor || !centerAnchor || !rightAnchor) return;
 
